@@ -29,19 +29,24 @@ def finiteOrdinalFunctor : SimplexCategory ⥤ NonemptyFinLinOrd.{u} where
   map f := NonemptyFinLinOrd.ofHom
     ⟨fun x ↦ ULift.up (f.toOrderHom x.down), fun _ _ h ↦ f.toOrderHom.monotone h⟩
 
+/-- The actual raised ordinal maps, compared through the ordinary order-hom charts. -/
+private theorem finiteOrdinalFunctor_map_bijective (m n : SimplexCategory) :
+    Function.Bijective (finiteOrdinalFunctor.{u}.map :
+      (m ⟶ n) → (finiteOrdinalFunctor.{u}.obj m ⟶ finiteOrdinalFunctor.{u}.obj n)) := by
+  let e : (m ⟶ n) ≃ (finiteOrdinalFunctor.{u}.obj m ⟶ finiteOrdinalFunctor.{u}.obj n) :=
+    (SimplexCategory.homEquivOrderHom (a := m) (b := n)).trans
+    ((OrderIso.arrowCongr
+      (ULift.orderIso.symm : Fin (m.len + 1) ≃o ULift.{u} (Fin (m.len + 1)))
+      (ULift.orderIso.symm : Fin (n.len + 1) ≃o ULift.{u} (Fin (n.len + 1)))).toEquiv.trans
+        (ConcreteCategory.homEquiv (C := NonemptyFinLinOrd.{u})
+          (X := finiteOrdinalFunctor.{u}.obj m) (Y := finiteOrdinalFunctor.{u}.obj n)).symm)
+  exact e.bijective
+
 instance : finiteOrdinalFunctor.{u}.Full where
-  map_surjective f := by
-    refine ⟨SimplexCategory.Hom.mk
-      ⟨fun x ↦ (f (ULift.up x)).down, fun _ _ h ↦ f.hom.hom.monotone h⟩, ?_⟩
-    apply NonemptyFinLinOrd.hom_ext
-    ext x
-    rfl
+  map_surjective {m n} f := (finiteOrdinalFunctor_map_bijective.{u} m n).2 f
 
 instance : finiteOrdinalFunctor.{u}.Faithful where
-  map_injective {m n} {f g} h := by
-    ext x
-    exact congrArg (fun k : finiteOrdinalFunctor.{u}.obj m ⟶ finiteOrdinalFunctor.{u}.obj n ↦
-      (k (ULift.up x)).down.val) h
+  map_injective {m n} := (finiteOrdinalFunctor_map_bijective.{u} m n).1
 
 instance : finiteOrdinalFunctor.{u}.EssSurj where
   mem_essImage J := by
@@ -78,22 +83,11 @@ noncomputable def finiteOrderedSimplexYonedaIso :
   NatIso.ofComponents (fun J ↦
     NatIso.ofComponents (fun n ↦
       Equiv.toIso
-        { toFun := fun f ↦ (orderedSimplexEquiv (J := J) n.unop).symm
-            (f.hom.hom.comp ULift.orderIso.symm.toOrderEmbedding.toOrderHom)
-          invFun := fun s ↦ NonemptyFinLinOrd.ofHom
-            ((orderedSimplexEquiv (J := J) n.unop s).comp ULift.orderIso.toOrderEmbedding.toOrderHom)
-          left_inv := by
-            intro f
-            apply NonemptyFinLinOrd.hom_ext
-            rw [NonemptyFinLinOrd.hom_hom_ofHom, Equiv.apply_symm_apply]
-            ext x
-            rfl
-          right_inv := by
-            intro s
-            apply (orderedSimplexEquiv (J := J) n.unop).injective
-            rw [Equiv.apply_symm_apply]
-            ext x
-            rfl })
+        ((ConcreteCategory.homEquiv (C := NonemptyFinLinOrd.{u})
+          (X := finiteOrdinalFunctor.{u}.obj n.unop) (Y := J)).trans
+          ((OrderIso.arrowCongr
+            (ULift.orderIso : ULift.{u} (Fin (n.unop.len + 1)) ≃o Fin (n.unop.len + 1))
+            (OrderIso.refl J)).toEquiv.trans (orderedSimplexEquiv (J := J) n.unop).symm)))
       (by intros; rfl))
     (by intros; ext n s; rfl)
 
