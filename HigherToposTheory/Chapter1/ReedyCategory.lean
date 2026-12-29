@@ -4,6 +4,8 @@ public import Mathlib.CategoryTheory.CommSq
 public import Mathlib.CategoryTheory.MorphismProperty.Factorization
 public import Mathlib.Order.WellFounded
 
+import Mathlib.CategoryTheory.LiftingProperties.Basic
+
 /-!
 # Reedy categories
 
@@ -56,10 +58,9 @@ theorem IsOrthogonalFactorizationSystem.top_isomorphisms :
     IsOrthogonalFactorizationSystem (⊤ : MorphismProperty J) (MorphismProperty.isomorphisms J) := by
   have liftIso {A B X Y : J} (i : A ⟶ B) (p : X ⟶ Y) [IsIso p] :
       HasUniqueLiftingProperty i p := by
-    refine hasUniqueLiftingProperty_iff.mpr fun {f g} sq ↦ ⟨g ≫ inv p, ⟨?_, by simp⟩, ?_⟩
-    · rw [← Category.assoc, ← sq.w, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
-    · intro d hd
-      rw [← hd.2, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
+    intro f g sq
+    obtain ⟨l⟩ := (inferInstance : sq.HasLift).exists_lift
+    exact ⟨l, trivial, fun _ _ ↦ Subsingleton.elim _ _⟩
   refine ⟨⟨fun f ↦ ⟨⟨_, f, 𝟙 _, Category.comp_id _, trivial, inferInstance⟩⟩⟩, ?_, ?_⟩
   · exact fun i ↦ ⟨fun _ {_ _} p hp ↦ @liftIso _ _ _ _ i p hp, fun _ ↦ trivial⟩
   · intro X Y p
