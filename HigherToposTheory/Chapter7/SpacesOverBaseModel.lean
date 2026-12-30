@@ -3169,6 +3169,13 @@ def simplicialPresheafSimplicialTensorCotensor :
     SimplicialTensorCotensor (C := Bᵒᵖ ⥤ SSet.{u}) :=
   LocalModelStructure.diagramSimplicialTensorCotensor Bᵒᵖ
 
+-- Keep the existing implementation-level tensor–hom name for downstream import-all clients.
+private def presheafTensorHom :
+    letI := simplicialPresheafEnrichedOrdinaryCategory B
+    presheafTensorBifunctor B ⊣₂ eHomFunctor SSet.{u} (Bᵒᵖ ⥤ SSet.{u}) :=
+  letI := simplicialPresheafEnrichedOrdinaryCategory B
+  (simplicialPresheafSimplicialTensorCotensor B).tensorHom
+
 /-- The explicit tensor–cotensor structure `simplicialPresheafSimplicialTensorCotensor B` is
 compatible with the projective Kan–Quillen model structure on `Bᵒᵖ ⥤ SSet.{u}`. -/
 theorem projectiveKanQuillen_isModelCompatible :
@@ -4627,7 +4634,7 @@ def relativeRealization_tensorIso (F : Bᵒᵖ ⥤ SSet.{u}) (K : SSet.{u}) :
   let _ := simplicialPresheafEnrichedOrdinaryCategory B
   let adj1 := relativeRealizationAdjunction X B
   let ph : presheafTensorBifunctor B ⊣₂ eHomFunctor SSet.{u} (Bᵒᵖ ⥤ SSet.{u}) :=
-    (simplicialPresheafSimplicialTensorCotensor B).tensorHom
+    presheafTensorHom B
   let oh := overTensorHom X
   let mapIso (p : Over X) :
       ((eHomFunctor SSet.{u} (Over X)).obj (op ((relativeRealizationFunctor X B).obj F))).obj p ≅
