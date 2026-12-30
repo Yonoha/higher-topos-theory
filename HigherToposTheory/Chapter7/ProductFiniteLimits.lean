@@ -9,7 +9,6 @@ import all HigherToposTheory.Chapter1.SimplicialJoin
 import HigherToposTheory.Chapter2.OvercategoryChange
 import HigherToposTheory.Chapter2.SimplicialJoinPushouts
 import HigherToposTheory.Chapter2.UndercategoryFibers
-import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter4.CofinalPushouts
 import HigherToposTheory.Chapter4.ConcreteJoin
@@ -199,28 +198,124 @@ private def joinBoolPUnitIsoCospanPoset :
 
 /-- The discrete two-point simplicial set `Δ[0] ⨿ Δ[0]` is isomorphic to `N(Discrete (ULift Bool))`. -/
 private def twoDiscreteIsoNerveBool :
-    twoDiscrete.{u} ≅ nerve (Discrete (ULift.{u} Bool)) :=
-  { hom := coprod.desc (Sigma.ι (fun _ : ULift.{u} Bool ↦ (Δ[0] : SSet.{u})) ⟨false⟩)
-      (Sigma.ι (fun _ : ULift.{u} Bool ↦ (Δ[0] : SSet.{u})) ⟨true⟩)
-    inv := Sigma.desc fun a ↦ bif a.down then coprod.inr else coprod.inl
-    hom_inv_id := by
-      apply coprod.hom_ext <;> simp
-    inv_hom_id := by
-      apply Sigma.hom_ext
-      rintro ⟨b⟩
-      cases b <;> simp } ≪≫ (discreteNerveIsoCoproduct (ULift.{u} Bool)).symm
+    twoDiscrete.{u} ≅ nerve (Discrete (ULift.{u} Bool)) where
+  hom := coprod.desc
+    (SSet.const (nerveVertex (Discrete.mk (ULift.up false))))
+    (SSet.const (nerveVertex (Discrete.mk (ULift.up true))))
+  inv :=
+    { app := fun n ↦ TypeCat.ofHom fun x ↦
+        match (x.obj 0).as.down with
+        | false => (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app n
+            ((stdSimplex.isTerminalObj₀.from _).app n x)
+        | true => (coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app n
+            ((stdSimplex.isTerminalObj₀.from _).app n x)
+      naturality := fun n m f ↦ by
+        ext x
+        have h0 : (x.obj (f.unop.toOrderHom 0)).as.down = (x.obj 0).as.down := by
+          have hhom := x.map' 0 (f.unop.toOrderHom 0) (Fin.zero_le _)
+          have heq := Discrete.eq_of_hom hhom
+          exact (congrArg ULift.down heq).symm
+        have hterm : ((stdSimplex.isTerminalObj₀.from (nerve (Discrete (ULift.{u} Bool)))).app m
+            ((nerve (Discrete (ULift.{u} Bool))).map f x)) =
+            (Δ[0] : SSet.{u}).map f
+              ((stdSimplex.isTerminalObj₀.from (nerve (Discrete (ULift.{u} Bool)))).app n x) := by
+          apply stdSimplex.ext
+          intro i
+          exact Subsingleton.elim (α := Fin 1) _ _
+        change (match (x.obj (f.unop.toOrderHom 0)).as.down with
+          | false => (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app m
+              ((stdSimplex.isTerminalObj₀.from _).app m ((nerve _).map f x))
+          | true => (coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app m
+              ((stdSimplex.isTerminalObj₀.from _).app m ((nerve _).map f x))) =
+          twoDiscrete.map f (match (x.obj 0).as.down with
+          | false => (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app n
+              ((stdSimplex.isTerminalObj₀.from _).app n x)
+          | true => (coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app n
+              ((stdSimplex.isTerminalObj₀.from _).app n x))
+        rw [h0]
+        cases (x.obj 0).as.down
+        · dsimp only
+          rw [hterm]
+          exact ConcreteCategory.congr_hom
+            ((coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).naturality f)
+            ((stdSimplex.isTerminalObj₀.from _).app n x)
+        · dsimp only
+          rw [hterm]
+          exact ConcreteCategory.congr_hom
+            ((coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).naturality f)
+            ((stdSimplex.isTerminalObj₀.from _).app n x) }
+  hom_inv_id := by
+    apply coprod.hom_ext
+    · rw [← Category.assoc, coprod.inl_desc, Category.comp_id]
+      ext n x
+      change (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app n _ =
+        (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app n x
+      congr 1
+      apply stdSimplex.ext
+      intro i
+      exact Subsingleton.elim (α := Fin 1) _ _
+    · rw [← Category.assoc, coprod.inr_desc, Category.comp_id]
+      ext n x
+      change (coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app n _ =
+        (coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app n x
+      congr 1
+      apply stdSimplex.ext
+      intro i
+      exact Subsingleton.elim (α := Fin 1) _ _
+  inv_hom_id := by
+    refine NatTrans.ext (funext fun n ↦ ConcreteCategory.hom_ext _ _ fun x ↦ ?_)
+    refine CategoryTheory.Functor.ext (fun i ↦ ?_) (fun _ _ _ ↦ Subsingleton.elim _ _)
+    have hi : (x.obj i).as.down = (x.obj 0).as.down := by
+      have hhom := x.map (homOfLE (Fin.zero_le i))
+      have heq := Discrete.eq_of_hom hhom
+      exact (congrArg ULift.down heq).symm
+    let desc : twoDiscrete.{u} ⟶ nerve (Discrete (ULift.{u} Bool)) :=
+      coprod.desc
+        (SSet.const (nerveVertex (Discrete.mk (ULift.up false))))
+        (SSet.const (nerveVertex (Discrete.mk (ULift.up true))))
+    change ((desc.app n
+      (match (x.obj 0).as.down with
+        | false => (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app n _
+        | true => (coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete).app n _)).obj i) = x.obj i
+    cases h0 : (x.obj 0).as.down
+    · have h1 : (coprod.inl ≫ desc).app n
+          ((stdSimplex.isTerminalObj₀.from _).app n x) =
+          (SSet.const (nerveVertex (Discrete.mk (ULift.up false)))).app n
+            ((stdSimplex.isTerminalObj₀.from _).app n x) := by
+        rw [show coprod.inl ≫ desc =
+            SSet.const (nerveVertex (Discrete.mk (ULift.up false))) from
+          coprod.inl_desc _ _]
+      change (((coprod.inl ≫ desc).app n
+        ((stdSimplex.isTerminalObj₀.from _).app n x)).obj i) = x.obj i
+      rw [h1]
+      rcases hxi : x.obj i with ⟨⟨b⟩⟩
+      rw [hxi, h0] at hi
+      subst hi
+      rfl
+    · have h1 : (coprod.inr ≫ desc).app n
+          ((stdSimplex.isTerminalObj₀.from _).app n x) =
+          (SSet.const (nerveVertex (Discrete.mk (ULift.up true)))).app n
+            ((stdSimplex.isTerminalObj₀.from _).app n x) := by
+        rw [show coprod.inr ≫ desc =
+            SSet.const (nerveVertex (Discrete.mk (ULift.up true))) from
+          coprod.inr_desc _ _]
+      change (((coprod.inr ≫ desc).app n
+        ((stdSimplex.isTerminalObj₀.from _).app n x)).obj i) = x.obj i
+      rw [h1]
+      rcases hxi : x.obj i with ⟨⟨b⟩⟩
+      rw [hxi, h0] at hi
+      subst hi
+      rfl
 
 private theorem twoDiscreteIsoNerveBool_inl :
     (coprod.inl : (Δ[0] : SSet.{u}) ⟶ twoDiscrete) ≫ twoDiscreteIsoNerveBool.hom =
       SSet.const (nerveVertex (Discrete.mk (ULift.up false))) := by
-  simp [twoDiscreteIsoNerveBool]
-  rfl
+  exact coprod.inl_desc _ _
 
 private theorem twoDiscreteIsoNerveBool_inr :
     (coprod.inr : (Δ[0] : SSet.{u}) ⟶ twoDiscrete) ≫ twoDiscreteIsoNerveBool.hom =
       SSet.const (nerveVertex (Discrete.mk (ULift.up true))) := by
-  simp [twoDiscreteIsoNerveBool]
-  rfl
+  exact coprod.inr_desc _ _
 
 instance : SSet.Finite twoDiscrete.{u} := by
   unfold twoDiscrete
