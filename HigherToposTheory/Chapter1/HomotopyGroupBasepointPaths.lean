@@ -608,6 +608,10 @@ section HomotopyInverse
 
 variable {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
 
+-- Retain the private name for the existing import-all clients.
+private abbrev homotopyPointPath {f g : C(A, B)} (H : f.Homotopy g) (x : A) :
+    Path (f x) (g x) := H.evalAt x
+
 private theorem homotopyGroupMap_homotopy {f g : C(A, B)} (H : f.Homotopy g)
     (x : A) (n : ℕ) :
     ⇑(homotopyGroupMap g x n) =
