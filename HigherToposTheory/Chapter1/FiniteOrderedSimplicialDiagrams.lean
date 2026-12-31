@@ -29,24 +29,19 @@ def finiteOrdinalFunctor : SimplexCategory ⥤ NonemptyFinLinOrd.{u} where
   map f := NonemptyFinLinOrd.ofHom
     ⟨fun x ↦ ULift.up (f.toOrderHom x.down), fun _ _ h ↦ f.toOrderHom.monotone h⟩
 
-/-- The actual raised ordinal maps, compared through the ordinary order-hom charts. -/
-private theorem finiteOrdinalFunctor_map_bijective (m n : SimplexCategory) :
-    Function.Bijective (finiteOrdinalFunctor.{u}.map :
-      (m ⟶ n) → (finiteOrdinalFunctor.{u}.obj m ⟶ finiteOrdinalFunctor.{u}.obj n)) := by
-  let e : (m ⟶ n) ≃ (finiteOrdinalFunctor.{u}.obj m ⟶ finiteOrdinalFunctor.{u}.obj n) :=
-    (SimplexCategory.homEquivOrderHom (a := m) (b := n)).trans
-    ((OrderIso.arrowCongr
-      (ULift.orderIso.symm : Fin (m.len + 1) ≃o ULift.{u} (Fin (m.len + 1)))
-      (ULift.orderIso.symm : Fin (n.len + 1) ≃o ULift.{u} (Fin (n.len + 1)))).toEquiv.trans
-        (ConcreteCategory.homEquiv (C := NonemptyFinLinOrd.{u})
-          (X := finiteOrdinalFunctor.{u}.obj m) (Y := finiteOrdinalFunctor.{u}.obj n)).symm)
-  exact e.bijective
-
 instance : finiteOrdinalFunctor.{u}.Full where
-  map_surjective {m n} f := (finiteOrdinalFunctor_map_bijective.{u} m n).2 f
+  map_surjective f := by
+    refine ⟨SimplexCategory.Hom.mk
+      ⟨fun x ↦ (f (ULift.up x)).down, fun _ _ h ↦ f.hom.hom.monotone h⟩, ?_⟩
+    apply NonemptyFinLinOrd.hom_ext
+    ext x
+    rfl
 
 instance : finiteOrdinalFunctor.{u}.Faithful where
-  map_injective {m n} := (finiteOrdinalFunctor_map_bijective.{u} m n).1
+  map_injective {m n} {f g} h := by
+    ext x
+    exact congrArg (fun k : finiteOrdinalFunctor.{u}.obj m ⟶ finiteOrdinalFunctor.{u}.obj n ↦
+      (k (ULift.up x)).down.val) h
 
 instance : finiteOrdinalFunctor.{u}.EssSurj where
   mem_essImage J := by
