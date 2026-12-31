@@ -176,17 +176,14 @@ theorem domain_closed (g : C(E, PartialClassifier W)) : IsClosed (domain g) :=
 theorem domain_extension {d : Set E} (hd : IsClosed d) (f : C(d, W)) :
     domain (extension hd f) = d := by
   ext x
-  let z : Option W := extend f x
-  change (∃ y : W, (some y : Option W) = z) ↔ x ∈ d
-  have hz : z ≠ none ↔ ∃ y : W, (some y : Option W) = z := Option.ne_none_iff_exists
-  refine hz.symm.trans ?_
+  change extend f x ∈ range incl ↔ x ∈ d
   by_cases hx : x ∈ d
-  · have h : z = some (f ⟨x, hx⟩) := extend_mem f hx
-    rw [h]
-    exact iff_of_true (Option.some_ne_none _) hx
-  · have h : z = none := extend_notMem f hx
-    rw [h]
-    exact iff_of_false (fun h ↦ h rfl) hx
+  · rw [extend_mem f hx]
+    simp [hx]
+  · rw [extend_notMem f hx]
+    refine ⟨?_, fun e => False.elim (hx e)⟩
+    rintro ⟨y, hy⟩
+    exact False.elim (incl_ne_outside y hy)
 
 /-- The underlying function of the restriction of a partial map to its domain. -/
 noncomputable def restrictFun (g : C(E, PartialClassifier W)) (x : domain g) : W :=
@@ -268,14 +265,13 @@ def mapPart (f : C(W, V)) : C(PartialClassifier W, PartialClassifier V) :=
 theorem domain_postcomp (f : C(W, V)) (g : C(E, PartialClassifier W)) :
     domain ((mapPart f).comp g) = domain g := by
   ext x
-  let z : Option W := g x
-  let m : Option V := Option.map f z
-  change (∃ y : V, (some y : Option V) = m) ↔
-    (∃ y : W, (some y : Option W) = z)
-  have hm : m ≠ none ↔ ∃ y : V, (some y : Option V) = m := Option.ne_none_iff_exists
-  have hz : z ≠ none ↔ ∃ y : W, (some y : Option W) = z := Option.ne_none_iff_exists
-  have hmap : m = none ↔ z = none := Option.map_eq_none_iff
-  exact hm.symm.trans ((not_congr hmap).trans hz)
+  change mapFun f (g x) ∈ range incl ↔ g x ∈ range incl
+  rcases cases_point (g x) with he | ⟨y, hy⟩
+  · rw [he, mapFun_outside]
+    exact ⟨fun ⟨y, hy⟩ => False.elim (incl_ne_outside y hy),
+      fun ⟨y, hy⟩ => False.elim (incl_ne_outside y hy)⟩
+  · rw [← hy, mapFun_incl]
+    exact ⟨fun _ => ⟨y, rfl⟩, fun _ => ⟨f y, rfl⟩⟩
 
 theorem extension_postcomp {d : Set E} (hd : IsClosed d) (g : C(d, W)) (f : C(W, V)) :
     (mapPart f).comp (extension hd g) = extension hd (f.comp g) := by
