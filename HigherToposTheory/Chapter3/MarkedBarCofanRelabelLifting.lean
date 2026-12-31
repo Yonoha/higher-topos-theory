@@ -33,20 +33,21 @@ theorem hasLiftingProperty_of_cofan_relabel
     ((hs i).sq_hasLift (old i)).exists_lift.some
   let newLift (t : J) :=
     ((hF t).sq_hasLift (new t)).exists_lift.some
-  let Lift (t : J) := { g : F t ⟶ X // g ≫ p = κ t ≫ b }
-  let e : I ≃ Set.range j := Equiv.ofInjective j hj
-  let oldSections (i : I) : Lift (j i) := ⟨(oldLift i).l, (oldLift i).fac_right⟩
-  let chart := Equiv.piCongrLeft (fun t : Set.range j ↦ Lift t.val) e
-  let split := Equiv.piEquivPiSubtypeProd (fun t : J ↦ t ∈ Set.range j) Lift
-  let parts := (chart oldSections, fun t : {t : J // t ∉ Set.range j} ↦
-    (⟨(newLift t.val).l, (newLift t.val).fac_right⟩ : Lift t.val))
-  let select := split.symm parts
+  let select (t : J) : { g : F t ⟶ X // g ≫ p = κ t ≫ b } :=
+    if e : ∃ i, j i = t then
+      e.choose_spec ▸ ⟨(oldLift e.choose).l, (oldLift e.choose).fac_right⟩
+    else ⟨(newLift t).l, (newLift t).fac_right⟩
   have hselect (i : I) : (select (j i)).val = (oldLift i).l := by
-    have h : select (j i) = chart oldSections (e i) :=
-      congrFun (congrArg Prod.fst (split.apply_symm_apply parts)) (e i)
-    have hchart : chart oldSections (e i) = oldSections i :=
-      Equiv.piCongrLeft_apply_apply (fun t : Set.range j ↦ Lift t.val) e oldSections i
-    exact congrArg Subtype.val (h.trans hchart)
+    have e : ∃ t, j t = j i := ⟨i, rfl⟩
+    have eq : e.choose = i := hj e.choose_spec
+    unfold select
+    rw [dite_eq_left e]
+    have transport (k : I) (h : j k = j i) (eq : k = i) :
+        (h ▸ ⟨(oldLift k).l, (oldLift k).fac_right⟩ :
+          { g : F (j i) ⟶ X // g ≫ p = κ (j i) ≫ b }).val = (oldLift i).l := by
+      subst k
+      rfl
+    exact transport e.choose e.choose_spec eq
   let l := Cofan.IsColimit.desc hκ (fun t ↦ (select t).val)
   have hl (t : J) : κ t ≫ l = (select t).val := Cofan.IsColimit.fac hκ _ _
   refine ⟨⟨l, ?_, ?_⟩⟩
