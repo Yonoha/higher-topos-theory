@@ -176,29 +176,21 @@ theorem hasLift_iff_transposeSquare {p : X ⟶ S} {K L : SSet.{u}} {i : K ⟶ L}
   let i' : Over.mk (i ≫ k) ⟶ Over.mk k := Over.homMk i rfl
   let a' : Over.mk (i ≫ k) ⟶ exponential p Y := Over.homMk a (square_overBase sq)
   let b' : Over.mk k ⟶ exponential p Z := Over.homMk b rfl
+  let s : CommSq a' i' (postcomposeOver p q) b' := ⟨Over.OverMorphism.ext sq.w⟩
+  let adj := (ihom.adjunction (Over.mk p)).comp (Over.forgetAdjStar S)
+  have ht : (transposeSquare sq).HasLift ↔ s.HasLift := by
+    simpa only [adj, Adjunction.comp_homEquiv, Equiv.symm_trans, transposeEquiv,
+      simplexTranspose, pullbackRestriction] using s.left_adjoint_hasLift_iff adj
+  rw [ht]
   constructor
   · intro h
     let l : Over.mk k ⟶ exponential p Y := Over.homMk sq.lift (by
       change sq.lift ≫ (exponential p Y).hom = b ≫ (exponential p Z).hom
       rw [← postcompose_hom p q, ← Category.assoc, sq.fac_right])
-    have hl : i' ≫ l = a' := Over.OverMorphism.ext sq.fac_left
-    have hr : l ≫ postcomposeOver p q = b' := Over.OverMorphism.ext sq.fac_right
-    refine ⟨⟨⟨transposeEquiv p k Y l, ?_, ?_⟩⟩⟩
-    · change ((Over.mk p) ◁ i').left ≫ transposeEquiv p k Y l = transposeEquiv p (i ≫ k) Y a'
-      rw [← transposeEquiv_precompose, hl]
-    · change transposeEquiv p k Y l ≫ q = transposeEquiv p k Z b'
-      rw [← transposeEquiv_postcompose, hr]
+    exact ⟨⟨⟨l, Over.OverMorphism.ext sq.fac_left, Over.OverMorphism.ext sq.fac_right⟩⟩⟩
   · intro h
-    let t := transposeSquare sq
-    let l : Over.mk k ⟶ exponential p Y := (transposeEquiv p k Y).symm t.lift
-    have hl : transposeEquiv p k Y l = t.lift := Equiv.apply_symm_apply _ _
-    have hLeft : i' ≫ l = a' := (transposeEquiv p (i ≫ k) Y).injective (by
-      rw [transposeEquiv_precompose, hl]
-      exact t.fac_left)
-    have hRight : l ≫ postcomposeOver p q = b' := (transposeEquiv p k Z).injective (by
-      rw [transposeEquiv_postcompose, hl]
-      exact t.fac_right)
-    exact ⟨⟨⟨l.left, congrArg (fun f ↦ f.left) hLeft, congrArg (fun f ↦ f.left) hRight⟩⟩⟩
+    exact ⟨⟨⟨s.lift.left, congrArg (fun f ↦ f.left) s.fac_left,
+      congrArg (fun f ↦ f.left) s.fac_right⟩⟩⟩
 
 /-! The product with the final fiber is needed on the complement of a horn. -/
 
