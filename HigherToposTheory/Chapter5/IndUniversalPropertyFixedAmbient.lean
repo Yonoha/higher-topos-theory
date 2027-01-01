@@ -140,7 +140,7 @@ private theorem isIso_linkPostcomp_fullSubcategory {A B S : SSet.{u}}
     {σ : S ⟶ (fullSubcategory B P : SSet.{u})} {i' : A ⟶ B} {τ : S ⟶ B}
     (w : i ≫ (fullSubcategory B P).ι = 𝟙 A ≫ i') (h : σ ≫ (fullSubcategory B P).ι = τ) :
     IsIso (linkPostcomp w h) := by
-  FullInclusionKanExtension.isIso_linkPostcomp_fullSubcategory P w h
+  exact FullInclusionKanExtension.isIso_linkPostcomp_fullSubcategory P w h
 
 variable {A : SSet.{u}} [A.Quasicategory] {κ : Cardinal.{v}} (hκ : κ.IsRegular)
 

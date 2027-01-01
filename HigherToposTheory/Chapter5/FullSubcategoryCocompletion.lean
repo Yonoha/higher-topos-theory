@@ -170,7 +170,7 @@ private theorem isIso_linkPostcomp_ι {A B S : SSet.{v}} (P : ObjectProperty B.H
     {i : A ⟶ (fullSubcategory B P : SSet.{v})} {σ : S ⟶ (fullSubcategory B P : SSet.{v})}
     {i' : A ⟶ B} {τ : S ⟶ B} (w : i ≫ (fullSubcategory B P).ι = 𝟙 A ≫ i')
     (h : σ ≫ (fullSubcategory B P).ι = τ) : IsIso (linkPostcomp w h) := by
-  FullInclusionKanExtension.isIso_linkPostcomp_fullSubcategory P w h
+  exact FullInclusionKanExtension.isIso_linkPostcomp_fullSubcategory P w h
 
 end LinkFullSubcategory
 
