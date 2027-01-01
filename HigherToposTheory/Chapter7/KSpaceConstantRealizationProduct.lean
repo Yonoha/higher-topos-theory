@@ -83,7 +83,7 @@ private theorem constantRealizationToProduct_factorization (X : TopCat.{u}) (K :
       (relativeRealizationFunctor X (paracompactOpens X)).map eL.inv ≫
         BaseChangeRealization.baseChangeComparison p Fpt ≫ eR.hom =
         constantRealizationToProduct X K := by
-  HigherToposTheory.exists_constantRealizationToProduct_factorization X K
+  exact HigherToposTheory.exists_constantRealizationToProduct_factorization X K
 
 private theorem relativeSingularPostcomp_comp' {X : TopCat.{u}} {P Q R : Over X}
     (g : P ⟶ Q) (h : Q ⟶ R) (U : Opens X) :

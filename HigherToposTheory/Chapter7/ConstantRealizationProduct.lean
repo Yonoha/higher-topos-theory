@@ -199,7 +199,8 @@ theorem exists_constantRealizationToProduct_factorization (X : TopCat.{u}) (K : 
   let hom : LF ⟶ FX := (lanAdj.homEquiv Fpt FX).symm φ
   have hhom : L.lanUnit.app Fpt ≫ Functor.whiskerLeft L hom = φ := by
     have hh := (lanAdj.homEquiv Fpt FX).apply_symm_apply φ
-    rw [Adjunction.homEquiv_unit] at hh
+    rw [Adjunction.homEquiv_unit,
+      show lanAdj.unit = L.lanUnit from L.lanAdjunction_unit SSet.{u}] at hh
     exact hh
   have hunitTop : ∀ U : paracompactOpens pt,
       (L.lanUnit.app Fpt).app (op U) =
