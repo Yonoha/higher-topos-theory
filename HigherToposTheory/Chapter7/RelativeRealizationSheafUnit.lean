@@ -1745,8 +1745,8 @@ private theorem kanComplex_simplicialPresheafMappingSpace {B : Type u} [Preorder
     intro W
     have hT : IsTerminal ((⊤_ (Bᵒᵖ ⥤ SSet.{u})).obj W) :=
       terminalIsTerminal.isTerminalObj ((evaluation Bᵒᵖ SSet.{u}).obj W)
-    exact ((SSet.modelCategoryQuillen.fibration_iff ((terminal.from F).app W)).symm).trans
-      (isFibrant_iff_of_isTerminal _ hT).symm
+    exact (((SSet.modelCategoryQuillen.fibration_iff ((terminal.from F).app W)).symm).trans
+      (isFibrant_iff_of_isTerminal _ hT).symm).2 (hF W)
   obtain ⟨T, hT⟩ :=
     HigherToposTheory.SpacesOverBaseModel.projectiveKanQuillen_isSimplicialModelCategory B
   exact T.mappingKanComplex hT P F
