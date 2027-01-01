@@ -77,9 +77,10 @@ The report also compares the literal private-scope `import all` targets in
 each changed regular production Lean file, including `HigherToposTheory.lean`
 and files under `HigherToposTheory/` (not Examples or tests). It reads the full
 old and new source headers from their Git blobs, skips line and nested block
-comments, and gives the first candidate import-keyword line for each newly
-added target. An unchanged, reordered or removed edge is not a new edge; a move
-between files is new at its destination. An ordinary import changed to
+comments, accepts `!` and `?` in identifier components, and gives the
+first candidate import-keyword line for each newly added target. An unchanged,
+reordered or removed edge is not a new edge; a move between files is new at
+its destination. An ordinary import changed to
 `import all` is new. Optional `public` and `meta` modifiers are recognized for
 triage, not syntax validation.
 
@@ -88,6 +89,9 @@ a transitive dependency analysis. An intended private import is still a
 warning; check the affected clients and justify it. A warning is not a defect
 or automatic hold. In particular, absence of one previously troublesome
 target is not absence of all warnings, nor evidence of a native build pass.
+If the production file delta cannot be listed or a source blob cannot be read,
+the warning section explicitly requests manual review. This does not suppress
+existing review comparison or ledger validation failures.
 
 For the actual [#6628 diagnostic](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6628),
 against Book base `172a554246dd070391bc174e362a0cbb718f63b1`, both failed

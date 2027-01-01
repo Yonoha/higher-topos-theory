@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -91,6 +92,13 @@ def s := "import all Fake.String"
                          {"Shared.Blank": 5})
         self.assertEqual(batch.private_imports("module\nimport all Shared.«Quoted name»\n"),
                          {"Shared.«Quoted name»": 2})
+
+    def test_private_import_names_with_bang_and_question_mark(self):
+        self.assertEqual(batch.private_imports(
+            "module\nimport all A!\nimport all B\nimport all Group?.Member!\n"),
+            {"A!": 2, "B": 3, "Group?.Member!": 4})
+        self.assertEqual(batch.private_imports("module\npublic import A?\nimport all B\n"),
+                         {"B": 3})
 
 
 class DeltaTests(unittest.TestCase):
@@ -263,6 +271,27 @@ class DeltaTests(unittest.TestCase):
         report = "\n".join(batch.private_import_warnings(self.head, candidate))
         self.assertIn("Could not read UTF-8 source", report)
         self.assertIn(path, report)
+
+    @unittest.skipUnless(os.name == "posix", "requires byte-valued file names")
+    def test_warning_listing_failure_preserves_scoped_review_hold(self):
+        path = batch.ROOT / os.fsdecode(b"HigherToposTheory/Invalid\xff.lean")
+        path.write_text("module\nimport all Shared.New\n")
+        candidate = self.tree({}, self.base)
+        # The existing all-file comparison must still reject an undecodable
+        # path; only the new advisory production listing is allowed to skip.
+        with self.assertRaises(UnicodeDecodeError):
+            list(batch.changes(self.base, candidate))
+        argv = ["batch_preflight.py", candidate, "--replay-base", self.base,
+                "--reviewed", "1=" + self.head]
+        out = io.StringIO()
+        with patch("sys.argv", argv), contextlib.redirect_stdout(out):
+            batch.main()
+        report = out.getvalue()
+        self.assertIn("Could not list changed production Lean files", report)
+        self.assertIn("review private-scope imports manually", report)
+        self.assertNotIn("No newly added import-all targets found", report)
+        self.assertIn("Hold #1", report)
+        self.assertIn("outside this review comparison", report)
 
     def test_warning_does_not_read_unrelated_ledger_in_scoped_replay(self):
         path = "HigherToposTheory/Unattributed.lean"

@@ -132,7 +132,7 @@ def changes(left, right, *paths):
 # This small lexer is deliberately limited to the module header. It is not
 # a Lean parser: the report is a visibility review prompt, not validation.
 HEADER_TOKEN = re.compile(
-    r"\s+|--[^\n]*|/-|(?:[\w']+|«[^»]*»)(?:\.(?:[\w']+|«[^»]*»))*"
+    r"\s+|--[^\n]*|/-|(?:[\w'!?]+|«[^»]*»)(?:\.(?:[\w'!?]+|«[^»]*»))*"
 )
 BLOCK_COMMENT = re.compile(r"/-|-/")
 
@@ -195,9 +195,14 @@ def new_private_imports(base, candidate, skipped=None):
     """Compare per-file direct private-scope edges in the exact production delta."""
     # Restrict the raw diff itself: in scoped replay, unrelated ledger rows
     # must not become a new prerequisite for this report-only diagnostic.
-    production = changes(base, candidate, "HigherToposTheory.lean",
-                         ":(glob)HigherToposTheory/**/*.lean")
-    for (path, ref), delta in sorted(production):
+    try:
+        production = sorted(changes(base, candidate, "HigherToposTheory.lean",
+                                    ":(glob)HigherToposTheory/**/*.lean"))
+    except (UnicodeDecodeError, subprocess.CalledProcessError):
+        if skipped is not None:
+            skipped.append(None)  # the production file listing itself is unavailable
+        return
+    for (path, ref), delta in production:
         if ref or not (path == "HigherToposTheory.lean" or
                        (path.startswith("HigherToposTheory/") and path.endswith(".lean"))):
             continue
@@ -218,7 +223,7 @@ def new_private_imports(base, candidate, skipped=None):
 
 def private_import_warnings(base, candidate):
     yield "\n## Newly added private-scope imports (report only)"
-    yield ("\nCompared the complete production Lean file delta from this base to this "
+    yield ("\nThis section compares the complete production Lean file delta from this base to this "
            "candidate, including during scoped review replay. These file-local "
            "header edges may expose additional private names; they are not defect "
            "verdicts. Previous transitive visibility is not assessed. Check affected "
@@ -227,16 +232,19 @@ def private_import_warnings(base, candidate):
            "establish a native build pass.")
     skipped = []
     edges = list(new_private_imports(base, candidate, skipped))
-    if not edges:
+    if None in skipped:
+        yield "\nCould not list changed production Lean files; review private-scope imports manually."
+    elif not edges:
         yield "\nNo newly added import-all targets found in scanned production Lean files."
     else:
         yield "\n| Production file | New import-all target | Candidate line |"
         yield "|---|---|---|"
         for path, target, line in edges:
             yield f"| {code_span(path)} | {code_span(target)} | L{line} |"
-    if skipped:
+    unreadable = [path for path in skipped if path is not None]
+    if unreadable:
         yield "\nCould not read UTF-8 source for these changed production files; review manually:"
-        for path in skipped:
+        for path in unreadable:
             yield f"- {code_span(path)}"
 
 
@@ -300,7 +308,7 @@ def review_deltas(base, candidate, log, snapshots, reviewed, *, scoped=False):
     yield ("\nComparison points only. Confirm review links and both verdicts on the exact "
            "revision. Hints never grant approval. Unchanged files can depend on changed imports.")
     if scoped:
-        yield "\nScoped replay only. Other PRs and unattributed changes are outside this report."
+        yield "\nScoped replay only. Other PRs and unattributed changes are outside this review comparison."
     else:
         yield ("\nUnless supplied below, comparison points are the exact open heads listed "
                "at the end. Their review status is unverified.")
