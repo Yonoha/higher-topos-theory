@@ -112,10 +112,10 @@ def ledger(oid):
     return rows
 
 
-def changes(left, right):
+def changes(left, right, *paths):
     """File identity includes mode. Split the shared ledger into logical rows."""
     raw = git("diff", "--raw", "-z", "--no-renames", "--no-abbrev",
-              "--no-ext-diff", "--no-textconv", left, right, "--", raw=True)
+              "--no-ext-diff", "--no-textconv", left, right, "--", *paths, raw=True)
     fields = iter(raw.split("\0")[:-1])
     for header in fields:
         path = next(fields)
@@ -127,6 +127,117 @@ def changes(left, right):
             for ref in before.keys() | after.keys():
                 if before.get(ref) != after.get(ref):
                     yield (path, ref), (before.get(ref), after.get(ref))
+
+
+# This small lexer is deliberately limited to the module header. It is not
+# a Lean parser: the report is a visibility review prompt, not validation.
+HEADER_TOKEN = re.compile(
+    r"\s+|--[^\n]*|/-|(?:[\w']+|«[^»]*»)(?:\.(?:[\w']+|«[^»]*»))*"
+)
+BLOCK_COMMENT = re.compile(r"/-|-/")
+
+
+def header_tokens(source):
+    """Yield non-comment header tokens with their original 1-based line numbers."""
+    pos, line = 0, 1
+    while match := HEADER_TOKEN.match(source, pos):
+        token = match[0]
+        end = match.end()
+        if token == "/-":
+            depth = 1
+            for mark in BLOCK_COMMENT.finditer(source, end):
+                depth += 1 if mark[0] == "/-" else -1
+                if not depth:
+                    end = mark.end()
+                    break
+            else:
+                return  # unterminated comment: no live tokens follow
+        elif not token.isspace() and not token.startswith("--"):
+            yield token, line
+        line += source.count("\n", pos, end)
+        pos = end
+
+
+def private_imports(source):
+    """Map literal import-all targets to their first import-keyword line."""
+    tokens = iter(header_tokens(source))
+
+    def take():
+        return next(tokens, ("", 0))
+
+    token, line = take()
+    if token == "module":
+        token, line = take()
+    if token == "prelude":
+        token, line = take()
+    found = {}
+    while token:
+        if token == "public":
+            token, line = take()
+        if token == "meta":
+            token, line = take()
+        if token != "import":
+            break
+        import_line = line
+        token, line = take()
+        if token == "all":
+            target, _ = take()
+            if not target:
+                break
+            found.setdefault(target, import_line)
+        elif not token:
+            break
+        token, line = take()
+    return found
+
+
+def new_private_imports(base, candidate, skipped=None):
+    """Compare per-file direct private-scope edges in the exact production delta."""
+    # Restrict the raw diff itself: in scoped replay, unrelated ledger rows
+    # must not become a new prerequisite for this report-only diagnostic.
+    production = changes(base, candidate, "HigherToposTheory.lean",
+                         ":(glob)HigherToposTheory/**/*.lean")
+    for (path, ref), delta in sorted(production):
+        if ref or not (path == "HigherToposTheory.lean" or
+                       (path.startswith("HigherToposTheory/") and path.endswith(".lean"))):
+            continue
+        old, new, mode, new_mode = delta
+        if new_mode not in {"100644", "100755"}:
+            continue  # deleted or not a regular Lean source file
+        try:
+            before = (private_imports(git("cat-file", "blob", old, raw=True))
+                      if mode in {"100644", "100755"} else {})
+            after = private_imports(git("cat-file", "blob", new, raw=True))
+        except (UnicodeDecodeError, subprocess.CalledProcessError):
+            if skipped is not None:
+                skipped.append(path)
+            continue  # a report-only warning cannot validate unreadable source
+        for target in sorted(after.keys() - before.keys()):
+            yield path, target, after[target]
+
+
+def private_import_warnings(base, candidate):
+    yield "\n## Newly added private-scope imports (report only)"
+    yield ("\nCompared the complete production Lean file delta from this base to this "
+           "candidate, including during scoped review replay. These file-local "
+           "header edges may expose additional private names; they are not defect "
+           "verdicts. Previous transitive visibility is not assessed. Check affected "
+           "clients and justify new edges. Intended imports are still reported; "
+           "the absence of a particular edge or an empty list does not "
+           "establish a native build pass.")
+    skipped = []
+    edges = list(new_private_imports(base, candidate, skipped))
+    if not edges:
+        yield "\nNo newly added import-all targets found in scanned production Lean files."
+    else:
+        yield "\n| Production file | New import-all target | Candidate line |"
+        yield "|---|---|---|"
+        for path, target, line in edges:
+            yield f"| {code_span(path)} | {code_span(target)} | L{line} |"
+    if skipped:
+        yield "\nCould not read UTF-8 source for these changed production files; review manually:"
+        for path in skipped:
+            yield f"- {code_span(path)}"
 
 
 def touched(base, head):
@@ -278,6 +389,7 @@ def preview(base, candidate, pulls, reviewed=None):
         if p["number"] in reviewed and reviewed[p["number"]] != p["headRefOid"]:
             yield (f"\n**Hold #{p['number']}.** Current head {p['headRefOid']} differs "
                    "from the supplied review SHA. Reconcile the handoff.")
+    yield from private_import_warnings(base, candidate)
     yield from review_deltas(base, candidate, set(log), points | reviewed, reviewed)
     yield "\n## Possible public name overlaps"
     groups = {True: [], False: []}
@@ -337,7 +449,8 @@ def main():
         if git("merge-base", base, candidate) != base:
             parser.error("Replay base must be an ancestor of the candidate.")
         log = set(git("rev-list", candidate, "^" + base).splitlines())
-        report = list(review_deltas(base, candidate, log, reviewed, reviewed, scoped=True))
+        report = list(private_import_warnings(base, candidate))
+        report.extend(review_deltas(base, candidate, log, reviewed, reviewed, scoped=True))
         print(f"# Scoped replay · base {base} · candidate {candidate}", *report, sep="\n")
         return
     base = commit("origin/main")
