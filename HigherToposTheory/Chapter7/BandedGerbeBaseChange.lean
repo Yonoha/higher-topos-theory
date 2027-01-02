@@ -114,17 +114,7 @@ private theorem functor_map_mul_of_preservesFiniteProducts {C D : Type*} [Catego
   let : MonObj (F.obj M) := F.monObjObj M
   rw [Hom.mul_def, Hom.mul_def, F.map_comp]
   change F.map (lift a b) ≫ F.map μ[M] = lift (F.map a) (F.map b) ≫ Functor.LaxMonoidal.μ F M M ≫ F.map μ[M]
-  rw [← Category.assoc]
-  congr 1
-  have hLim := isLimitOfPreserves F (tensorProductIsBinaryProduct M M)
-  refine hLim.hom_ext fun j ↦ ?_
-  rcases j with ⟨_ | _⟩
-  · change F.map (lift a b) ≫ F.map (fst M M) =
-      (lift (F.map a) (F.map b) ≫ Functor.LaxMonoidal.μ F M M) ≫ F.map (fst M M)
-    rw [← F.map_comp, lift_fst, Category.assoc, Functor.Monoidal.μ_fst, lift_fst]
-  · change F.map (lift a b) ≫ F.map (snd M M) =
-      (lift (F.map a) (F.map b) ≫ Functor.LaxMonoidal.μ F M M) ≫ F.map (snd M M)
-    rw [← F.map_comp, lift_snd, Category.assoc, Functor.Monoidal.μ_snd, lift_snd]
+  rw [← Category.assoc, Functor.Monoidal.lift_μ F a b]
 
 private theorem isMonHom_natTrans_app_of_monoidal {C D : Type*} [Category* C] [Category* D]
     [CartesianMonoidalCategory C] [CartesianMonoidalCategory D]

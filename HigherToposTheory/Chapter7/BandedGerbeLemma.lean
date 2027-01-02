@@ -397,23 +397,12 @@ private theorem fibre_map_unit_section_eq {C D : Type (u + 1)}
   let : MonObj (F.obj X₁) := F.monObjObj X₁
   have hLift : F.map (lift (toUnit X₂ ≫ η[X₁]) (𝟙 X₂)) =
       lift (toUnit (F.obj X₂) ≫ η[F.obj X₁]) (𝟙 (F.obj X₂)) ≫ Functor.LaxMonoidal.μ F X₁ X₂ := by
-    have hIso : IsIso (Functor.LaxMonoidal.μ F X₁ X₂) := inferInstance
-    have hLim := isLimitOfPreserves F (tensorProductIsBinaryProduct X₁ X₂)
-    refine hLim.hom_ext fun j ↦ ?_
-    rcases j with ⟨_ | _⟩
-    · change F.map (lift (toUnit X₂ ≫ η[X₁]) (𝟙 X₂)) ≫ F.map (fst X₁ X₂) =
-        (lift (toUnit (F.obj X₂) ≫ η[F.obj X₁]) (𝟙 (F.obj X₂)) ≫ Functor.LaxMonoidal.μ F X₁ X₂) ≫
-          F.map (fst X₁ X₂)
-      rw [← Functor.map_comp, lift_fst, Category.assoc, Functor.Monoidal.μ_fst, lift_fst]
-      change F.map (toUnit X₂ ≫ η[X₁]) = toUnit (F.obj X₂) ≫ Functor.LaxMonoidal.ε F ≫ F.map η[X₁]
-      rw [Functor.map_comp, ← Category.assoc]
-      congr 1
-      have hTerm := isLimitOfPreserves F (CartesianMonoidalCategory.isTerminalTensorUnit (C := C))
-      exact hTerm.hom_ext fun k ↦ k.as.elim
-    · change F.map (lift (toUnit X₂ ≫ η[X₁]) (𝟙 X₂)) ≫ F.map (snd X₁ X₂) =
-        (lift (toUnit (F.obj X₂) ≫ η[F.obj X₁]) (𝟙 (F.obj X₂)) ≫ Functor.LaxMonoidal.μ F X₁ X₂) ≫
-          F.map (snd X₁ X₂)
-      rw [← Functor.map_comp, lift_snd, F.map_id, Category.assoc, Functor.Monoidal.μ_snd, lift_snd]
+    have hη : F.map (toUnit X₂ ≫ η[X₁]) =
+        toUnit (F.obj X₂) ≫ η[F.obj X₁] := by
+      change F.map (toUnit X₂ ≫ η[X₁]) =
+        toUnit (F.obj X₂) ≫ Functor.LaxMonoidal.ε F ≫ F.map η[X₁]
+      rw [Functor.map_comp, ← Functor.Monoidal.toUnit_ε F X₂, Category.assoc]
+    rw [← Functor.Monoidal.lift_μ F (toUnit X₂ ≫ η[X₁]) (𝟙 X₂), hη, F.map_id]
   rw [Functor.map_comp, hLift, Category.assoc, hAct, lift_map_assoc, Category.id_comp,
     Category.assoc, hδ₁.one_hom]
   have h1 : lift (toUnit (F.obj X₂) ≫ η[M]) δ₂ = δ₂ ≫ lift (toUnit M ≫ η[M]) (𝟙 M) := by
