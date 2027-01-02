@@ -1433,18 +1433,8 @@ private theorem cotensorComparison_component_rlp
     rw [← Category.assoc, BraidedCategory.braiding_naturality_left, Category.assoc,
       ← MonoidalClosed.uncurry_natural_left, hcomp_a₂]
     rw [← Category.assoc, BraidedCategory.braiding_naturality_right, Category.assoc]
-    exact congrArg ((β_ _ _).hom ≫ ·) (by
-      have hpre : (MarkedSSet.sharp.obj K ◁ (MonoidalClosed.pre (MarkedSSet.sharp.map j)).app (X.value x)) ≫
-          (ihom.ev (MarkedSSet.sharp.obj K)).app (X.value x) =
-        (MarkedSSet.sharp.map j ▷ _) ≫ (ihom.ev (MarkedSSet.sharp.obj L)).app (X.value x) :=
-        MonoidalClosed.id_tensor_pre_app_comp_ev (MarkedSSet.sharp.map j) (X.value x)
-      let a0 : U ⟶ (ihom (MarkedSSet.sharp.obj L)).obj (X.value x) := a
-      change (MarkedSSet.sharp.obj K ◁ (a0 ≫ (MonoidalClosed.pre (MarkedSSet.sharp.map j)).app (X.value x))) ≫
-          (ihom.ev (MarkedSSet.sharp.obj K)).app (X.value x) =
-        (MarkedSSet.sharp.map j ▷ U) ≫ (MarkedSSet.sharp.obj L ◁ a0) ≫
-          (ihom.ev (MarkedSSet.sharp.obj L)).app (X.value x)
-      rw [MonoidalCategory.whiskerLeft_comp_assoc, hpre, ← Category.assoc,
-        whisker_exchange (MarkedSSet.sharp.map j) a0, Category.assoc])
+    exact congrArg ((β_ _ _).hom ≫ ·)
+      (MonoidalClosed.uncurry_pre_app a (MarkedSSet.sharp.map j))
   let top : P.pt ⟶ X.value x := P.isPushout.desc u₁ u₂ (by rw [htop, hleft]; exact hdesc)
   let bot : V ⊗ MarkedSSet.sharp.obj L ⟶ Y.value x := (β_ _ _).hom ≫ uncurry b₁
   have hsq : CommSq top P.ι (component p x) bot := ⟨by
@@ -1453,17 +1443,8 @@ private theorem cotensorComparison_component_rlp
       dsimp only [u₁, bot]
       rw [← Category.assoc, BraidedCategory.braiding_naturality_right, Category.assoc,
         ← MonoidalClosed.uncurry_natural_right, ← hcompat]
-      exact congrArg ((β_ _ _).hom ≫ ·) (by
-        have hpre : (MarkedSSet.sharp.obj K ◁ (MonoidalClosed.pre (MarkedSSet.sharp.map j)).app (Y.value x)) ≫
-            (ihom.ev (MarkedSSet.sharp.obj K)).app (Y.value x) =
-          (MarkedSSet.sharp.map j ▷ _) ≫ (ihom.ev (MarkedSSet.sharp.obj L)).app (Y.value x) :=
-          MonoidalClosed.id_tensor_pre_app_comp_ev (MarkedSSet.sharp.map j) (Y.value x)
-        change (MarkedSSet.sharp.obj K ◁ (b₁ ≫ (MonoidalClosed.pre (MarkedSSet.sharp.map j)).app (Y.value x))) ≫
-            (ihom.ev (MarkedSSet.sharp.obj K)).app (Y.value x) =
-          (MarkedSSet.sharp.map j ▷ V) ≫ (MarkedSSet.sharp.obj L ◁ b₁) ≫
-            (ihom.ev (MarkedSSet.sharp.obj L)).app (Y.value x)
-        rw [MonoidalCategory.whiskerLeft_comp_assoc, hpre, ← Category.assoc,
-          whisker_exchange (MarkedSSet.sharp.map j) b₁, Category.assoc])
+      exact congrArg ((β_ _ _).hom ≫ ·)
+        (MonoidalClosed.uncurry_pre_app b₁ (MarkedSSet.sharp.map j))
     · rw [← Category.assoc, P.isPushout.inr_desc, ← Category.assoc, P.inr_ι, hbot]
       dsimp only [u₂, bot]
       rw [← Category.assoc, BraidedCategory.braiding_naturality_left, Category.assoc,
@@ -1505,20 +1486,10 @@ private theorem cotensorComparison_component_rlp
       apply uncurry_injective
       have hfac := congrArg (P.inl ≫ ·) l.fac_left
       rw [← Category.assoc, P.inl_ι, hright, P.isPushout.inl_desc] at hfac
-      have hpre : (MarkedSSet.sharp.obj K ◁ (MonoidalClosed.pre (MarkedSSet.sharp.map j)).app (X.value x)) ≫
-          (ihom.ev (MarkedSSet.sharp.obj K)).app (X.value x) =
-        (MarkedSSet.sharp.map j ▷ _) ≫ (ihom.ev (MarkedSSet.sharp.obj L)).app (X.value x) :=
-        MonoidalClosed.id_tensor_pre_app_comp_ev (MarkedSSet.sharp.map j) (X.value x)
-      change (MarkedSSet.sharp.obj K ◁ (liftV ≫
-          (MonoidalClosed.pre (MarkedSSet.sharp.map j)).app (X.value x))) ≫
-            (ihom.ev (MarkedSSet.sharp.obj K)).app (X.value x) = _
-      rw [MonoidalCategory.whiskerLeft_comp_assoc, hpre, ← Category.assoc,
-        whisker_exchange (MarkedSSet.sharp.map j) liftV, Category.assoc]
-      have hev := MonoidalClosed.whiskerLeft_curry_ihom_ev_app (MarkedSSet.sharp.obj L)
-        (X.value x) ((β_ (MarkedSSet.sharp.obj L) V).hom ≫ l.l)
-      change (MarkedSSet.sharp.map j ▷ V) ≫ ((MarkedSSet.sharp.obj L ◁ liftV) ≫
-          (ihom.ev (MarkedSSet.sharp.obj L)).app (X.value x)) = _
-      rw [hev, ← Category.assoc, BraidedCategory.braiding_naturality_left, Category.assoc, hfac]
+      have hcur : uncurry liftV = (β_ (MarkedSSet.sharp.obj L) V).hom ≫ l.l :=
+        uncurry_curry _
+      rw [MonoidalClosed.uncurry_pre_app, hcur, ← Category.assoc,
+        BraidedCategory.braiding_naturality_left, Category.assoc, hfac]
       dsimp only [u₁]
       rw [← Category.assoc, SymmetricCategory.symmetry, Category.id_comp]
     apply pb.hom_ext
@@ -1571,19 +1542,7 @@ private theorem tensorParameter_hasLiftingProperty
     rw [h1, h2, ← MarkedSSet.comp_hom, ← MarkedSSet.comp_hom]
     apply congrArg MarkedSSet.Hom.hom
     apply uncurry_injective
-    rw [MonoidalClosed.uncurry_natural_right, uncurry_curry]
-    have hpre : (MarkedSSet.sharp.obj K ◁
-        (MonoidalClosed.pre (MarkedSSet.sharp.map j)).app (Y.value x)) ≫
-          (ihom.ev (MarkedSSet.sharp.obj K)).app (Y.value x) =
-      (MarkedSSet.sharp.map j ▷ _) ≫ (ihom.ev (MarkedSSet.sharp.obj L)).app (Y.value x) :=
-      MonoidalClosed.id_tensor_pre_app_comp_ev (MarkedSSet.sharp.map j) (Y.value x)
-    change (MarkedSSet.sharp.obj K ◁ (curry ((sharpDiagramTensorValueIso L F x).inv ≫ component b x) ≫
-        (MonoidalClosed.pre (MarkedSSet.sharp.map j)).app (Y.value x))) ≫
-          (ihom.ev (MarkedSSet.sharp.obj K)).app (Y.value x) = _
-    rw [MonoidalCategory.whiskerLeft_comp_assoc, hpre, ← Category.assoc,
-      whisker_exchange (MarkedSSet.sharp.map j)
-        (curry ((sharpDiagramTensorValueIso L F x).inv ≫ component b x)),
-      Category.assoc, MonoidalClosed.whiskerLeft_curry_ihom_ev_app]
+    simp only [MonoidalClosed.uncurry_pre_app, MonoidalClosed.uncurry_natural_right, uncurry_curry]
     have hsqx : component (sharpDiagramTensorMap j (𝟙 F)) x ≫ component b x =
         component a x ≫ component p x :=
       MarkedSSet.hom_ext (by
@@ -1631,19 +1590,8 @@ private theorem tensorParameter_hasLiftingProperty
       rw [← component_hom, hLHS, hcomp, hL, ← MarkedSSet.comp_hom]
       apply congrArg MarkedSSet.Hom.hom
       apply uncurry_injective
-      rw [uncurry_curry]
-      have hpre : (MarkedSSet.sharp.obj K ◁
-          (MonoidalClosed.pre (MarkedSSet.sharp.map j)).app (X.value x)) ≫
-            (ihom.ev (MarkedSSet.sharp.obj K)).app (X.value x) =
-        (MarkedSSet.sharp.map j ▷ _) ≫ (ihom.ev (MarkedSSet.sharp.obj L)).app (X.value x) :=
-        MonoidalClosed.id_tensor_pre_app_comp_ev (MarkedSSet.sharp.map j) (X.value x)
+      rw [uncurry_curry, MonoidalClosed.uncurry_pre_app]
       let l0 : F.value x ⟶ (ihom (MarkedSSet.sharp.obj L)).obj (X.value x) := component l.l x
-      change _ = (MarkedSSet.sharp.obj K ◁ (l0 ≫
-          (MonoidalClosed.pre (MarkedSSet.sharp.map j)).app (X.value x))) ≫
-            (ihom.ev (MarkedSSet.sharp.obj K)).app (X.value x)
-      rw [MonoidalCategory.whiskerLeft_comp_assoc, hpre,
-        ← Category.assoc (MarkedSSet.sharp.obj K ◁ l0),
-        whisker_exchange (MarkedSSet.sharp.map j) l0, Category.assoc]
       apply MarkedSSet.hom_ext
       rw [MarkedSSet.comp_hom, MarkedSSet.comp_hom, MarkedSSet.comp_hom,
         MarkedSSet.comp_hom, sharpDiagramTensorMap_component,
