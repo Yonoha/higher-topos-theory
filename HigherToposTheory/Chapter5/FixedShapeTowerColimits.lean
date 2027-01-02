@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
 public import HigherToposTheory.Chapter5.AdjointCompactObjects
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
+import HigherToposTheory.Chapter2.UndercategoryPostcompLifting
 import HigherToposTheory.Chapter4.FatJoinGeneral
 import HigherToposTheory.Chapter4.InfinityColimitComparison
 import HigherToposTheory.Chapter4.RelativeColimitEquivalence
@@ -279,34 +280,13 @@ theorem isColimitDiagram_limit_tower_of_projections {K : SSet.{u}}
 private theorem hasLiftingProperty_coherentSource_undercategoryPostcomp {K C D : SSet.{u}}
     (p : K ⟶ C) (f : C ⟶ D) (hf : categoricalFibrations f) :
     HasLiftingProperty coherentIso.sourceInclusion (simplicialUndercategoryPostcomp p f) := by
-  refine ⟨fun {a b} sq ↦ ?_⟩
   let i := coherentIso.sourceInclusion.{u}
   let j := simplicialJoinBifunctor.map (𝟙 K ×ₘ i)
-  let a' := simplicialUndercategoryHomEquiv p Δ[0] a
-  let b' := simplicialUndercategoryHomEquiv (p ≫ f) coherentIso b
-  have h := congrArg (fun z ↦ (simplicialUndercategoryHomEquiv (p ≫ f) Δ[0] z).val) sq.w
-  rw [simplicialUndercategoryHomEquiv_postcomp, simplicialUndercategoryHomEquiv_naturality] at h
-  let joined : CommSq a'.val j f b'.val := ⟨h⟩
   let : Mono i := stdSimplex.isTerminalObj₀.mono_from _
-  let : HasLiftingProperty j f := hf j ⟨simplicialJoin_map_mono _ _,
+  have h : HasLiftingProperty j f := hf j ⟨simplicialJoin_map_mono _ _,
     categoricalEquivalences_simplicialJoin_map (categoricalEquivalences.id_mem K)
       coherentIso.categoricalEquivalence_sourceInclusion⟩
-  have hl : simplicialJoinInl K coherentIso ≫ joined.lift = p := by
-    have eqn := simplicialJoinInl_naturality (𝟙 K) i
-    rw [Category.id_comp] at eqn
-    calc
-      _ = (simplicialJoinInl K Δ[0] ≫ j) ≫ joined.lift := congrArg (· ≫ joined.lift) eqn.symm
-      _ = p := by rw [Category.assoc, joined.fac_left, a'.property]
-  let l := (simplicialUndercategoryHomEquiv p coherentIso).symm ⟨joined.lift, hl⟩
-  refine ⟨⟨l, ?_, ?_⟩⟩
-  · apply (simplicialUndercategoryHomEquiv p Δ[0]).injective
-    apply Subtype.ext
-    rw [simplicialUndercategoryHomEquiv_naturality]
-    simpa only [l, Equiv.apply_symm_apply] using joined.fac_left
-  · apply (simplicialUndercategoryHomEquiv (p ≫ f) coherentIso).injective
-    apply Subtype.ext
-    rw [simplicialUndercategoryHomEquiv_postcomp]
-    simpa only [l, Equiv.apply_symm_apply] using joined.fac_right
+  exact hasLiftingProperty_simplicialUndercategoryPostcomp i p f h
 
 private theorem initialVertex_iff_of_coherentIso {C : SSet.{u}} [C.Quasicategory]
     (e : coherentIso.{u} ⟶ C) :
