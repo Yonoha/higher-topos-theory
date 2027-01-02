@@ -398,7 +398,9 @@ theorem boolSwapDiscreteEdge_sq :
   have hcomp : Edge.CompStruct (boolSwapDiscreteEdge.{u}) (boolSwapDiscreteEdge.{u})
       (Edge.id (boolDiscreteObj.{u})) := by
     refine (c.map discreteSpacesToTruncated.{u}).ofEq rfl rfl ?_
-    simp only [nerve.edgeMk_id, Edge.map_id, discreteSpacesToTruncated_boolVertex]
+    rw [nerve.edgeMk_id]
+    refine (congrArg Edge.edge (Edge.map_id _ _)).trans ?_
+    rw [discreteSpacesToTruncated_boolVertex]
   exact (HomotopyCategory.homMk_comp_homMk hcomp).trans (HomotopyCategory.homMk_id _)
 
 /-- The swap edge represents a self-inverse automorphism of `boolDiscreteObj` in

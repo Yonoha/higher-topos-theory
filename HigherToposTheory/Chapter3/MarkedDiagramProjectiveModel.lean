@@ -180,7 +180,7 @@ theorem toEnrichedFunctor_map_incl (F : MarkedSimplicialPresheafDiagram B) (x y 
       (F := F.diagram.presheaf) (G := G.diagram.presheaf) a.hom y.unop x.unop
     simp only [SimplicialPresheaf.action, Category.assoc,
       BraidedCategory.braiding_naturality_right_assoc] at hnat
-    simpa only [component_hom] using hnat)
+    simpa only [component_hom] using! hnat)
   map_id F := EnrichedFunctorCategory.ordinaryComponent_ext (fun x ↦ by
     rw [EnrichedFunctorCategory.component_homOfOrdinaryComponents,
       EnrichedFunctorCategory.component_id]
@@ -222,7 +222,7 @@ theorem toEnrichedFunctor_map_incl (F : MarkedSimplicialPresheafDiagram B) (x y 
             (x ⟶[SSet.{u}] y) ◁ (EnrichedFunctorCategory.component a (op y)).hom ≫
               (β_ (x ⟶[SSet.{u}] y) (G.toEnrichedFunctor.obj (op y)).obj).hom ≫
                 uncurry (G.toEnrichedFunctor.map (op y) (op x) ≫ MarkedSSet.sharpMapIncl _ _)
-          simpa only [Category.assoc, BraidedCategory.braiding_naturality_right_assoc] using
+          simpa only [Category.assoc, BraidedCategory.braiding_naturality_right_assoc] using!
             congrArg ((β_ (x ⟶[SSet.{u}] y) (F.toEnrichedFunctor.obj (op y)).obj).hom ≫ ·) hu)
       map_mem := fun x e he ↦ by
         change e ≫ SimplicialPresheaf.Transformation.mapValue

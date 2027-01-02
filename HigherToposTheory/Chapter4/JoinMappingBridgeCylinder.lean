@@ -399,7 +399,7 @@ private theorem joinOpIso_stdSimplex_stdIso_ab (a b : ℕ) :
   change τ = SSet.stdSimplex.map (eqToHom heq_ab)
   have hcast : SSet.stdSimplex.{u}.map (eqToHom heq_ab.symm) ≫
       SSet.stdSimplex.map (eqToHom heq_ab) = 𝟙 (Δ[b + a + 1] : SSet.{u}) := by
-    rw [← Functor.map_comp, eqToHom_trans, eqToHom_refl, Functor.map_id]
+    rw [← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id]
   apply (cancel_epi (SSet.stdSimplex.{u}.map (eqToHom heq_ab.symm))).1
   rw [hcast]
   apply (cancel_epi (simplicialJoinStdIso.{u} b a).hom).1
@@ -408,13 +408,17 @@ private theorem joinOpIso_stdSimplex_stdIso_ab (a b : ℕ) :
   · calc
       _ = SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋b⦌ ⦋a⦌ ≫
             eqToHom heq_ab.symm) ≫ τ := by
-          simp only [← Category.assoc, simplicialJoinStdIso_inl, Functor.map_comp]
+          simp only [← Category.assoc, Functor.map_comp]
+          exact congrArg (fun f ↦ (f ≫ SSet.stdSimplex.map (eqToHom heq_ab.symm)) ≫ τ)
+            (simplicialJoinStdIso_inl b a)
       _ = SSet.stdSimplex.map (AugmentedSimplexCategory.inl' ⦋b⦌ ⦋a⦌) := hinl
       _ = _ := (simplicialJoinStdIso_inl b a).symm
   · calc
       _ = SSet.stdSimplex.map (AugmentedSimplexCategory.inr' ⦋b⦌ ⦋a⦌ ≫
             eqToHom heq_ab.symm) ≫ τ := by
-          simp only [← Category.assoc, simplicialJoinStdIso_inr, Functor.map_comp]
+          simp only [← Category.assoc, Functor.map_comp]
+          exact congrArg (fun f ↦ (f ≫ SSet.stdSimplex.map (eqToHom heq_ab.symm)) ≫ τ)
+            (simplicialJoinStdIso_inr b a)
       _ = SSet.stdSimplex.map (AugmentedSimplexCategory.inr' ⦋b⦌ ⦋a⦌) := hinr
       _ = _ := (simplicialJoinStdIso_inr b a).symm
 

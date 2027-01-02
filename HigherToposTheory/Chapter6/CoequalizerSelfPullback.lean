@@ -36,10 +36,10 @@ private def intervalCospan : FaceCospan.{u} ⥤ IntervalOrder.{u} :=
     (homOfLE (show (⟨0⟩ : IntervalOrder.{u}) ≤ ⟨1⟩ by decide))
 
 /-- The cospan obtained by using the same supplied arrow on each leg. -/
-def selfPullbackCospanIndex : nerve FaceCospan.{u} ⟶ (Δ[1] : SSet.{u}) :=
+noncomputable def selfPullbackCospanIndex : nerve FaceCospan.{u} ⟶ (Δ[1] : SSet.{u}) :=
   nerveMap intervalCospan ≫ (stdSimplex.isoNerve 1).inv
 
-private def augmentationFunctor :
+private noncomputable def augmentationFunctor :
     IntervalOrder.{u} ⥤ (AsSmall.{u} AugmentedSimplexCategory)ᵒᵖ :=
   ULift.orderIso.monotone.functor ⋙ ComposableArrows.mk₁
     ((AsSmall.up.map (WithInitial.homTo ⦋0⦌)).op)

@@ -633,7 +633,7 @@ private theorem isIso_homMk_ulift {B : SSet.{u}} [B.Quasicategory] {x y : B _⦋
 private theorem areHomotopic_nerveMap_of_natIso {A B : Type u} [SmallCategory A] [SmallCategory B]
     {F₁ F₂ : A ⥤ B} (θ : F₁ ≅ F₂) :
     AreHomotopic (nerveMap F₁) (nerveMap F₂) := by
-  letI : IsIso (homMk (nerve.edgeMk θ.hom)) := isIso_homMk_nerve_edgeMk θ
+  let : IsIso (homMk (nerve.edgeMk θ.hom)) := isIso_homMk_nerve_edgeMk θ
   let e := (mapHomotopyCategory (nerveFunctorCategoryComparison A B)).mapIso
     (asIso (homMk (nerve.edgeMk θ.hom)))
   rw [areHomotopic_iff_functionSpaceIsoClass_eq, ← nerveFunctorCategoryComparison_vertex F₁,

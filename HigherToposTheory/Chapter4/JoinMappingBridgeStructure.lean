@@ -1439,7 +1439,8 @@ private theorem isRightAnodyne_range_ι_of_mono {A B : SSet.{u}} (j : A ⟶ B) [
   intro X Y g hg
   have : HasLiftingProperty j g := hj g hg
   have hfac : inv liftJ ≫ j = (SSet.Subcomplex.range j).ι := by
-    rw [← hlift, IsIso.inv_hom_id_assoc]
+    apply (cancel_epi liftJ).mp
+    rw [IsIso.hom_inv_id_assoc, hlift]
   rw [← hfac]
   have : HasLiftingProperty (inv liftJ) g := inferInstance
   exact inferInstance

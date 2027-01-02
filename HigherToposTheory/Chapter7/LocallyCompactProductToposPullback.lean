@@ -210,8 +210,9 @@ private theorem isHomotopyTruncated_zero_prod {A B : SSet.{v}} [A.KanComplex] [B
     intro s m hm
     apply ConcreteCategory.hom_ext
     intro x
-    exact Prod.ext (ConcreteCategory.congr_hom (hm false) x)
-      (ConcreteCategory.congr_hom (hm true) x)
+    have hf := ConcreteCategory.congr_hom (hm false) x
+    have ht := ConcreteCategory.congr_hom (hm true) x
+    exact Prod.ext hf ht
   let φ : A ⊗ B ⟶ DAB :=
     { app := fun n ↦ TypeCat.ofHom fun p ↦
         ((componentLabel A).app n p.1, (componentLabel B).app n p.2)

@@ -300,9 +300,11 @@ theorem isEquivalence_truncatedObjects_zero_spaces_components :
     (mapHomotopyCategory (truncatedObjects 0 spaces.{u}).ι ⋙ spacesπ₀).IsEquivalence := by
   obtain ⟨hι⟩ := (isFullyFaithful_fullSubcategory_ι (truncatedObjectProperty 0 spaces.{u})).ordinary
   have hff : (mapHomotopyCategory (truncatedObjects 0 spaces.{u}).ι ⋙ spacesπ₀).FullyFaithful :=
-    ((Functor.FullyFaithful.nonempty_iff_map_bijective _).2 fun X Y ↦
+    ((Functor.FullyFaithful.nonempty_iff_map_bijective
+      (mapHomotopyCategory (truncatedObjects 0 spaces.{u}).ι ⋙ spacesπ₀)).2 fun X Y ↦
       (zeroTruncatedSpace_components_map_bijective
-        ((mem_fullSubcategory_obj_zero _ _).1 (HomotopyCategory.objEquiv Y).property)).comp
+        ((mem_fullSubcategory_obj_zero (truncatedObjectProperty 0 spaces.{u}) _).1
+          (HomotopyCategory.objEquiv Y).property)).comp
         (hι.map_bijective X Y)).some
   refine ⟨hff.faithful, hff.full, ⟨fun A ↦ ?_⟩⟩
   exact ⟨.mk ⟨spaces.ofKan (discreteKan A), (mem_fullSubcategory_obj_zero _ _).2

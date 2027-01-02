@@ -118,6 +118,7 @@ private theorem isCartesianEdge_radial_of_edge_and_target {X L : SSet.{u}} [X.Qu
           simplicialJoinBifunctor.map (e ×ₘ 𝟙 (Δ[0] : SSet.{u})) := by
         dsimp only [tri0, coneRadialEdge]
         rw [← Category.assoc, hδRad i, hk]
+        rfl
       _ = _ := coneRadialEdge_naturality e k
   have hd0 : stdSimplex.δ (0 : Fin 3) ≫ tri0 =
       coneRadialEdge L (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) := by

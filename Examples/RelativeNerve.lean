@@ -54,7 +54,7 @@ example :
     have ht : (collapseFamily.app 1).app (op ⦋0⦌) true =
         (collapseFamily.app 1).app (op ⦋0⦌) false := by
       apply SSet.stdSimplex.obj₀Equiv.injective
-      exact Subsingleton.elim _ _
+      exact (Fin.eq_zero _).trans (Fin.eq_zero _).symm
     exact (by decide : true ≠ false) (h ht)
 
 private def lastIsTerminal : IsTerminal (1 : Fin 2) :=

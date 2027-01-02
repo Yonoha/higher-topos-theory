@@ -1731,9 +1731,8 @@ private theorem continuousOn_of_strictAntiOn_image_Ioo [TopologicalSpace M] [Ord
     change Set.OrdConnected (OrderDual.ofDual ⁻¹' Set.range ((Ioo c d).domRestrict f))
     exact hc.dual
   change Continuous (fun x : Ioo c d ↦ f x.1)
-  simpa only [g, Function.comp_def, OrderDual.ofDual_toDual] using
-    ((continuous_ofDual : Continuous (OrderDual.ofDual : Mᵒᵈ → M)).comp
-      (hm.isEmbedding_of_ordConnected hcg).continuous)
+  exact (continuous_ofDual : Continuous (OrderDual.ofDual : Mᵒᵈ → M)).comp
+    (hm.isEmbedding_of_ordConnected hcg).continuous
 
 /-- **Lemma 3 (Strictly monotone implies continuous on a subinterval).** -/
 theorem exists_subinterval_continuous_of_strictMono [TopologicalSpace M] [OrderTopology M]

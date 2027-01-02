@@ -136,13 +136,13 @@ theorem isIso_geometricPrecompose_iff_representedEdge {C : SSet.{u}} [C.Quasicat
     let eOver : Over.mk p ≅ Over.mk q := Over.isoMk e he
     have hPost {A : SSet.{u}} (g : A ⟶ C) :
         IsIso (sectionSpacePostcompose p q e.hom he g) := by
-      have hMap : (strictSectionSpaceFunctor g).map eOver.hom =
+      have hPostMap : (strictSectionSpaceFunctor g).map eOver.hom =
           sectionSpacePostcompose p q e.hom he g := by
-        simp only [strictSectionSpaceFunctor_map, eOver, Over.isoMk_hom_left]
-      rw [← hMap]
+        simp only [strictSectionSpaceFunctor_map, eOver, Over.isoMk_hom_left, Over.mk_hom]
+      rw [← hPostMap]
       infer_instance
-    letI := hPost f
-    letI := hPost (d ≫ f)
+    let := hPost f
+    let := hPost (d ≫ f)
     have hgeo : simplicialGeometricWeakEquivalences (sectionSpaceRestriction d p f) ↔
         simplicialGeometricWeakEquivalences (sectionSpaceRestriction d q f) := by
       rw [← simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _

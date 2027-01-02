@@ -79,8 +79,10 @@ theorem mem_fullSubcategory_obj_one {C : SSet.{u}} (P : ObjectProperty C.Homotop
   · rintro ⟨h₀, h₁⟩ v
     obtain ⟨i, rfl⟩ := SimplexCategory.exists_eq_const_of_zero v
     fin_cases i
-    · rwa [← SimplexCategory.δ_one_eq_const]
-    · rwa [← SimplexCategory.δ_zero_eq_const]
+    · rw [SimplexCategory.δ_one_eq_const] at h₀
+      exact h₀
+    · rw [SimplexCategory.δ_zero_eq_const] at h₁
+      exact h₁
 
 /-- A map lands in a full subcomplex if its vertex map lands in that subcomplex. -/
 theorem range_le_fullSubcategory_of_vertices {K C : SSet.{u}}

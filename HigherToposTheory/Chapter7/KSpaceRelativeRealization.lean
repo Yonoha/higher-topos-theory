@@ -1024,16 +1024,19 @@ theorem isIso_relativeSingularPostcomp_baseChangeComparison_of_compactlyGenerate
     (F : (paracompactOpens B.toTop)ᵒᵖ ⥤ SSet.{u}) (U : Opens A.toTop) :
     IsIso (relativeSingularPostcomp (baseChangeComparison (TopCat.ofHom (kMap f)) F) U) := by
   let p : A.toTop ⟶ B.toTop := TopCat.ofHom (kMap f)
-  let S := relativeSingularPresheafFunctor A.toTop
+  let S := relativeSingularPresheafFunctor A.toTop ⋙
+    (evaluation (Opens A.toTop)ᵒᵖ SSet.{u}).obj (op U)
   -- In the same four-map factorization, only the middle comparison needs a separate proof.
-  change IsIso ((S.map (baseChangeComparison p F)).app (op U))
+  change IsIso (S.map (baseChangeComparison p F))
   rw [← kBaseChangeRealizationIso_comp_kPullbackToTopPullback_eq hB f F]
-  simp only [Functor.map_comp, NatTrans.comp_app]
-  letI : IsIso ((S.map (kPullbackToTopPullback hB f
-      ((kRelativeRealization B (paracompactOpens B.toTop)).obj F))).app (op U)) :=
+  simp only [Functor.map_comp]
+  have h : IsIso (S.map (kPullbackToTopPullback hB f
+      ((kRelativeRealization B (paracompactOpens B.toTop)).obj F))) :=
     kPullbackToTopPullback_isIso_relativeSingularPostcomp hB f
       ((kRelativeRealization B (paracompactOpens B.toTop)).obj F) U
-  infer_instance
+  exact @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance
+    (@IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance
+      (@IsIso.comp_isIso _ _ _ _ _ _ _ h inferInstance))
 
 include hB in
 /-- **HTT Remark 7.1.5.4 (Proposition 7.1.5.1 in the compactly generated case).**

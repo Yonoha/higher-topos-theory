@@ -27,12 +27,12 @@ example : ∃ (D : SSet.{0}) (hD : D.Quasicategory),
         SSet.functionSpaceIsoClass
           (i ≫ (printedCompactPresheaves (Δ[1] : SSet.{0}) Cardinal.aleph0.{0}).ι) ∧
       SimplicialMap.IsCategoricalEquivalence F := by
-  letI : (Δ[1] : SSet.{0}).Quasicategory :=
+  let : (Δ[1] : SSet.{0}).Quasicategory :=
     (LeanFormalizations.Quasicategories.isKappaFiltered_stdSimplexOne.{0, 0}
       Cardinal.isRegular_aleph0.{0}).quasicategory
   obtain ⟨D, hD, i, hi⟩ :=
     exists_small_equivalence_printedCompactPresheaves (Δ[1] : SSet.{0}) Cardinal.isRegular_aleph0.{0}
-  letI : D.Quasicategory := hD
+  let : D.Quasicategory := hD
   obtain ⟨F, hF, hFi⟩ := IndEquivalenceCriterion.exists_kappaContinuous_extension D
     Cardinal.isRegular_aleph0.{0}
     (hasSmallKappaFilteredColimits_printedPresheaves_of_regular (Δ[1] : SSet.{0})

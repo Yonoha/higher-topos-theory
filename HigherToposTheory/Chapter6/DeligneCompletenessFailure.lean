@@ -216,8 +216,9 @@ private theorem isIso_homMk_map_iff_of_areHomotopic {Y Z : SSet.{u + 1}} [Z.Quas
     {f g : Y ⟶ Z} (h : AreHomotopic f g) {a b : Y _⦋0⦌} (e : Edge a b) :
     IsIso (homMk (e.map f)) ↔ IsIso (homMk (e.map g)) := by
   obtain ⟨α⟩ := h.nonempty_mapHomotopyCategory_iso
-  simpa only [SSet.mapHomotopyCategory_map_homMk] using
-    (NatIso.isIso_map_iff α (homMk e))
+  have hiff := NatIso.isIso_map_iff α (homMk e)
+  rw [SSet.mapHomotopyCategory_map_homMk, SSet.mapHomotopyCategory_map_homMk] at hiff
+  exact hiff
 
 /-- Points of an ∞-topos `X` with homotopic direct images have homotopic stalks and therefore
 detect the exact same equivalences in `X`. -/
@@ -319,8 +320,9 @@ private theorem isIso_homMk_map_iff_of_categoricalEquivalence
   have : (mapHomotopyCategory e).IsEquivalence :=
     ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences e).2
       he).isEquivalence_mapHomotopyCategory
-  simpa only [SSet.mapHomotopyCategory_map_homMk] using
-    (isIso_iff_of_reflects_iso (homMk f) (mapHomotopyCategory e))
+  have hiff := isIso_iff_of_reflects_iso (homMk f) (mapHomotopyCategory e)
+  rw [SSet.mapHomotopyCategory_map_homMk] at hiff
+  exact hiff
 
 private theorem isIso_homMk_map_comp_iff_of_categoricalEquivalence
     {A B C : SSet.{u + 1}} [B.Quasicategory] [C.Quasicategory]

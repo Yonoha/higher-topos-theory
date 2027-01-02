@@ -168,11 +168,11 @@ private theorem rlp_monomorphisms_sharedRightMappingSpaceMap {X Y : SSet.{u}} {p
   let l := lift.l
   have hJoin : J ≫ l = fJ.val := by
     calc
-      _ = Q.inr ≫ (Q.ι ≫ l) := by rw [← Category.assoc, Q.inr_ι]
+      _ = Q.inr ≫ (Q.ι ≫ l) := by rw [← Category.assoc, Q.inr_ι]; rfl
       _ = _ := by rw [lift.fac_left, Q.isPushout.inr_desc]
   have hConstant : M ≫ l = SSet.const x := by
     calc
-      _ = Q.inl ≫ (Q.ι ≫ l) := by rw [← Category.assoc, Q.inl_ι]
+      _ = Q.inl ≫ (Q.ι ≫ l) := by rw [← Category.assoc, Q.inl_ι]; rfl
       _ = _ := by rw [lift.fac_left, Q.isPushout.inl_desc]
   have hBase : Quasicategories.simplicialJoinInl B P ≫ l = SSet.const x := by
     have h := Quasicategories.simplicialJoinInl_naturality (𝟙 B) k

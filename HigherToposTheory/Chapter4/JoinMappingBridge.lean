@@ -1326,7 +1326,7 @@ private theorem tensorHomOf_comp_rightCut {m n : SimplexCategory} (f : m ⟶ n) 
       (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌) ≫ rightCut n) =
         AugmentedSimplexCategory.inl' m ⦋0⦌ ≫ rightCut m
     rw [← Category.assoc, tensorHomOf_inl', Category.assoc,
-      inl'_comp_rightCut n, inl'_comp_rightCut m] <;> rfl
+      inl'_comp_rightCut n, inl'_comp_rightCut m]; rfl
   · change AugmentedSimplexCategory.inr' m ⦋0⦌ ≫
       (AugmentedSimplexCategory.tensorHomOf f (𝟙 ⦋0⦌) ≫ rightCut n) =
         AugmentedSimplexCategory.inr' m ⦋0⦌ ≫ rightCut m

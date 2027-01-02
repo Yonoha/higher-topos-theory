@@ -251,11 +251,17 @@ private theorem exists_isIso_homMk_of_isPullbackSquare {C : SSet.{u}} [C.Quasica
   rw [hv xa, hv xa'] at hh
   obtain ⟨i⟩ := hh
   obtain ⟨j⟩ : Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk x') := by
-    simpa only [SSet.mapHomotopyCategory_obj_mk,
-      LeanFormalizations.Quasicategories.arrowVertexOfEdge_endpoint_zero] using
-      (Nonempty.intro ((SSet.mapHomotopyCategory (arrowEndpoint C 0)).mapIso i))
+    have hend {y z : C _⦋0⦌} (e : Edge y z) :
+        (SSet.mapHomotopyCategory (arrowEndpoint C 0)).obj
+          (HomotopyCategory.mk (LeanFormalizations.Quasicategories.arrowVertexOfEdge e)) =
+            HomotopyCategory.mk y :=
+      (SSet.mapHomotopyCategory_obj_mk (arrowEndpoint C 0) _).trans
+        (congrArg HomotopyCategory.mk
+          (LeanFormalizations.Quasicategories.arrowVertexOfEdge_endpoint_zero e))
+    exact ⟨eqToIso (hend xa).symm ≪≫
+      (SSet.mapHomotopyCategory (arrowEndpoint C 0)).mapIso i ≪≫ eqToIso (hend xa')⟩
   obtain ⟨e, he⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom j.hom
-  exact ⟨e, by rw [he]; infer_instance⟩
+  exact ⟨e, (congrArg IsIso he).mpr j.isIso_hom⟩
 
 /-- A map of Kan complexes which is an equivalence in `spaces` is a homotopy equivalence. The
 converse is `isIso_homMk_spacesEdgeOfHom`. -/

@@ -114,7 +114,7 @@ def isLimit_simplicialUndercategoryStrictFiberFunctor_of_isColimit
     inferInstanceAs (PreservesLimits e.functor)
   -- Restrict the actual undercategory, then pull back along the specified vertex.
   have hG : G = simplicialUndercategoryStrictFiberFunctor x := by
-    refine Functor.ext (fun _ ↦ rfl) ?_
+    refine CategoryTheory.Functor.ext (fun _ ↦ rfl) ?_
     intro a b f
     simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
     change ((Over.pullback x).map ((undercategoryByShape C).map f)).left =

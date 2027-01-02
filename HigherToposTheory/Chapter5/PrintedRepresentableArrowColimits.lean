@@ -285,7 +285,10 @@ private theorem isPullback_fiberFixedSource (hv : v ≫ i = SSet.const y) :
     rw [hs₀, ← hv]
     exact hbase
   have hMiddle : IsPullback a s b c :=
-    hOuter.of_bot (by simpa only [a, b, fiberArrow, Category.assoc] using hs₁.symm)
+    hOuter.of_bot (by
+      dsimp only [a]
+      rw [Category.assoc]
+      exact hs₁.symm)
       (IsPullback.of_hasPullback (LeanFormalizations.Quasicategories.arrowEndpoint B 0)
         (SSet.const y))
   change IsPullback

@@ -35,7 +35,7 @@ noncomputable section
 
 private theorem isInitial_of_iso {C : SSet.{u}} [C.Quasicategory] {x y : C _⦋0⦌}
     (hx : IsInitial C x) (ed : Edge x y) (hed : IsIso (homMk ed)) : IsInitial C y := by
-  letI : IsIso (homMk ed) := hed
+  let : IsIso (homMk ed) := hed
   exact (SimplicialMap.isHInitial_iff_isInitial y).1
     ((SimplicialMap.isHInitial_iff_of_homotopyCategoryIso (asIso (homMk ed))).1
       ((SimplicialMap.isHInitial_iff_isInitial x).2 hx))
@@ -133,7 +133,7 @@ theorem JointlyConservative.isLimitDiagram [D.Quasicategory] [∀ i, (E i).Quasi
         obtain ⟨ty⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 (key y
           (fun i ↦ by rw [Equiv.apply_symm_apply]; exact hcG i) i)).isTerminal_homotopyCategory
         exact isIso_of_isTerminal ty tx _)
-  letI : IsIso (homMk e) := he
+  let : IsIso (homMk e) := he
   exact (SimplicialMap.isHFinal_iff_isFinal y).1
     ((SimplicialMap.isHFinal_iff_of_homotopyCategoryIso (asIso (homMk e))).2
       ((SimplicialMap.isHFinal_iff_isFinal x).2 hx))

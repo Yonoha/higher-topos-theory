@@ -286,8 +286,7 @@ private theorem strictFamilyFiberToStage_weak (E U : Over T) (v : (Δ[0] : SSet.
       (strictFamilyFiberToStage E U v) v (pullback.fst U.hom E.hom) := by
     apply IsPullback.of_bot _ (pullback.lift_fst _ _ _).symm
       (IsPullback.of_hasPullback U.hom E.hom)
-    rw [show strictFamilyFiberToStage E U v ≫ pullback.snd U.hom E.hom =
-      pullback.fst E.hom (v ≫ U.hom) from pullback.lift_snd _ _ _]
+    rw [pullback.lift_snd]
     exact (IsPullback.of_hasPullback E.hom (v ≫ U.hom)).flip
   have hproj := leftFibrations.pullback_fst U.hom E.hom hE
   exact simplicialGeometricWeakEquivalences_of_isCofinal

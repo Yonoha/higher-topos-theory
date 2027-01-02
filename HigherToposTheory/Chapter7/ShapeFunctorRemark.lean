@@ -211,7 +211,7 @@ private theorem mem_rTop_twoSimplex_of_faces
       (largeCatInfinity.{u}).map α.op σ ∈ rTop.{u}.obj (op ⦋n⦌) := by
     have hnot : ¬ Function.Surjective α.toOrderHom := by
       intro hs
-      letI : Epi α := SimplexCategory.epi_iff_surjective.2 hs
+      let : Epi α := SimplexCategory.epi_iff_surjective.2 hs
       exact (not_le_of_gt hn) (SimplexCategory.le_of_epi α)
     obtain ⟨j, θ, rfl⟩ := SimplexCategory.eq_comp_δ_of_not_surjective α hnot
     rw [op_comp, Functor.map_comp_apply]

@@ -907,21 +907,19 @@ theorem nonStrictTriangle_ne_coherentDiagramOfFunctor
     SSet.yonedaEquiv (stdSimplex.isoNerve.{u} 2).hom
   let a : SimplicialThickening (ULift.{u} (Fin 3)) := ⟨ULift.up 0⟩
   let b : SimplicialThickening (ULift.{u} (Fin 3)) := ⟨ULift.up 2⟩
-  let direct : SimplicialThickening.Path (ULift.up (0 : Fin 3)) (ULift.up 2) :=
+  let direct : SimplicialThickening.Path (ULift.up (0 : Fin 3) : ULift.{u} (Fin 3)) (ULift.up 2) :=
     thickeningEndpointPath (ULift.up (0 : Fin 3)) (ULift.up 2) (by decide)
-  let viaMid : SimplicialThickening.Path (ULift.up (0 : Fin 3)) (ULift.up 2) :=
+  let viaMid : SimplicialThickening.Path (ULift.up (0 : Fin 3) : ULift.{u} (Fin 3)) (ULift.up 2) :=
     SimplicialThickening.Path.Icc (by decide)
   let sameValues (q : nerve (ULift.{u} (Fin 3)) ⟶ topologicalNerve UMonoid.{u}) : Prop :=
     ((q.app (op ⦋2⦌) c).map a b).app (op ⦋0⦌) (nerveEquiv.symm direct) =
     ((q.app (op ⦋2⦌) c).map a b).app (op ⦋0⦌) (nerveEquiv.symm viaMid)
   have hStrict : sameValues (coherentDiagramOfFunctor F) := by
     dsimp only [sameValues]
-    have hunit : (toUnit (a ⟶[SSet.{u}] b)).app (op ⦋0⦌) (nerveEquiv.symm direct) =
-        (toUnit (a ⟶[SSet.{u}] b)).app (op ⦋0⦌) (nerveEquiv.symm viaMid) :=
-      Subsingleton.elim _ _
-    simp only [coherentDiagramOfFunctor_map_eq_const F c a b (by decide),
-      NatTrans.comp_app, ConcreteCategory.comp_apply, hunit]
-  exact nonStrictTriangle_homotopy_nonconst.{u} (congrArg sameValues hEq ▸ hStrict)
+    rw [coherentDiagramOfFunctor_map_eq_const F c a b (by decide)]
+    rfl
+  rw [hEq] at hStrict
+  exact nonStrictTriangle_homotopy_nonconst.{u} hStrict
 
 /-- **HTT Remark 1.2.6.1 (failure of strict equality)**: there exists a homotopy coherent
 diagram `N(I) ⟶ N(C)` (on `I = ULift (Fin 3)` into `unitIntervalMonoid`) which is not equal

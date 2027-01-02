@@ -551,7 +551,10 @@ private theorem mappingFiberPost_weak_of_trivialFibration
   have sq : IsPullback (pullback.fst (preₘ i X) t) (mappingFiberPost i p hz) P.π a := by
     have hbot : IsPullback a (pullback.snd (preₘ i Y) z) P.fst t := by
       refine IsPullback.of_right ?_ ha₁ P.isPullback.flip
-      rw [ha₂, hz]
+      rw [ha₂]
+      change IsPullback (pullback.fst (preₘ i Y) z) (pullback.snd (preₘ i Y) z)
+        (preₘ i Y) (t ≫ postₘ A p)
+      rw [hz]
       exact IsPullback.of_hasPullback _ _
     refine IsPullback.of_bot ?_ w hbot
     rw [hp₁, mappingFiberPost, strictFiberMap_snd]

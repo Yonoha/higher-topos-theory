@@ -684,9 +684,7 @@ theorem sameComponent_of_relFiber_pairBoundary_nonempty {S : SSet.{v}} [S.KanCom
   have hEnd (i : Fin 2) :
       (stdSimplex.objEquiv (SSet.yonedaEquiv (boundary.ι.{v} i)).val).toOrderHom 0 = i.rev := by
     rw [hface]
-    fin_cases i
-    · rw [stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_const] <;> rfl
-    · rw [stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_const] <;> rfl
+    fin_cases i <;> rfl
   have hstd : SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{v})) =
       stdSimplex.const.{v} 0 0 (op ⦋0⦌) := by
     apply stdSimplex.ext; intro j; exact Fin.eq_zero _

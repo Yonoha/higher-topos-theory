@@ -184,7 +184,8 @@ private theorem boundaryOne_join_point_range :
   change _ = SSet.horn 2 (Fin.last 2)
   rw [← LeanFormalizations.Quasicategories.suffixPointJoinBoundaryIso_hom_ι.{u} 0,
     SSet.Subcomplex.range_comp, SSet.Subcomplex.range_eq_top,
-    SSet.Subcomplex.image_top, Subfunctor.range_ι]
+    SSet.Subcomplex.image_top]
+  exact Subfunctor.range_ι _
 
 /-- The right cone on `twoPoints` is isomorphic to the cospan horn `Λ[2, 2]`. -/
 def twoPointsRightConeIsoHorn22 :

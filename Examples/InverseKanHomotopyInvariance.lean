@@ -42,7 +42,7 @@ including infinity. -/
 private theorem constant_matching_fibration (X : SSet.{0}) [X.KanComplex] (j : J) :
     Fibration (matchingMap ((Functor.const Jᵒᵖ).obj X) j) := by
   let D := (Functor.const Jᵒᵖ).obj X
-  refine fibration_matchingMap_of_cases D j ?_ (fun _ ↦ inferInstance) ?_
+  refine fibration_matchingMap_of_cases D j ?_ (fun _ ↦ inferInstanceAs X.KanComplex) ?_
   · intro hj
     have hne : j ≠ ⊥ := by
       intro e

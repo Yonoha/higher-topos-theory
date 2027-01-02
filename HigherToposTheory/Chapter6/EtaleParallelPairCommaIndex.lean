@@ -137,12 +137,12 @@ theorem eq_const_or_cut {n : ℕ} (c : ⦋n⦌ ⟶ ⦋1⦌) :
     augmentedOrdinalCut_spec (a := A) (b := A) f i
   have hVal (i : Fin (n + 1)) : c.toOrderHom i = if i.val < k.val then 0 else 1 := by
     by_cases hi : i.val < k.val
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       apply Fin.ext
       have h := (hk i).2 hi
       change (c.toOrderHom i).val = 0
       omega
-    · rw [if_neg hi]
+    · rw [ite_eq_right hi]
       exact Fin.eq_one_of_ne_zero _ (fun h ↦ hi ((hk i).1 (by simp [h])))
   by_cases h₀ : k.val = 0
   · left
@@ -151,7 +151,7 @@ theorem eq_const_or_cut {n : ℕ} (c : ⦋n⦌ ⟶ ⦋1⦌) :
     apply OrderHom.ext
     funext i
     change c.toOrderHom i = 1
-    exact (hVal i).trans (if_neg (by omega))
+    exact (hVal i).trans (ite_eq_right (by omega))
   by_cases h₁ : k.val = n + 1
   · left
     refine ⟨0, ?_⟩
@@ -159,7 +159,7 @@ theorem eq_const_or_cut {n : ℕ} (c : ⦋n⦌ ⟶ ⦋1⦌) :
     apply OrderHom.ext
     funext i
     change c.toOrderHom i = 0
-    exact (hVal i).trans (if_pos (h₁.symm ▸ i.isLt))
+    exact (hVal i).trans (ite_eq_left (h₁.symm ▸ i.isLt))
   · right
     let j : Fin n := ⟨k.val - 1, by have := k.isLt; omega⟩
     refine ⟨j, ?_⟩
@@ -169,7 +169,8 @@ theorem eq_const_or_cut {n : ℕ} (c : ⦋n⦌ ⟶ ⦋1⦌) :
     have hcut : i.val < k.val ↔ i.val ≤ j.val := by
       change i.val < k.val ↔ i.val ≤ k.val - 1
       omega
-    rw [hVal, cut_apply, hcut]
+    rw [hVal, cut_apply]
+    simp only [hcut]
 
 /-- The last-zero index of a cut is unique. -/
 theorem cut_injective {n : ℕ} : Function.Injective (cut (n := n)) := by

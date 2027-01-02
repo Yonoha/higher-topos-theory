@@ -1017,11 +1017,11 @@ theorem isIso_LTop_edge_of_categoricalEquivalence {C D : SmallQuasicategory.{u +
       fun w ↦ WalkingIso.rec (.inl rfl) (.inr rfl) w
     obtain rfl | rfl : z = coherentIso.x₀ ∨ z = coherentIso.x₁ :=
       (hCases (z.obj 0)).imp ComposableArrows.ext₀ ComposableArrows.ext₀
-    · rw [mem_LTop_vertex_iff, hSource, heL, delta_yonedaEquiv,
-        ((catInfinity.edgeEquiv C D).symm e).property.1]
+    · rw [mem_LTop_vertex_iff, hSource, heL, delta_yonedaEquiv]
+      erw [((catInfinity.edgeEquiv C D).symm e).property.1]
       exact hC
-    · rw [mem_LTop_vertex_iff, hTarget, heL, delta_yonedaEquiv,
-        ((catInfinity.edgeEquiv C D).symm e).property.2]
+    · rw [mem_LTop_vertex_iff, hTarget, heL, delta_yonedaEquiv]
+      erw [((catInfinity.edgeEquiv C D).symm e).property.2]
       exact hD
   let : coherentIso.{u + 2}.KanComplex := coherentIso_kanComplex
   have hCore := SSet.range_le_equivalenceCore_of_kanComplex H
@@ -1082,7 +1082,9 @@ theorem isIso_LTop_edge_of_categoricalEquivalence {C D : SmallQuasicategory.{u +
   have hInv :=
     (LeanFormalizations.Quasicategories.nonempty_invStruct_iff_exists_coherentIso_extension a).2 ⟨HLTop, hHLTop⟩
   exact (isIso_homMk_iff_nonempty_invStruct _).2 (by
-    simpa only [a, Equiv.apply_symm_apply] using hInv)
+    have h : SSet.yonedaEquiv a = eL := Equiv.apply_symm_apply _ _
+    rw [h] at hInv
+    exact hInv)
 
 private def cospanCylObjIdx {X X' B Y : SmallQuasicategory.{u + 1}}
     (a : CospanCylIdx) : SmallQuasicategory.{u + 1} :=

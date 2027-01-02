@@ -91,7 +91,7 @@ example :
 /-- The original nonconstant edge 0 → 1 includes into the walking 2-simplex. -/
 private def firstTwoEdge : nerve (Fin 2) ⟶ nerve (Fin 3) :=
   nerveMap ((show Fin 2 →o Fin 3 from
-    ⟨fun i ↦ ⟨i.val, i.isLt.trans (by decide)⟩, fun _ _ h ↦ h⟩).functor)
+    ⟨fun i ↦ ⟨i.val, i.isLt.trans (by decide)⟩, fun _ _ h ↦ h⟩).monotone.functor)
 
 private def firstTwoProperty : ObjectProperty (nerve (Fin 3)).HomotopyCategory :=
   fun x ↦ HomotopyCategory.objEquiv x ∈ Set.range (firstTwoEdge.app (op ⦋0⦌))

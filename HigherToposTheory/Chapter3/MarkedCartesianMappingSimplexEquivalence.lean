@@ -242,7 +242,8 @@ private theorem fullSubcategory_homotopyIso {A : SSet.{u}} [A.Quasicategory]
     Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk y) := by
   obtain ⟨ff⟩ := (isFullyFaithful_fullSubcategory_ι P).ordinary
   refine ⟨ff.preimageIso ?_⟩
-  simpa only [SSet.mapHomotopyCategory_obj_mk] using i
+  simp only [SSet.mapHomotopyCategory_obj_mk]
+  exact i
 
 private theorem categoricalEquivalence_of_fullSubcategory_square
     {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]

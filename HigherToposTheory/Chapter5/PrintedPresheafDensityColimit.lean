@@ -192,7 +192,7 @@ private theorem fullSubcategory_pointUnder_isPullback {C : SSet.{u}}
   have aux {r : (Δ[0] : SSet.{u}) ⟶ C}
       (hr : (SSet.const x : (Δ[0] : SSet.{u}) ⟶ _) ≫ (fullSubcategory C P).ι = r) :
       IsPullback (simplicialUndercategoryChange (r := r) (SSet.const x) (𝟙 _)
-          (fullSubcategory C P).ι ((Category.id_comp r).trans hr.symm))
+          (fullSubcategory C P).ι ((Category.id_comp _).trans hr))
         (pointUnderProjection x) (simplicialUndercategoryProjection r)
         (fullSubcategory C P).ι := by
     subst r

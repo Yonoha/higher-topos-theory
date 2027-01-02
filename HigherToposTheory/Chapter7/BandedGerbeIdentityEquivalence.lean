@@ -433,7 +433,7 @@ private theorem reflectsIsomorphisms_grpForget {C : Type*} [Category* C]
     [CartesianMonoidalCategory C] :
     (Grp.forget C).ReflectsIsomorphisms := by
   rw [← Grp.forget₂Mon_comp_forget]
-  letI : (Grp.forget₂Mon C).ReflectsIsomorphisms :=
+  let : (Grp.forget₂Mon C).ReflectsIsomorphisms :=
     (Grp.fullyFaithfulForget₂Mon C).reflectsIsomorphisms
   infer_instance
 

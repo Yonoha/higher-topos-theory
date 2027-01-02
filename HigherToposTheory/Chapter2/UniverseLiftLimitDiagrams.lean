@@ -111,7 +111,8 @@ theorem uliftLeftConeIso_eq (K : SSet.{u}) :
       LeanFormalizations.Quasicategories.uliftJoinIso.{u, v} (Δ[0] : SSet.{u}) K ≪≫
         LeanFormalizations.Quasicategories.simplicialJoinBifunctor.mapIso
           ((uliftStdIso.{u, v} ⦋0⦌).prod
-            (Iso.refl ((SSet.uliftFunctor.{v, u}).obj K))) :=
+            (Iso.refl ((SSet.uliftFunctor.{v, u}).obj K))) := by
+  apply Iso.ext
   rfl
 
 theorem uliftLeftConeIso_diagram (K : SSet.{u}) :

@@ -1813,7 +1813,11 @@ theorem not_isJoyalHomotopyCartesian_twoVertex :
           rw [Fin.succAbove_of_castSucc_lt _ _ (Fin.succ_pos r)]
           exact h0) := by
     apply twoVertexUndercategory_hom_ext_of_projection pf
-    rw [Category.assoc, hmkUnder1_proj, hmkUnder0_proj]
+    have hFace : (twoVertexComplex.{u}.δ r.succ σ).1.obj 0 = WalkingIso.zero := by
+      change σ.1.obj (r.succ.succAbove 0) = WalkingIso.zero
+      rw [Fin.succAbove_of_castSucc_lt _ _ (Fin.succ_pos r)]
+      exact h0
+    rw [Category.assoc, hmkUnder1_proj σ h0, hmkUnder0_proj _ hFace]
     apply SSet.yonedaEquiv.injective
     rw [yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     apply twoVertexComplex_ext

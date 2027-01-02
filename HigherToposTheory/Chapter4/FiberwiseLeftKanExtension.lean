@@ -356,10 +356,10 @@ private theorem rightAnodyne_of_smooth_pullback {X' X Y' Y : SSet.{u}}
     {i : X' ⟶ X} {j : Y' ⟶ Y} {p' : X' ⟶ Y'} {p : X ⟶ Y}
     (sq : IsPullback i p' p j) (hp : IsSmooth p) (hj : IsRightAnodyne j) :
     IsRightAnodyne i := by
-  letI : Mono j := anodyneExtensions_le_monomorphisms _
+  let : Mono j := anodyneExtensions_le_monomorphisms _
     (LeanFormalizations.Quasicategories.rightAnodyneExtensions_le_anodyneExtensions _
       ((isRightAnodyne_iff_rightAnodyneExtensions j).1 hj))
-  letI : Mono i := sq.mono_fst_of_mono
+  let : Mono i := sq.mono_fst_of_mono
   exact (isCofinal_iff_isRightAnodyne_of_mono i).1
     (IsCofinal.of_isPullback_isSmooth sq.flip (isCofinal_of_isRightAnodyne hj) hp)
 

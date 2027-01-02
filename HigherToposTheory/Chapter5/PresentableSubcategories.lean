@@ -1082,14 +1082,14 @@ private theorem stdSimplex_const_one_comp {X : SSet.{w}} (e : (Δ[1] : SSet.{w})
   have hPt : stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ k) ≫ e =
       edgeEndpointPoint e k := by
     fin_cases k
-    · rw [← SimplexCategory.δ_one_eq_const]
-      exact (edgeEndpointPoint_zero e).symm
-    · rw [← SimplexCategory.δ_zero_eq_const]
-      exact (edgeEndpointPoint_one e).symm
+    · exact (congrArg (fun θ : ⦋0⦌ ⟶ ⦋1⦌ => stdSimplex.map θ ≫ e)
+        SimplexCategory.δ_one_eq_const.symm).trans (edgeEndpointPoint_zero e).symm
+    · exact (congrArg (fun θ : ⦋0⦌ ⟶ ⦋1⦌ => stdSimplex.map θ ≫ e)
+        SimplexCategory.δ_zero_eq_const.symm).trans (edgeEndpointPoint_one e).symm
+  have hConst := SSet.yonedaEquiv.symm_apply_apply (edgeEndpointPoint e k)
+  rw [SSet.yonedaEquiv_symm_zero] at hConst
   rw [SimplexCategory.const_fac_thru_zero, stdSimplex.map_comp, Category.assoc, hPt,
-    ← SSet.yonedaEquiv.symm_apply_apply (edgeEndpointPoint e k),
-    SSet.yonedaEquiv_symm_zero, SSet.comp_const]
-  rfl
+    ← hConst, SSet.comp_const, hConst]
 
 /-- **HTT Definition 5.5.3.1(2) for `prLAt`.** An edge `e : Δ[1] ⟶ catInfinity` belongs to `prLAt`
 if and only if its source and target are presentable and its functor preserves `u`-small colimits. -/

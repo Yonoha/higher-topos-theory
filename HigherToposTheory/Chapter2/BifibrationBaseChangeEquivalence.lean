@@ -40,7 +40,7 @@ private theorem isPullback_snd_tensorHom_of_isIso {S S' T T' : SSet.{u}}
     IsPullback.of_vert_isIso ⟨terminalIsTerminal.hom_ext _ _⟩
   have h := hSrc.paste_vert hIso
   rw [← CartesianMonoidalCategory.tensorHom_fst f g, Category.comp_id,
-    ← terminalIsTerminal.hom_ext (g ≫ terminal.from T) (terminal.from T')] at h
+    ← terminalIsTerminal.hom_ext (g ≫ terminalIsTerminal.from T) (terminalIsTerminal.from T')] at h
   exact h.of_bot (CartesianMonoidalCategory.tensorHom_snd f g).symm hDst
 
 /-- The isomorphic-first-factor case of HTT Proposition 2.4.7.7. The same pullback
@@ -67,7 +67,7 @@ private theorem isPullback_fst_tensorHom_of_isIso {S S' T T' : SSet.{u}}
     IsPullback.of_vert_isIso ⟨terminalIsTerminal.hom_ext _ _⟩
   have h := hSrc.paste_vert hIso
   rw [← CartesianMonoidalCategory.tensorHom_snd f g, Category.comp_id,
-    ← terminalIsTerminal.hom_ext (f ≫ terminal.from S) (terminal.from S')] at h
+    ← terminalIsTerminal.hom_ext (f ≫ terminalIsTerminal.from S) (terminalIsTerminal.from S')] at h
   exact h.of_bot (CartesianMonoidalCategory.tensorHom_fst f g).symm hDst
 
 /-- The isomorphic-second-factor case of HTT Proposition 2.4.7.7.

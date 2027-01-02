@@ -80,10 +80,16 @@ theorem result_homotopy [C.Quasicategory] (l m : CylinderTargetLift a b) :
           (cylinderFamilyPrism_one b)).trans (SSet.comp_const _ _))
   have hq : q ≫ pullback.fst _ _ = pullback.snd _ _ := pullback.lift_fst _ _ _
   let H : SSet.Homotopy (SSet.ι₀ ≫ l.lift) (SSet.ι₀ ≫ m.lift) :=
-    simplicialHomotopyOfCylinder (fst B Δ[1] ≫ (a ≫ cylinderToFixedSource x y))
-      (by rw [SSet.ι₀_fst_assoc, l.source]) (by rw [SSet.ι₁_fst_assoc, m.source])
+    { h := fst B Δ[1] ≫ (a ≫ cylinderToFixedSource x y)
+      h₀ := by rw [SSet.ι₀_fst_assoc, l.source]
+      h₁ := by rw [SSet.ι₁_fst_assoc, m.source]
+      rel := by
+        apply SSet.hom_ext
+        intro d
+        apply ConcreteCategory.hom_ext
+        rintro ⟨e, _⟩
+        exact e.property.elim }
   have hH : H.h ≫ p = fst B Δ[1] ≫ SSet.ι₀ ≫ d := by
-    simp only [H, simplicialHomotopyOfCylinder]
     change (fst B Δ[1] ≫ a ≫ cylinderToFixedSource x y) ≫ p = _
     rw [Category.assoc, Category.assoc, cylinderToFixedSource_target, cylinderFamilyPrism_zero,
       SSet.comp_const]

@@ -566,6 +566,7 @@ theorem exists_preserved_smallProduct_LTop (A : Type (u + 2)) [Small.{u} A]
     let k := simplicialOvercategoryRestrict (p := bJ) (r := eNerve.hom ≫ bJ) eNerve.hom rfl
     let : IsIso k := by
       dsimp only [k]
+      let : IsIso eNerve.hom := eNerve.isIso_hom
       have := LeanFormalizations.Quasicategories.isIso_leftJoinExtensionsRestrict eNerve.hom bJ
       have h := simplicialOvercategoryRestrict_isoShared eNerve.hom bJ
       rw [← Iso.eq_comp_inv] at h

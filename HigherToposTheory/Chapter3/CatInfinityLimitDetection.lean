@@ -357,7 +357,7 @@ private theorem rightConeOp_nerve_hom_ext (I : Type u) [SmallCategory I]
       rw [nerveMap_app_mk₀, nerveMap_app_mk₀] at h
       exact congrArg nerveEquiv h
   have hFG : F = G := by
-    refine Functor.ext hobj ?_
+    refine CategoryTheory.Functor.ext hobj ?_
     intro X Y α
     rcases X with ⟨X⟩
     rcases Y with ⟨Y⟩

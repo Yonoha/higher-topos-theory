@@ -210,6 +210,11 @@ example :
   · obtain ⟨G, hG, hpt, _⟩ := exists_funGeometricMorphisms_antiequivalence_at π
     exact ⟨G, hG, hpt⟩
 
+section
+
+local instance : spaces.{0}.Quasicategory := spacesTopos.quasicategory_ambient
+local instance : sliceEmpty.Quasicategory := quasicategory_simplicialOvercategory _
+
 -- The actual slice comparison is canonical for independently supplied sections
 -- of each of the two geometric-morphism projections.
 example
@@ -225,10 +230,10 @@ example
       (s₂ ≫ pairedGeometricMorphismsRight.{0, 1} sliceEmpty spaces.{0}) ∧
     AreHomotopic (t₁ ≫ pairedGeometricMorphismsLeft.{0, 1} sliceEmpty spaces.{0})
       (t₂ ≫ pairedGeometricMorphismsLeft.{0, 1} sliceEmpty spaces.{0}) := by
-  letI : spaces.{0}.Quasicategory := spacesTopos.quasicategory_ambient
-  letI : sliceEmpty.Quasicategory := quasicategory_simplicialOvercategory _
   exact ⟨areHomotopic_of_sections_pairedGeometricMorphismsLeft hs₁ hs₂,
     areHomotopic_of_sections_pairedGeometricMorphismsRight ht₁ ht₂⟩
+
+end
 
 /-! ### 3. Functors excluded from the geometric direct images -/
 

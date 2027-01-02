@@ -808,7 +808,7 @@ theorem nonDegenerateEdge_of_lt_lt {n : ℕ} {i j k : Fin (n + 1)} (hij : i < j)
   · rw [SSet.mem_nonDegenerate_iff_notMem_degenerate, SSet.degenerate_eq_iUnion_range_σ]
     simp only [Set.mem_iUnion, Set.mem_range]
     rintro ⟨a, y, hy⟩
-    obtain rfl : a = 0 := Subsingleton.elim _ _
+    obtain rfl : a = 0 := Subsingleton.elim (α := Fin 1) _ _
     have hcomp : edge = stdSimplex.σ (0 : Fin 1) ≫ SSet.yonedaEquiv.symm y := by
       rw [stdSimplex.σ_comp_yonedaEquiv_symm, hy, Equiv.symm_apply_apply]
     have h₁ : stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.σ (0 : Fin 1) =

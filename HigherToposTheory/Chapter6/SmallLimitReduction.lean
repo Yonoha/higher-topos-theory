@@ -143,7 +143,7 @@ private theorem small_nonDegenerate_of_small (K : SSet.{v}) [hK : FunctorToTypes
 private theorem exists_regular_cardinal_hasCardinalLT (K : SSet.{v})
     [FunctorToTypes.Small.{u} K] :
     ∃ κ : Cardinal.{u}, κ.IsRegular ∧ HasCardinalLT K.N κ := by
-  letI : Small.{u} K.N := small_nonDegenerate_of_small.{u, v} K
+  let : Small.{u} K.N := small_nonDegenerate_of_small.{u, v} K
   exact HasCardinalLT.exists_regular_cardinal.{u} K.N
 
 private theorem opFunctor_double_naturality {A B : SSet.{v}} (k : A ⟶ B) :

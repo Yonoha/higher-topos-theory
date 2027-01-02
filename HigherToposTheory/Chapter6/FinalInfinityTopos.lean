@@ -978,7 +978,7 @@ private theorem weakEquivalence_toPoint_ulift_core_of_contractible {K : SSet.{u 
     simplicialGeometricWeakEquivalences
       (stdSimplex.isTerminalObj₀.from
         ((SSet.uliftFunctor.{u + 2, u + 1}).obj (equivalenceCore K : SSet.{u + 1}))) := by
-  letI : IsIso (equivalenceCore K).ι := isIso_equivalenceCore_ι_of_kanComplex K
+  let : IsIso (equivalenceCore K).ι := isIso_equivalenceCore_ι_of_kanComplex K
   have hCore : IsWeaklyContractible (equivalenceCore K : SSet.{u + 1}) :=
     (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
       (simplicialGeometricWeakEquivalences.of_isIso (equivalenceCore K).ι)).2 hK

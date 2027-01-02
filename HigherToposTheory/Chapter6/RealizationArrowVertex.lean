@@ -37,16 +37,17 @@ theorem exists_spacesEdge {x y : spaces.{u} _⦋0⦌} (e : SSet.Edge x y) :
   let Y := spaces.vertexEquiv y
   let a : SSet.Edge (spaces.ofKan X) (spaces.ofKan Y) :=
     e.ofEq (spaces.ofKan_vertexEquiv x).symm (spaces.ofKan_vertexEquiv y).symm
-  let g : X ⟶ Y := spacesHom a
-  letI : X.obj.KanComplex := X.property
-  letI : Y.obj.KanComplex := Y.property
+  let g : X ⟶ Y := spacesHom (x := spaces.ofKan X) (y := spaces.ofKan Y) a
+  let : X.obj.KanComplex := X.property
+  let : Y.obj.KanComplex := Y.property
   refine ⟨g.hom, ?_⟩
   have hg : @spacesEdge _ _ X.property Y.property g.hom = a :=
     (spacesEdge_eq_spacesEdgeOfHom g.hom).trans
       (spacesEdgeOfHom_spacesHom (X := X) (Y := Y) a)
   calc
     SSet.yonedaEquiv.symm e.edge = SSet.yonedaEquiv.symm a.edge := by
-      simp only [a, SSet.Edge.ofEq_edge]
+      exact congrArg SSet.yonedaEquiv.symm (SSet.Edge.ofEq_edge e
+        (spaces.ofKan_vertexEquiv x).symm (spaces.ofKan_vertexEquiv y).symm).symm
     _ = _ := congrArg (fun b ↦ SSet.yonedaEquiv.symm b.edge) hg.symm
 
 variable {K : SSet.{u+1}}

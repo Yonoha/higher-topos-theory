@@ -638,7 +638,7 @@ private theorem isIso_preWhisker_triangle {X : SSet.{u}} [X.Quasicategory]
   simp only [eqToHom_refl, Category.comp_id, Category.id_comp] at hcomp
   have hwhisk := congrArg (fun m ↦ eHomWhiskerRight H m (ForgetEnrichment.of H (vtx X z))) hcomp
   rw [eHomWhiskerRight_comp] at hwhisk
-  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+  simp only [eqToHom_refl, Category.id_comp]
   rw [hwhisk]
 
 private def sqS011 : ⦋2⦌ ⟶ ⦋1⦌ :=

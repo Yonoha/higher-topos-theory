@@ -807,8 +807,7 @@ private theorem fiberToStage_weak [C.Quasicategory]
       (fiberToStage U v₀ x c) v₀ (pullback.fst U.hom E.hom) := by
     apply IsPullback.of_bot _ (pullback.lift_fst _ _ _).symm
       (IsPullback.of_hasPullback U.hom E.hom)
-    rw [show fiberToStage U v₀ x c ≫ pullback.snd U.hom E.hom =
-      restrictFiber x c (v₀ ≫ U.hom) from pullback.lift_snd _ _ _]
+    rw [pullback.lift_snd]
     exact fiberIsPullback x c (v₀ ≫ U.hom)
   have hE := (isLeftFibration_iff_leftFibrations E.hom).1
     (isLeftFibration_corepresentingLeftFibration x c)

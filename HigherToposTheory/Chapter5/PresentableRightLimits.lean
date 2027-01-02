@@ -627,7 +627,7 @@ private theorem rightAnodyneExtensions_opJoin_vertex {K : SSet.{u}} :
       simplicialJoinBifunctor.mapIso ((Iso.refl K.op).prod (stdSimplex.opIso ⦋1⦌))
   have h0 : stdSimplex.δ (0 : Fin 2) ≫ (stdSimplex.opIso ⦋1⦌).inv =
       (stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ (1 : Fin 2)) := by
-    simpa only [Functor.map_id, Category.comp_id] using
+    simpa only [opFunctor.map_id, Category.comp_id] using
       δ_zero_comp_opIso_inv (𝟙 (Δ[1] : SSet.{u}))
   have hδ : ((stdSimplex.opIso ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ (1 : Fin 2))) ≫
       (stdSimplex.opIso ⦋1⦌).hom = stdSimplex.δ (0 : Fin 2) := by

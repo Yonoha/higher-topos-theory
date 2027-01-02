@@ -462,7 +462,7 @@ private theorem isPullback_spatialFiber {X S : SSet.{u}} (r : X ⟶ S ⊗ Interv
     refine IsPullback.of_right ?_ ?_ hProd
     · rw [spatialSection, lift_snd, t.hom_ext (s ≫ t.from S) (𝟙 Point)]
       exact IsPullback.id_horiz (t.from Interval)
-    · simp [spatialSection]
+    · simp [spatialSection, t]
   have hO : IsPullback (spatialFiberIn r s) (spatialFiberTime r s ≫ t.from Interval)
       (r ≫ fst S Interval) s := by
     rw [t.hom_ext (spatialFiberTime r s ≫ t.from Interval) (pullback.snd (r ≫ fst S Interval) s)]

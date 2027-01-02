@@ -218,8 +218,8 @@ example : ∃ F G : posetNerve Bool ⟶ SSet.coherentIso.{1},
     ((kappaCompactObjects.{1, 0, 0} (posetNerve Bool) Cardinal.aleph0.{0}).ι ≫ F) ≠
       ((kappaCompactObjects.{1, 0, 0} (posetNerve Bool) Cardinal.aleph0.{0}).ι ≫ G) ∧
     AreHomotopic F G := by
-  letI : (SSet.coherentIso.{1}).KanComplex := coherentIso_kanComplex
-  letI : (SSet.coherentIso.{1}).Quasicategory := inferInstance
+  let : (SSet.coherentIso.{1}).KanComplex := coherentIso_kanComplex
+  let : (SSet.coherentIso.{1}).Quasicategory := inferInstance
   let F : posetNerve Bool ⟶ SSet.coherentIso.{1} := SSet.const SSet.coherentIso.x₀
   let G : posetNerve Bool ⟶ SSet.coherentIso.{1} := SSet.const SSet.coherentIso.x₁
   have hCont (H : posetNerve Bool ⟶ SSet.coherentIso.{1}) :

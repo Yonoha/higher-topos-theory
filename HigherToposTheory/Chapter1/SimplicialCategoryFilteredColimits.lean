@@ -870,13 +870,12 @@ variable {F} {G : J ⥤ SCat.{u}}
 comparison of filtered colimits of simplicial categories. The object-injective assumptions are
 retained for compatibility with the original explicit colimit construction; the general filtered
 Hom theorem does not require them. -/
-theorem isGeometricEquivalence_of_filteredColimit (hF : InjectiveOnObjects F)
-    (hG : InjectiveOnObjects G) (η : F ⟶ G) (S : Cocone F) (T : Cocone G)
+theorem isGeometricEquivalence_of_filteredColimit (_hF : InjectiveOnObjects F)
+    (_hG : InjectiveOnObjects G) (η : F ⟶ G) (S : Cocone F) (T : Cocone G)
     (hS : IsColimit S) (hT : IsColimit T) (δ : S.pt ⟶ T.pt)
     (w : ∀ n, S.ι.app n ≫ δ = η.app n ≫ T.ι.app n)
     (hη : ∀ n, SimplicialFunctor.IsGeometricEquivalence (η.app n)) :
     SimplicialFunctor.IsGeometricEquivalence δ := by
-  clear hF hG
   exact SimplicialCategoryFilteredHoms.isGeometricEquivalence_of_filteredColimit
     η S T hS hT δ w hη
 

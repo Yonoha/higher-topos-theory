@@ -205,7 +205,7 @@ theorem geometric_rightMappingSpace_pre_of_pointwiseRightKan {B C : SSet.{u}}
     p (terminal.from B) G).1
     ((isPointwiseRightKan_iff_isPointwiseRelativeRightKanExtension P G).1 hG)
   have hTerminal : IsTerminal T.op :=
-    (isLimitEquivIsTerminalOfIsEmpty (O.mapCone (asEmptyCone T))).1
+    (isLimitEquivIsTerminalOfIsEmpty SSet.{u} (O.mapCone (asEmptyCone T))).1
       (isLimitOfPreserves O (terminalIsTerminal : IsTerminal T))
   have hLeft : IsPointwiseRelativeLeftKanExtension (oppositeObjectProperty P)
       (j ≫ O.map G) (terminal.from C.op) (terminal.from B.op) (O.map G) := by
@@ -330,7 +330,7 @@ private theorem relativeLimitDiagram_of_limit {K C : SSet.{u}} (c : simplicialLe
   unfold PointwiseKanExtension.IsRelativeLimitDiagram
   rw [isRelativeColimitDiagram_iff_rlp, ← isRelativeColimitDiagram_iff_shared]
   have hTerm : IsTerminal (O.obj (⊤_ SSet.{u})) :=
-    (isLimitEquivIsTerminalOfIsEmpty (O.mapCone (asEmptyCone (⊤_ SSet.{u})))).1
+    (isLimitEquivIsTerminalOfIsEmpty SSet.{u} (O.mapCone (asEmptyCone (⊤_ SSet.{u})))).1
       (isLimitOfPreserves O (terminalIsTerminal : IsTerminal (⊤_ SSet.{u})))
   rw [isRelativeColimitDiagram_iff_isColimitDiagram_of_isTerminal hTerm]
   exact (isLimitDiagram_iff_isColimitDiagram_opposite c).1 hc

@@ -307,7 +307,7 @@ private abbrev W := simplicialGeometricWeakEquivalences.{u}
 
 private theorem geometric_comp_iff_left {A B D : SSet.{u}} {f : A ⟶ B} {g : B ⟶ D}
     (hg : W g) : W (f ≫ g) ↔ W f := by
-  letI : W.HasTwoOutOfThreeProperty := by
+  let : W.HasTwoOutOfThreeProperty := by
     change simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty
     rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
     infer_instance
@@ -315,7 +315,7 @@ private theorem geometric_comp_iff_left {A B D : SSet.{u}} {f : A ⟶ B} {g : B 
 
 private theorem geometric_comp_iff_right {A B D : SSet.{u}} {f : A ⟶ B} {g : B ⟶ D}
     (hf : W f) : W (f ≫ g) ↔ W g := by
-  letI : W.HasTwoOutOfThreeProperty := by
+  let : W.HasTwoOutOfThreeProperty := by
     change simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty
     rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
     infer_instance

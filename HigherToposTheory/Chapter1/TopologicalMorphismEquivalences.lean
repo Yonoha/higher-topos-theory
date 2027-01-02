@@ -68,7 +68,7 @@ private theorem composePoints_assoc {a b c d : C}
 private theorem intervalProdCompactlyGenerated (A : Type u) [TopologicalSpace A]
     [UCompactlyGeneratedSpace.{u} A] :
     UCompactlyGeneratedSpace.{u} (unitInterval × A) := by
-  letI : UCompactlyGeneratedSpace.{u} (ULift.{u} unitInterval × A) :=
+  let : UCompactlyGeneratedSpace.{u} (ULift.{u} unitInterval × A) :=
     compactlyGenerated_prod_of_compactHausdorff _ _
   let e : ULift.{u} unitInterval × A ≃ₜ unitInterval × A :=
     Homeomorph.prodCongr Homeomorph.ulift (Homeomorph.refl A)

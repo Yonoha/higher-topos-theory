@@ -666,7 +666,7 @@ theorem isIso_extendExteriorProductComparison_of_isPushout_left (φ : C ⟶ B) (
     inferInstanceAs (PreservesColimitsOfSize.{0, 0} (F'.exteriorProductLeft ⋙ extend i))
   let : PreservesColimitsOfSize.{0, 0} R :=
     inferInstanceAs (PreservesColimitsOfSize.{0, 0} (extend φ ⋙ ((extend φ').obj F').exteriorProductLeft))
-  letI : IsIso (Functor.whiskerLeft (span f g) τ) := by
+  let : IsIso (Functor.whiskerLeft (span f g) τ) := by
     apply (NatTrans.isIso_iff_isIso_app _).2
     rintro (_ | (_ | _))
     · exact inferInstanceAs (IsIso (extendExteriorProductComparison φ φ' F₀ F'))
@@ -702,7 +702,7 @@ theorem isIso_extendExteriorProductComparison_of_isPushout_right (φ : C ⟶ B) 
     inferInstanceAs (PreservesColimitsOfSize.{0, 0} (F.exteriorProductRight ⋙ extend i))
   let : PreservesColimitsOfSize.{0, 0} R :=
     inferInstanceAs (PreservesColimitsOfSize.{0, 0} (extend φ' ⋙ ((extend φ).obj F).exteriorProductRight))
-  letI : IsIso (Functor.whiskerLeft (span f g) τ) := by
+  let : IsIso (Functor.whiskerLeft (span f g) τ) := by
     apply (NatTrans.isIso_iff_isIso_app _).2
     rintro (_ | (_ | _))
     · exact inferInstanceAs (IsIso (extendExteriorProductComparison φ φ' F F₀'))

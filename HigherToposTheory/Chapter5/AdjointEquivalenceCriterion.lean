@@ -195,8 +195,8 @@ theorem AdjunctionUnitTransformation.bijective_component_comp (η : AdjunctionUn
       ((asIso k).homToEquiv (Z := 𝟙_ H)) ∘ e :=
     funext fun φ ↦ (homTo_comp_geometricHomMap η x y φ).symm
   apply (Function.Bijective.of_comp_iff' d.bijective _).1
-  rw [hkey]
-  exact ((asIso k).homToEquiv (Z := 𝟙_ H)).bijective.comp e.bijective
+  exact (congrArg Function.Bijective hkey).mpr
+    (((asIso k).homToEquiv (Z := 𝟙_ H)).bijective.comp e.bijective)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Units are detected on homotopy categories.** Suppose that `f` is left adjoint to `g`. A

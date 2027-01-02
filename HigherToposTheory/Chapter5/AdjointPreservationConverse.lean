@@ -130,6 +130,7 @@ private theorem le_iff_nonempty_homMk_nerve {A : Type v} [PartialOrder A] (a b :
     exact ⟨HomotopyCategory.homMk (X := nerve A) (nerve.edgeMk (homOfLE h))⟩
   · rintro ⟨φ⟩
     obtain ⟨e, -⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom φ
+    change SSet.Edge (nerveObj a) (nerveObj b) at e
     simpa only [nerveObj, Equiv.apply_symm_apply] using
       leOfHom (nerve.homEquiv e)
 

@@ -92,6 +92,8 @@ example :
   let : SSet.coherentIso.{u}.KanComplex := coherentIso_kanComplex
   let : SSet.coherentIso.{u}.op.Quasicategory := quasicategory_op
   let : SSet.coherentIso.{u}.op.op.Quasicategory := quasicategory_op
+  let : ((SSet.opFunctor ⋙ SSet.opFunctor).obj SSet.coherentIso.{u}).Quasicategory :=
+    inferInstanceAs SSet.coherentIso.{u}.op.op.Quasicategory
   let e := SSet.coherentIso.hom.map j
   let : IsIso (HomotopyCategory.homMk e) :=
     (isIso_homMk_iff_nonempty_invStruct _).2 ⟨SSet.coherentIso.invStructHom.map j⟩

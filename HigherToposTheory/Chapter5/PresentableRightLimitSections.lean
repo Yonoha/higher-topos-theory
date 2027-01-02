@@ -652,6 +652,7 @@ theorem areHomotopic_cartesianSectionsEvaluation_of_isAssociatedRight
     have hEdge : IntervalCorrespondence.intervalEdge x ≫ (ev₁ ▷ (Δ[1] : SSet.{v})) =
         IntervalCorrespondence.intervalEdge (ev₁.app (op ⦋0⦌) x) := by
       simp only [IntervalCorrespondence.intervalEdge, lift_whiskerRight, SSet.const_comp]
+      rfl
     rw [← Category.assoc, hEdge]
     exact hG (ev₁.app (op ⦋0⦌) x)
   have hHom := areHomotopic_of_cartesian_cylinders hqb H₁ H₂ hOver₁ hOver₂ hTgt hCart₁ hCart₂

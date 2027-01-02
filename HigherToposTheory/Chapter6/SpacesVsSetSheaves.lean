@@ -1523,12 +1523,12 @@ theorem isCategoricalEquivalence_toTerminal_of_isEmpty [IsEmpty X] :
   obtain ⟨t, ht⟩ := exists_isFinal_sheavesOfSpace X
     ⟨spaces.ofKan onePointSpace.{u}, isFinal_onePointSpace⟩
   let i : (Δ[0] : SSet.{u + 1}) ⟶ C := SSet.const t
-  letI : IsIso (toKanHomotopyCategory.map i) :=
+  let : IsIso (toKanHomotopyCategory.map i) :=
     isIso_toKanHomotopyCategory_map_of_anodyneExtensions
       (rightAnodyneExtensions_le_anodyneExtensions _ ht.rightAnodyneExtensions_point)
   have hif : i ≫ f = 𝟙 _ := stdSimplex.isTerminalObj₀.hom_ext _ _
-  letI : IsIso (toKanHomotopyCategory.map i ≫ toKanHomotopyCategory.map f) := by
-    rw [← Functor.map_comp, hif, Functor.map_id]
+  let : IsIso (toKanHomotopyCategory.map i ≫ toKanHomotopyCategory.map f) := by
+    rw [← Functor.map_comp, hif, toKanHomotopyCategory.map_id]
     infer_instance
   exact IsIso.of_isIso_comp_left (toKanHomotopyCategory.map i) (toKanHomotopyCategory.map f)
 

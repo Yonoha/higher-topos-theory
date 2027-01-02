@@ -134,7 +134,7 @@ private theorem rlp_monomorphisms_opFunctor_map {X Y : SSet.{u}} {p : X ⟶ Y}
     (hp : (monomorphisms SSet.{u}).rlp p) :
     (monomorphisms SSet.{u}).rlp (SSet.opFunctor.map p) := by
   intro A B i hi
-  letI : Mono i := hi
+  let : Mono i := hi
   have hi' : Mono (SSet.opFunctor.map i) := SSet.opEquivalence.functor.map_mono i
   exact (SSet.opEquivalence.toAdjunction.hasLiftingProperty_iff i p).1
     (hp (SSet.opFunctor.map i) hi')

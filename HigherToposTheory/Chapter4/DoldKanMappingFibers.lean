@@ -885,7 +885,8 @@ theorem isPullback_truncLE' {P X Y Z : CochainComplex AddCommGrpCat.{u} ℤ} {fs
       refine hc.of_iso (truncXIsoZero P).symm (truncXIsoZero X).symm
         (truncXIsoZero Y).symm (truncXIsoZero Z).symm ?_ ?_ ?_ ?_ <;>
         rw [truncLE'Map_f_eq_cyclesMap _ ComplexShape.embeddingDownNat
-          boundaryLE_embeddingDownNat_zero' (i' := 0) (by simp), Iso.inv_hom_id_assoc]
+          boundaryLE_embeddingDownNat_zero' (i' := 0) (by simp)] <;>
+        simp only [Iso.symm_hom, truncXIsoZero, Iso.inv_hom_id_assoc]
 
 end Pullbacks
 

@@ -189,7 +189,7 @@ private theorem reverseStd_face {C : SSet.{v}} (f : (Δ[1] : SSet.{v}) ⟶ C) (i
     reverseStd (stdSimplex.δ i ≫ f) = stdSimplex.δ i.rev ≫ reverseStd f := by
   have h (j : Fin 2) : (stdSimplex.opIso.{v} ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ j) =
       stdSimplex.δ j.rev ≫ (stdSimplex.opIso ⦋1⦌).inv := by
-    simpa only [SimplexCategory.rev_map_δ, Fin.rev_rev] using
+    simpa only [SimplexCategory.rev_map_δ, Fin.rev_rev] using!
       (stdSimplex_opIso_inv_naturality.{v} (SimplexCategory.δ j.rev)).symm
   rw [reverseStd_postcomp, reverseStd_apply, reverseStd_apply, ← Category.assoc, h, Category.assoc]
 

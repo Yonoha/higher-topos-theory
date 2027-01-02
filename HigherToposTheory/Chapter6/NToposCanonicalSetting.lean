@@ -90,7 +90,7 @@ private theorem essentialImageProperty_comp_iso_iff {B' B Y : SSet.{u + 1}} (e :
     (g : B ⟶ Y) (y : Y _⦋0⦌) :
     essentialImageProperty (e.hom ≫ g) (HomotopyCategory.mk y) ↔
       essentialImageProperty g (HomotopyCategory.mk y) := by
-  letI : (mapHomotopyCategory e.hom).EssSurj :=
+  let : (mapHomotopyCategory e.hom).EssSurj :=
     (Cat.equivOfIso (hoFunctor.mapIso e)).essSurj_functor
   change (mapHomotopyCategory (e.hom ≫ g)).essImage _ ↔
     (mapHomotopyCategory g).essImage _
@@ -374,7 +374,7 @@ theorem exists_canonicalSetting_of_isPresentable_of_isTruncatedObject {X : SSet.
   have hkx (y : X _⦋0⦌) : essentialImageProperty k' (HomotopyCategory.mk y) ↔
       IsKappaCompactObject.{u + 1, u, u} τ y := by
     rw [← hgx, ← essentialImageProperty_comp_iso_iff (i ≪≫ e) g y]
-    letI : (mapHomotopyCategory ((SSet.uliftFunctor.{u + 1, u}).map d)).EssSurj := hLd.2
+    let : (mapHomotopyCategory ((SSet.uliftFunctor.{u + 1, u}).map d)).EssSurj := hLd.2
     change (mapHomotopyCategory k').essImage _ ↔ (mapHomotopyCategory k).essImage _
     rw [show mapHomotopyCategory k' =
       mapHomotopyCategory ((SSet.uliftFunctor.{u + 1, u}).map d) ⋙ mapHomotopyCategory k from

@@ -688,7 +688,8 @@ private theorem exists_iso_in_fullSubcategory {C : SSet.{u}} [C.Quasicategory]
   rcases hF with ⟨P, rfl⟩
   obtain ⟨ff⟩ := (isFullyFaithful_fullSubcategory_ι P).ordinary
   refine ⟨ff.preimageIso ?_⟩
-  simpa only [SSet.mapHomotopyCategory_obj_mk] using i
+  simp only [SSet.mapHomotopyCategory_obj_mk]
+  exact i
 
 /-- If `e : X ⟶ Y` is a categorical equivalence between ∞-topoi, precomposition induces a
 categorical equivalence `inverseImageCore Y Z ⟶ inverseImageCore X Z` on the Kan-complex models

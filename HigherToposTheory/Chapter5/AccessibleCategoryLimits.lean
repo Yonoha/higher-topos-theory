@@ -742,11 +742,11 @@ theorem isIso_acc_edge_of_categoricalEquivalence {C D : SmallQuasicategory.{u + 
       fun w ↦ WalkingIso.rec (.inl rfl) (.inr rfl) w
     obtain rfl | rfl : z = coherentIso.x₀ ∨ z = coherentIso.x₁ :=
       (hCases (z.obj 0)).imp ComposableArrows.ext₀ ComposableArrows.ext₀
-    · rw [mem_acc_vertex_iff, hSource, heL, delta_yonedaEquiv,
-        ((catInfinity.edgeEquiv C D).symm e).property.1]
+    · rw [mem_acc_vertex_iff, hSource, heL, delta_yonedaEquiv]
+      erw [((catInfinity.edgeEquiv C D).symm e).property.1]
       exact hC
-    · rw [mem_acc_vertex_iff, hTarget, heL, delta_yonedaEquiv,
-        ((catInfinity.edgeEquiv C D).symm e).property.2]
+    · rw [mem_acc_vertex_iff, hTarget, heL, delta_yonedaEquiv]
+      erw [((catInfinity.edgeEquiv C D).symm e).property.2]
       exact hD
   let : coherentIso.{u + 2}.KanComplex := coherentIso_kanComplex
   have hCore := SSet.range_le_equivalenceCore_of_kanComplex H
@@ -781,8 +781,8 @@ theorem isIso_acc_edge_of_categoricalEquivalence {C D : SmallQuasicategory.{u + 
   -- The same forward edge now has its coherent inverse inside Acc itself.
   have hInv :=
     (LeanFormalizations.Quasicategories.nonempty_invStruct_iff_exists_coherentIso_extension a).2 ⟨HAcc, hHAcc⟩
-  exact (isIso_homMk_iff_nonempty_invStruct _).2 (by
-    simpa only [a, Equiv.apply_symm_apply] using hInv)
+  rw [show SSet.yonedaEquiv a = eL from Equiv.apply_symm_apply _ _] at hInv
+  exact (isIso_homMk_iff_nonempty_invStruct _).2 hInv
 
 /-- Any map `A ⟶ largeCatInfinity.{u}` factoring through `nerveMap F ≫ ordinaryToSimplicialNerve`
 for a poset diagram `F` of accessible ∞-categories and accessible functors lifts to `Acc`. -/

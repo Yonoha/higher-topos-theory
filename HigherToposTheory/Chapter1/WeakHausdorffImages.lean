@@ -58,7 +58,8 @@ theorem IsWeakHausdorff.t2Space_range (h : IsWeakHausdorff X) (K : CompHaus.{u})
       exact (Set.mem_singleton_iff.1 hax).symm.trans (Set.mem_singleton_iff.1 hay)
     obtain ⟨U, V, hU, hV, hxU, hyV, hUV⟩ := normal_separation hx hy hFibers
     -- The points whose entire fibers lie in an open set form an open set.
-    have hOpen := isClosedMap_iff_kernImage.1 (h.isClosedMap K f)
+    have hOpen {W : Set K} (hW : IsOpen W) : IsOpen (Set.kernImage f W) :=
+      isClosedMap_iff_kernImage.1 (h.isClosedMap K f) hW
     refine ⟨Subtype.val ⁻¹' Set.kernImage f U, Subtype.val ⁻¹' Set.kernImage f V,
       (hOpen hU).preimage continuous_subtype_val,
       (hOpen hV).preimage continuous_subtype_val, ?_, ?_, ?_⟩

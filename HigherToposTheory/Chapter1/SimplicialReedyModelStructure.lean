@@ -1279,7 +1279,8 @@ private def relativeMatchingMap_op_arrowIso {X Y : SimplexCategoryᵒᵖ ⥤ A} 
       (IsPullback.of_hasPullback (simplexOpReedy.matchingMap Y j) (matchingLimitMap g j)).op.flip
     have hsq : IsPushout (latchingMap Y.op simplexOpReedy.op (op j))
         (rightSieveColimitMap (NatTrans.op g) (simplexOpReedy.op.latchingObjects (op j)))
-        (pullback.fst _ _).op (eX.hom.op ≫ (pullback.snd _ _).op) := by
+        (pullback.fst (simplexOpReedy.matchingMap Y j) (matchingLimitMap g j)).op
+        (eX.hom.op ≫ (pullback.snd (simplexOpReedy.matchingMap Y j) (matchingLimitMap g j)).op) := by
       refine sq.of_iso' eY.op (Iso.refl _) eX.op (Iso.refl _) ?_ ?_ ?_ ?_
       · apply Quiver.Hom.unop_inj
         simpa only [Iso.op_hom, Iso.refl_hom, unop_comp, Quiver.Hom.unop_op,
