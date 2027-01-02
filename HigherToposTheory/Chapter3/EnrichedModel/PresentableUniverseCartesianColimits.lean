@@ -373,7 +373,7 @@ private theorem preservesColimit_of_colimit_presentation
     (Φ : I ⥤ K ⥤ E) (cΦ : Cocone Φ) (hcΦ : IsColimit cΦ)
     (hΦ : ∀ i : I, PreservesColimit (Φ.obj i) F) :
     PreservesColimit cΦ.pt F := by
-  let τ : (Functor.whiskeringRight K E E).obj F ⋙ colim ⟶ colim ⋙ F where
+  let τ : (Functor.whiskeringRight K E E).obj F ⋙ colim ⟶ colim ⋙ F := {
     app D := colimit.post D F
     naturality {D D'} f := by
       apply colimit.hom_ext
@@ -381,7 +381,7 @@ private theorem preservesColimit_of_colimit_presentation
       change colimit.ι (D ⋙ F) k ≫ colimMap (Functor.whiskerRight f F) ≫ colimit.post D' F =
         colimit.ι (D ⋙ F) k ≫ colimit.post D F ≫ F.map (colimMap f)
       rw [ι_colimMap_assoc, colimit.ι_post, colimit.ι_post_assoc,
-        Functor.whiskerRight_app, ← F.map_comp, ← F.map_comp, ι_colimMap]
+        Functor.whiskerRight_app, ← F.map_comp, ← F.map_comp, ι_colimMap] }
   letI (i : I) : IsIso ((Functor.whiskerLeft Φ τ).app i) := by
     change IsIso (colimit.post (Φ.obj i) F)
     letI := hΦ i
