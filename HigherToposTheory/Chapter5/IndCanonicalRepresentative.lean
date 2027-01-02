@@ -553,64 +553,27 @@ theorem isWeaklyContractible_leftAdjointSpace [C.Quasicategory] [D.Quasicategory
   exact (trivialKanFibrations_terminal_iff_isWeaklyContractible_of_kanComplex _).1
     (trivialKanFibrations_leftAdjointSpace hg)
 
-private theorem exists_coherentIso_map {X : SSet.{u}}
-    (hX : trivialKanFibrations (stdSimplex.isTerminalObj₀.from X)) (v w : X _⦋0⦌) :
-    ∃ k : SSet.coherentIso.{u} ⟶ X,
-      k.app _ SSet.coherentIso.x₀ = v ∧ k.app _ SSet.coherentIso.x₁ = w := by
-  let a₀ : SSet.coherentIso.{u} _⦋0⦌ := SSet.coherentIso.x₀
-  let a₁ : SSet.coherentIso.{u} _⦋0⦌ := SSet.coherentIso.x₁
-  have hne : a₀ ≠ a₁ := coherentIso_x₀_ne_x₁
-  let i : (Δ[0] : SSet.{u}) ⨿ Δ[0] ⟶ SSet.coherentIso.{u} :=
-    coprod.desc (SSet.const a₀) (SSet.const a₁)
-  have hi : Mono i := by
-    have hj := mono_coprod_desc_const_endpoints (Δ[0] : SSet.{u}) _ hne
-    have hfac : i ≫ lift (stdSimplex.isTerminalObj₀.from _) (𝟙 _) =
-        coprod.desc (lift (𝟙 (Δ[0] : SSet.{u})) (SSet.const a₀))
-          (lift (𝟙 (Δ[0] : SSet.{u})) (SSet.const a₁)) := by
-      apply coprod.hom_ext
-      · rw [coprod.inl_desc_assoc, coprod.inl_desc]
-        exact CartesianMonoidalCategory.hom_ext _ _
-          (stdSimplex.isTerminalObj₀.hom_ext _ _) (by simp)
-      · rw [coprod.inr_desc_assoc, coprod.inr_desc]
-        exact CartesianMonoidalCategory.hom_ext _ _
-          (stdSimplex.isTerminalObj₀.hom_ext _ _) (by simp)
-    rw [← hfac] at hj
-    exact mono_of_mono i (lift (stdSimplex.isTerminalObj₀.from SSet.coherentIso.{u}) (𝟙 _))
-  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hX
-  have := hX i hi
-  have sq : CommSq (coprod.desc (SSet.const v) (SSet.const w)) i
-      (stdSimplex.isTerminalObj₀.from X) (stdSimplex.isTerminalObj₀.from _) :=
-    ⟨stdSimplex.isTerminalObj₀.hom_ext _ _⟩
-  refine ⟨sq.lift, ?_, ?_⟩
-  · have h := congrArg (coprod.inl ≫ ·) sq.fac_left
-    simp only [i, coprod.inl_desc_assoc, coprod.inl_desc] at h
-    have h' := congrArg SSet.yonedaEquiv h
-    rwa [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at h'
-  · have h := congrArg (coprod.inr ≫ ·) sq.fac_left
-    simp only [i, coprod.inr_desc_assoc, coprod.inr_desc] at h
-    have h' := congrArg SSet.yonedaEquiv h
-    rwa [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at h'
-
 /-- Any two left adjoints of the same functor `g : D ⟶ C` are homotopic (equivalent in
 `Fun(C, D)`). -/
 theorem areHomotopic_leftAdjoint [C.Quasicategory] [D.Quasicategory]
     {f f' : C ⟶ D} {g : D ⟶ C}
     (h : IsQuasicategoryLeftAdjoint f g) (h' : IsQuasicategoryLeftAdjoint f' g) :
     AreHomotopic f f' := by
+  classical
   let hg : ∃ f, IsQuasicategoryLeftAdjoint f g := ⟨f, h⟩
   obtain ⟨v, hv⟩ := (LeftAdjointSpace.exists_functor_eq_iff hg f).2 h
   obtain ⟨v', hv'⟩ := (LeftAdjointSpace.exists_functor_eq_iff hg f').2 h'
-  obtain ⟨k, hk₀, hk₁⟩ :=
-    exists_coherentIso_map (trivialKanFibrations_leftAdjointSpace hg) v v'
-  let H : SSet.coherentIso.{u} ⟶ functorSimplicialSet C D :=
-    k ≫ LeftAdjointSpace.leftProjection g hg ≫ (FunLeft C D).ι
-  have := coherentIso_kanComplex.{u}
-  refine (areHomotopic_iff_exists_contractibleKan_hom coherentIso_isWeaklyContractible
-    coherentIso_x₀_ne_x₁ f f').2 ⟨H, ?_, ?_⟩
-  · rw [Equiv.eq_symm_apply, ← hv, LeftAdjointSpace.functor, ← hk₀]
-    rfl
-  · rw [Equiv.eq_symm_apply, ← hv', LeftAdjointSpace.functor, ← hk₁]
-    rfl
+  by_cases hvv : v = v'
+  · rw [← hv, ← hv', hvv]
+    exact AreHomotopic.refl _
+  · letI : (LeftAdjointSpace g hg).KanComplex := kanComplex_leftAdjointSpace hg
+    refine (areHomotopic_iff_exists_contractibleKan_hom
+      (isWeaklyContractible_leftAdjointSpace hg) hvv f f').2
+      ⟨LeftAdjointSpace.leftProjection g hg ≫ (FunLeft C D).ι, ?_, ?_⟩
+    · rw [Equiv.eq_symm_apply, ← hv, LeftAdjointSpace.functor]
+      rfl
+    · rw [Equiv.eq_symm_apply, ← hv', LeftAdjointSpace.functor]
+      rfl
 
 private theorem eval_functionSpaceVertex {A B : SSet.{u}} (f : A ⟶ B) (x : A _⦋0⦌) :
     (evalAtVertex x B).app (op ⦋0⦌) (functionSpaceVertexEquiv A B f) = f.app (op ⦋0⦌) x := by
