@@ -412,21 +412,8 @@ theorem hasLocalZeroLifts_iff_strictLiftSieve_zero (J : GrothendieckTopology C)
 
 private theorem exists_edge_of_sameComponent_kan {X : SSet.{u}} [X.KanComplex] {x x' : X _⦋0⦌}
     (h : π₀.mk x = π₀.mk x') : Nonempty (Edge x x') := by
-  let : IsGroupoid X.HomotopyCategory := homotopyCategory_isGroupoid_of_kanComplex
-  have hRel := (π₀.mk_eq_mk_iff x x').1 h
-  clear h
-  have hHom : Nonempty (SSet.HomotopyCategory.mk x ⟶ SSet.HomotopyCategory.mk x') := by
-    induction hRel with
-    | rel _ _ he =>
-      obtain ⟨e⟩ := he; exact ⟨homMk e⟩
-    | refl _ => exact ⟨𝟙 _⟩
-    | symm _ _ _ he =>
-      obtain ⟨e⟩ := he; exact ⟨inv e⟩
-    | trans _ _ _ _ _ h₁ h₂ =>
-      obtain ⟨e⟩ := h₁; obtain ⟨f⟩ := h₂; exact ⟨e ≫ f⟩
-  obtain ⟨f⟩ := hHom
-  obtain ⟨e, _⟩ := exists_edge_of_homotopyCategory_hom f
-  exact ⟨e⟩
+  exact (nonemptyEdge_equivalence_of_kanComplex X).eqvGen_iff.1
+    ((π₀.mk_eq_mk_iff x x').1 h)
 
 private def nerveSieveOfSieve {c : C} (S : Sieve c) :
     Sieve (HomotopyCategory.mk (nerveObj c)) where

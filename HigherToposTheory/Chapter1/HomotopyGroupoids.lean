@@ -245,6 +245,21 @@ theorem homotopyCategory_isGroupoid_of_kanComplex [X.KanComplex] :
   (quasicategory_and_homotopyGroupoid_of_leftHornFilling
     (fun n i _ f => (kanComplex_iff_hornFilling X).mp inferInstance n i f)).2
 
+/-- In a Kan complex, the relation of admitting a single edge between vertices is already
+an equivalence relation: identities give reflexivity, a left outer 2-horn gives reversal,
+and an inner 2-horn gives composition. -/
+theorem nonemptyEdge_equivalence_of_kanComplex (X : SSet.{u}) [X.KanComplex] :
+    Equivalence (fun a b : X _⦋0⦌ ↦ Nonempty (SSet.Edge a b)) where
+  refl a := ⟨SSet.Edge.id a⟩
+  symm := by
+    rintro a b ⟨e⟩
+    obtain ⟨g, _⟩ := triangle_of_leftOuterHorn
+      ((kanComplex_iff_hornFilling X).mp inferInstance 1 (0 : Fin 3)) e (SSet.Edge.id a)
+    exact ⟨g⟩
+  trans := by
+    rintro a b c ⟨e⟩ ⟨g⟩
+    exact ⟨e.comp g⟩
+
 private theorem leftOuterHorn_edges (top : (Λ[2, 0] : SSet.{u}) ⟶ X) :
     ∃ (x y z : X _⦋0⦌) (f : SSet.Edge x y) (g : SSet.Edge x z),
       horn₂₀.ι₀₁ ≫ top = edgeMap f ∧ horn₂₀.ι₀₂ ≫ top = edgeMap g := by

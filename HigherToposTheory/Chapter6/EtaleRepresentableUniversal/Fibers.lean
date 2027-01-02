@@ -2214,18 +2214,8 @@ private theorem pullback_lift_fst_app {X Y Z W : SSet.{u + 1}}
 
 private theorem path_of_piZero_eq {K : SSet.{u + 1}} [K.KanComplex] {a b : K _⦋0⦌}
     (h : π₀.mk a = π₀.mk b) : Nonempty (SSet.Edge a b) := by
-  let : IsGroupoid K.HomotopyCategory :=
-    ((kanComplex_iff_quasicategory_and_isGroupoid K).1 inferInstance).2
-  have path : Nonempty (SSet.HomotopyCategory.mk a ⟶ SSet.HomotopyCategory.mk b) := by
-    have chain := (π₀.mk_eq_mk_iff a b).1 h
-    clear h
-    induction chain with
-    | rel _ _ e => exact ⟨SSet.HomotopyCategory.homMk e.some⟩
-    | refl => exact ⟨𝟙 _⟩
-    | symm _ _ _ ih => exact ⟨inv ih.some⟩
-    | trans _ _ _ _ _ ih₁ ih₂ => exact ⟨ih₁.some ≫ ih₂.some⟩
-  obtain ⟨e, _⟩ := exists_edge_of_homotopyCategory_hom path.some
-  exact ⟨e⟩
+  exact (nonemptyEdge_equivalence_of_kanComplex K).eqvGen_iff.1
+    ((π₀.mk_eq_mk_iff a b).1 h)
 
 private theorem pullback_const_ext_zero {X Y : SSet.{u + 1}} (p : X ⟶ Y) (c : Y _⦋0⦌)
     {x y : (pullback p (SSet.const c : (Δ[0] : SSet.{u + 1}) ⟶ Y)) _⦋0⦌}

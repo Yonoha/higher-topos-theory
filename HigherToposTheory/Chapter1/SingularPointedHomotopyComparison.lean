@@ -238,18 +238,8 @@ bijectively to Mathlib's `ContinuousMap.HomotopyRel` relative to `{realizedVerte
 
 private theorem path_of_piZero_eq {K : SSet.{u}} [K.KanComplex] {a b : K _⦋0⦌}
     (h : π₀.mk a = π₀.mk b) : Nonempty (Edge a b) := by
-  let : IsGroupoid K.HomotopyCategory :=
-    ((kanComplex_iff_quasicategory_and_isGroupoid K).1 inferInstance).2
-  have path : Nonempty (SSet.HomotopyCategory.mk a ⟶ SSet.HomotopyCategory.mk b) := by
-    have chain := (π₀.mk_eq_mk_iff a b).1 h
-    clear h
-    induction chain with
-    | rel _ _ e => exact ⟨HomotopyCategory.homMk e.some⟩
-    | refl => exact ⟨𝟙 _⟩
-    | symm _ _ _ ih => exact ⟨inv ih.some⟩
-    | trans _ _ _ _ _ ih₁ ih₂ => exact ⟨ih₁.some ≫ ih₂.some⟩
-  obtain ⟨e, _⟩ := exists_edge_of_homotopyCategory_hom path.some
-  exact ⟨e⟩
+  exact (nonemptyEdge_equivalence_of_kanComplex K).eqvGen_iff.1
+    ((π₀.mk_eq_mk_iff a b).1 h)
 
 /-- Two pointed sphere maps `∂Δ[n + 1] ⟶ X` into a Kan complex represent the same class
 in `SimplicialHomotopyGroup X n x` when joined by a simplicial homotopy stationary at

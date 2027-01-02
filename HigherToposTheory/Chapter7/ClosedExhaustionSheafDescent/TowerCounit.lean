@@ -327,19 +327,8 @@ section TowerPiZeroSurjectivity
 /-- In a Kan complex, two vertices have the same `π₀`-class iff there exists an edge between them. -/
 private theorem exists_edge_of_π₀_eq {K : SSet.{u}} [K.KanComplex] {x y : K _⦋0⦌}
     (h : π₀.mk x = π₀.mk y) : Nonempty (K.Edge x y) := by
-  have := homotopyCategory_isGroupoid_of_kanComplex (X := K)
-  rw [π₀.mk_eq_mk_iff] at h
-  have hIso : Nonempty (HomotopyCategory.mk x ≅ HomotopyCategory.mk y) := by
-    induction h with
-    | rel a b hab =>
-      obtain ⟨e⟩ := hab
-      exact ⟨asIso (homMk e)⟩
-    | refl => exact ⟨Iso.refl _⟩
-    | symm _ _ _ ih => exact ih.map Iso.symm
-    | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.elim fun a ↦ ih₂.map fun b ↦ a ≪≫ b
-  obtain ⟨eIso⟩ := hIso
-  obtain ⟨e, -⟩ := exists_edge_of_homotopyCategory_hom eIso.hom
-  exact ⟨e⟩
+  exact (nonemptyEdge_equivalence_of_kanComplex K).eqvGen_iff.1
+    ((π₀.mk_eq_mk_iff x y).1 h)
 
 /-- The `1`-simplex face `δ₁ : Δ[0] ⟶ Δ[1]` is a Kan trivial cofibration, so every Kan fibration
 lifts edges with a prescribed source vertex. -/
