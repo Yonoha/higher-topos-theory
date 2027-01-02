@@ -556,22 +556,10 @@ private abbrev attachingMap : decompositionSSet (pointDiagram (A ⨿ A)) ⟶
   (pointMap (coprod.desc i₀ i₁)).map
 
 private instance [Mono (coprod.desc i₀ i₁)] : Mono (attachingMap i₀ i₁) :=
-  (NatTrans.mono_iff_mono_app _).2 fun ⟨⟨n⟩⟩ ↦ (mono_iff_injective _).2 (by
-    rintro ⟨s, hs, x⟩ ⟨s', hs', y⟩ hxy
-    obtain ⟨rfl, he⟩ := CutFamily.Simplex.mk.inj hxy
-    have hi (k : ℕ) : Function.Injective ((coprod.desc i₀ i₁).app (op ⦋k⦌)) :=
-      (mono_iff_injective _).1 inferInstance
-    cases s with
-    | leftOnly k =>
-      exact congrArg (CutFamily.Simplex.mk _ hs) (hi k (eq_of_heq he))
-    | rightOnly l =>
-      exact congrArg (CutFamily.Simplex.mk _ hs) (Functor.punit_ext' _ _)
-    | mixed k l =>
-      obtain ⟨c, a⟩ := x
-      obtain ⟨c', b⟩ := y
-      obtain rfl := Functor.punit_ext' c c'
-      have hv := (MixedData.mk.inj (eq_of_heq he)).2
-      exact congrArg (fun x ↦ CutFamily.Simplex.mk (D := cutFamily (pointDiagram (A ⨿ A))) _ hs ⟨c, x⟩) (hi k (eq_of_heq hv)))
+  anodyneExtensions_le_monomorphisms (attachingMap i₀ i₁)
+    (LeanFormalizations.Quasicategories.rightAnodyneExtensions_le_anodyneExtensions _
+      ((isRightAnodyne_iff_rightAnodyneExtensions _).1
+        (isRightAnodyne_pointMap (coprod.desc i₀ i₁))))
 
 private theorem prefix_target_in_middle (n : ℕ) (x : K _⦋n⦌) :
     (targetMap i₀ i₁).app (op ⦋n⦌) (⟨.leftOnly n, rfl, x⟩ :
@@ -1042,20 +1030,12 @@ private theorem sliceArrow_projection (p : coequalizer i₀ i₁ ⟶ C)
 private theorem delta_one :
     (SSet.stdSimplex.δ (1 : Fin 2) : Δ[0] ⟶ (Δ[1] : SSet.{u})) =
       SSet.stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0) := by
-  apply congrArg SSet.stdSimplex.map
-  apply SimplexCategory.Hom.ext
-  ext j
-  fin_cases j
-  rfl
+  exact congrArg SSet.stdSimplex.map SimplexCategory.δ_one_eq_const
 
 private theorem delta_zero :
     (SSet.stdSimplex.δ (0 : Fin 2) : Δ[0] ⟶ (Δ[1] : SSet.{u})) =
       SSet.stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1) := by
-  apply congrArg SSet.stdSimplex.map
-  apply SimplexCategory.Hom.ext
-  ext j
-  fin_cases j
-  rfl
+  exact congrArg SSet.stdSimplex.map SimplexCategory.δ_zero_eq_const
 
 private theorem sliceArrow_source (p : coequalizer i₀ i₁ ⟶ C)
     (P : decompositionSSet (quotientDiagram i₀ i₁) ⟶ C)
