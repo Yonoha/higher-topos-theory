@@ -136,34 +136,14 @@ theorem weakEquivalence_freeDiagramToSieve (S : Set B) (hS : IsLowerSet S) :
     WeakEquivalence (freeDiagramToSieve S hS) := by
   rw [weakEquivalence_iff, projectiveKanQuillenModelCategory_geometricWeakEquivalences]
   intro V
-  by_cases hV : V.unop ∈ S
-  · have hT : IsTerminal (⟨op ⟨V.unop, hV⟩, le_rfl⟩ : AboveInSieve S V) :=
-      IsTerminal.ofUniqueHom (fun W ↦ ObjectProperty.homMk (homOfLE W.2).op)
-        fun _ _ ↦ ObjectProperty.hom_ext _ (Subsingleton.elim _ _)
-    have hN := (isWeaklyContractible_iff_of_iso (freeDiagramValueIso S V)).2
-      (isWeaklyContractible_nerve_of_isTerminal hT)
-    let e : (sieveSimplicialPresheaf S hS).obj V ≅ (Δ[0] : SSet.{u}) :=
-      { hom := stdSimplex.isTerminalObj₀.from _
-        inv := { app _ := ↾fun _ ↦ ULift.up (PLift.up hV)
-                 naturality _ _ _ := by ext x; rfl }
-        hom_inv_id := by ext n x; rfl
-        inv_hom_id := stdSimplex.isTerminalObj₀.hom_ext _ _ }
-    let : IsIso e.hom := e.isIso_hom
-    have h : (freeDiagramToSieve S hS).app V ≫ e.hom = stdSimplex.isTerminalObj₀.from _ :=
-      stdSimplex.isTerminalObj₀.hom_ext _ _
-    exact (simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _ e.hom).1
-      (h.symm ▸ hN)
-  · let g : (sieveSimplicialPresheaf S hS).obj V ⟶
-        (leftAdjointFunctor.obj (nerveOfSet S)).obj V :=
-      { app _ := ↾fun x ↦ (hV x.down.down).elim
-        naturality _ _ _ := by ext x; exact (hV x.down.down).elim }
-    have : IsIso ((freeDiagramToSieve S hS).app V) := by
-      refine ⟨g, ?_, ?_⟩
-      · ext d x
-        exact (hV (((freeDiagramToSieve S hS).app V).app d x).down.down).elim
-      · ext d x
-        exact (hV x.down.down).elim
-    exact simplicialGeometricWeakEquivalences.of_isIso _
+  refine simplicialGeometricWeakEquivalences_to_sieveSimplicialPresheaf_obj
+    (S := S) (hS := hS) (V := V) ((freeDiagramToSieve S hS).app V) ?_
+  intro hV
+  have hT : IsTerminal (⟨op ⟨V.unop, hV⟩, le_rfl⟩ : AboveInSieve S V) :=
+    IsTerminal.ofUniqueHom (fun W ↦ ObjectProperty.homMk (homOfLE W.2).op)
+      fun _ _ ↦ ObjectProperty.hom_ext _ (Subsingleton.elim _ _)
+  exact (isWeaklyContractible_iff_of_iso (freeDiagramValueIso S V)).2
+    (isWeaklyContractible_nerve_of_isTerminal hT)
 
 /-- The simplex of a point in each degree. -/
 private def pointSimplex (d : SimplexCategoryᵒᵖ) : (Δ[0] : SSet.{u}).obj d :=

@@ -366,33 +366,12 @@ theorem weakEquivalence_coveringNerveAugmentation {I : Type u} [LinearOrder I] {
     WeakEquivalence (coveringNerveAugmentation hS hs) := by
   rw [weakEquivalence_iff, projectiveKanQuillenModelCategory_geometricWeakEquivalences]
   intro V
-  by_cases hV : V.unop ∈ S
-  · obtain ⟨i, hi⟩ := (hs V.unop).1 hV
-    let : Nonempty { i : I // V.unop ≤ s i } := ⟨⟨i, hi⟩⟩
-    have hN : IsWeaklyContractible ((coveringNervePresheaf s).obj V) :=
-      isWeaklyContractible_orderedSimplex
-    let e : (sieveSimplicialPresheaf S hS).obj V ≅ (Δ[0] : SSet.{u}) :=
-      { hom := SSet.stdSimplex.isTerminalObj₀.from _
-        inv := { app _ := TypeCat.ofHom (fun _ ↦ ULift.up (PLift.up hV))
-                 naturality _ _ _ := by ext x; rfl }
-        hom_inv_id := by ext n x; rfl
-        inv_hom_id := SSet.stdSimplex.isTerminalObj₀.hom_ext _ _ }
-    have h := SSet.stdSimplex.isTerminalObj₀.hom_ext
-      ((coveringNerveAugmentation hS hs).app V ≫ e.hom)
-      (SSet.stdSimplex.isTerminalObj₀.from _)
-    let : IsIso e.hom := e.isIso_hom
-    exact (simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _ e.hom).1
-      (h.symm ▸ hN)
-  · let g : (sieveSimplicialPresheaf S hS).obj V ⟶ (coveringNervePresheaf s).obj V :=
-      { app _ := TypeCat.ofHom (fun x ↦ (hV x.down.down).elim)
-        naturality _ _ _ := by ext x; exact (hV x.down.down).elim }
-    let : IsIso ((coveringNerveAugmentation hS hs).app V) := by
-      refine ⟨⟨g, ?_, ?_⟩⟩
-      · ext n x
-        exact (hV ((hs V.unop).2 ⟨_, (orderedSimplexEquiv n.unop x 0).2⟩)).elim
-      · ext n x
-        exact (hV x.down.down).elim
-    exact simplicialGeometricWeakEquivalences.of_isIso _
+  refine simplicialGeometricWeakEquivalences_to_sieveSimplicialPresheaf_obj
+    (S := S) (hS := hS) (V := V) ((coveringNerveAugmentation hS hs).app V) ?_
+  intro hV
+  obtain ⟨i, hi⟩ := (hs V.unop).1 hV
+  let : Nonempty { i : I // V.unop ≤ s i } := ⟨⟨i, hi⟩⟩
+  exact isWeaklyContractible_orderedSimplex
 
 /-- The actual map of covering nerves when each generator is sent to a
 generator over a larger open. -/

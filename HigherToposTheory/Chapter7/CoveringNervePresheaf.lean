@@ -903,6 +903,38 @@ theorem isWeaklyContractible_orderedSimplex {I : Type u} [LinearOrder I] [hI : N
       (Relation.ReflTransGen.single (Zag.of_hom α₂))
   exact isWeaklyContractible_nerve_of_zigzag_const v₀ hZig
 
+/-- A map to the value of a characteristic sieve presheaf is a geometric weak equivalence
+if its source is weakly contractible whenever the open belongs to the sieve. Outside the
+sieve the existence of the map itself forces the source to be empty. -/
+theorem simplicialGeometricWeakEquivalences_to_sieveSimplicialPresheaf_obj
+    {B : Type u} [Preorder B] {S : Set B} {hS : IsLowerSet S} {V : Bᵒᵖ} {K : SSet.{u}}
+    (f : K ⟶ (sieveSimplicialPresheaf S hS).obj V)
+    (hK : V.unop ∈ S → IsWeaklyContractible K) :
+    simplicialGeometricWeakEquivalences f := by
+  by_cases hV : V.unop ∈ S
+  · let e : (sieveSimplicialPresheaf S hS).obj V ≅ (Δ[0] : SSet.{u}) :=
+      { hom := SSet.stdSimplex.isTerminalObj₀.from _
+        inv := { app _ := TypeCat.ofHom (fun _ ↦ ULift.up (PLift.up hV))
+                 naturality _ _ _ := by ext x; rfl }
+        hom_inv_id := by ext n x; rfl
+        inv_hom_id := SSet.stdSimplex.isTerminalObj₀.hom_ext _ _ }
+    have he : f ≫ e.hom = SSet.stdSimplex.isTerminalObj₀.from _ :=
+      SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+    let : IsIso e.hom := e.isIso_hom
+    apply (simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _ e.hom).1
+    rw [he]
+    exact hK hV
+  · let g : (sieveSimplicialPresheaf S hS).obj V ⟶ K :=
+      { app _ := TypeCat.ofHom (fun x ↦ (hV x.down.down).elim)
+        naturality _ _ _ := by ext x; exact (hV x.down.down).elim }
+    let : IsIso f := by
+      refine ⟨⟨g, ?_, ?_⟩⟩
+      · ext n x
+        exact (hV ((f.app n x).down.down)).elim
+      · ext n x
+        exact (hV x.down.down).elim
+    exact (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map f).2 inferInstance
+
 /-- **HTT Corollary 7.1.3.9.** For any sieve `𝒮 : Set B` (`IsLowerSet 𝒮`) equipped with a linear
 ordering, the canonical morphism `coveringNerveToSieve 𝒮 h𝒮 : N_𝒮 ⟶ χ_𝒮` is a weak equivalence
 of simplicial presheaves (`diagramWeakEquivalences Bᵒᵖ SSet.{u}` for `simplicialKanQuillenModel`). -/
@@ -914,41 +946,11 @@ theorem diagramWeakEquivalence_coveringNerveToSieve {B : Type u} [Preorder B]
   rw [diagramWeakEquivalences_iff]
   intro V
   rw [weakEquivalence_iff, simplicialKanQuillenModel_weakEquivalences]
-  by_cases hV : V.unop ∈ 𝒮
-  · -- `V ∈ 𝒮`: `N_𝒮(V)` is the nerve of a nonempty linear order (containing `V`), while `χ_𝒮(V) ≅ Δ[0]`.
-    have : Nonempty { u : 𝒮 // V.unop ≤ u.1 } := ⟨⟨⟨V.unop, hV⟩, le_rfl⟩⟩
-    have hContr : IsWeaklyContractible ((coveringNervePresheaf (Subtype.val : 𝒮 → B)).obj V) :=
-      isWeaklyContractible_orderedSimplex
-    let eTerm : (sieveSimplicialPresheaf 𝒮 h𝒮).obj V ≅ (Δ[0] : SSet.{u}) :=
-      { hom :=
-          { app n := TypeCat.ofHom fun _ ↦ stdSimplex.objMk ⟨fun _ ↦ 0, fun _ _ _ ↦ le_rfl⟩
-            naturality _ _ _ := by ext _; rfl }
-        inv :=
-          { app n := TypeCat.ofHom fun _ ↦ ULift.up (PLift.up hV)
-            naturality _ _ _ := by ext _; rfl }
-        hom_inv_id := by ext n x; rfl
-        inv_hom_id := by ext }
-    have hComp : (coveringNerveToSieve 𝒮 h𝒮).app V ≫ eTerm.hom =
-        SSet.stdSimplex.isTerminalObj₀.from _ :=
-      SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
-    have hWComp : simplicialGeometricWeakEquivalences
-        ((coveringNerveToSieve 𝒮 h𝒮).app V ≫ eTerm.hom) := by
-      rw [hComp]
-      exact hContr
-    have : IsIso eTerm.hom := eTerm.isIso_hom
-    exact (simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso _ eTerm.hom).1 hWComp
-  · -- `V ∉ 𝒮`: both `N_𝒮(V)` and `χ_𝒮(V)` are empty, so `(coveringNerveToSieve 𝒮 h𝒮).app V` is an iso.
-    have hIso : IsIso ((coveringNerveToSieve 𝒮 h𝒮).app V) := by
-      refine ⟨
-        { app n := TypeCat.ofHom fun x ↦ (hV x.down.down).elim
-          naturality _ _ _ := by ext x; exact (hV x.down.down).elim },
-        by
-          ext n x
-          exact (hV (h𝒮 (orderedSimplexEquiv n.unop x 0).2 (orderedSimplexEquiv n.unop x 0).1.2)).elim,
-        by
-          ext n x
-          exact (hV x.down.down).elim⟩
-    exact simplicialGeometricWeakEquivalences.of_isIso _
+  refine simplicialGeometricWeakEquivalences_to_sieveSimplicialPresheaf_obj
+    (S := 𝒮) (hS := h𝒮) (V := V) ((coveringNerveToSieve 𝒮 h𝒮).app V) ?_
+  intro hV
+  have : Nonempty { u : 𝒮 // V.unop ≤ u.1 } := ⟨⟨⟨V.unop, hV⟩, le_rfl⟩⟩
+  exact isWeaklyContractible_orderedSimplex
 
 /-! ### Section 5: Simplicial evaluation `F(U) = Map_A(N_U, F)` (HTT Notation 7.1.3.10 & Remark 7.1.3.11) -/
 
