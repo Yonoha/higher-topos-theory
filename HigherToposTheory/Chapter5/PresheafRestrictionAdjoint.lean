@@ -1384,67 +1384,28 @@ private theorem homMk_opEdge_comp {X : SSet.{u}} [X.Quasicategory] {x y z : X _�
     SSet.HomotopyCategory.homMk (opEdge e₂) ≫ SSet.HomotopyCategory.homMk (opEdge e₁) =
       SSet.HomotopyCategory.homMk (opEdge e₃) := by
   let : X.op.Quasicategory := quasicategory_op
-  let hOp : Edge.CompStruct (opEdge e₂) (opEdge e₁) (opEdge e₃) :=
-    { simplex := SSet.opObjEquiv.symm h.simplex
-      d₂ := by
-        change X.op.δ 2 (SSet.opObjEquiv.symm h.simplex) = SSet.opObjEquiv.symm e₂.edge
-        rw [SSet.op_δ]
-        exact congrArg SSet.opObjEquiv.symm h.d₀
-      d₀ := by
-        change X.op.δ 0 (SSet.opObjEquiv.symm h.simplex) = SSet.opObjEquiv.symm e₁.edge
-        rw [SSet.op_δ]
-        exact congrArg SSet.opObjEquiv.symm h.d₂
-      d₁ := by
-        change X.op.δ 1 (SSet.opObjEquiv.symm h.simplex) = SSet.opObjEquiv.symm e₃.edge
-        rw [SSet.op_δ]
-        exact congrArg SSet.opObjEquiv.symm h.d₁ }
-  exact SSet.HomotopyCategory.homMk_comp_homMk hOp
+  exact SSet.HomotopyCategory.homMk_comp_homMk (opCompStruct h)
 
 private theorem homMk_opEdge_eq_iff {X : SSet.{u}} [X.Quasicategory] {x y : X _⦋0⦌}
     (e₁ e₂ : X.Edge x y) :
     SSet.HomotopyCategory.homMk (opEdge e₁) = SSet.HomotopyCategory.homMk (opEdge e₂) ↔
       SSet.HomotopyCategory.homMk e₁ = SSet.HomotopyCategory.homMk e₂ := by
   let : X.op.Quasicategory := quasicategory_op
-  constructor
-  · intro h
-    have hComp : SSet.HomotopyCategory.homMk (opEdge (Edge.id y)) ≫
-        SSet.HomotopyCategory.homMk (opEdge e₁) =
-        SSet.HomotopyCategory.homMk (opEdge e₂) := by
-      have hid : opEdge (Edge.id y) = Edge.id (opObjEquiv.symm y) := by
-        apply Edge.ext
-        simp [opEdge_edge, Edge.id_edge, SSet.op_σ]
-      rw [hid, SSet.HomotopyCategory.homMk_id, Category.id_comp, h]
-    obtain ⟨c⟩ := ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hComp
-    let c' : Edge.CompStruct e₁ (Edge.id y) e₂ :=
-      { simplex := SSet.opObjEquiv c.simplex
-        d₂ := by
-          change X.δ 2 (SSet.opObjEquiv c.simplex) = e₁.edge
-          have := congrArg SSet.opObjEquiv c.d₀
-          rw [SSet.op_δ] at this
-          simpa [opEdge_edge] using this
-        d₀ := by
-          change X.δ 0 (SSet.opObjEquiv c.simplex) = X.σ 0 y
-          have := congrArg SSet.opObjEquiv c.d₂
-          rw [SSet.op_δ] at this
-          simpa [opEdge_edge] using this
-        d₁ := by
-          change X.δ 1 (SSet.opObjEquiv c.simplex) = e₂.edge
-          have := congrArg SSet.opObjEquiv c.d₁
-          rw [SSet.op_δ] at this
-          simpa [opEdge_edge] using this }
-    rw [← SSet.HomotopyCategory.homMk_comp_homMk c', SSet.HomotopyCategory.homMk_id,
-      Category.comp_id]
-  · intro h
-    have hComp : SSet.HomotopyCategory.homMk e₁ ≫ SSet.HomotopyCategory.homMk (Edge.id y) =
-        SSet.HomotopyCategory.homMk e₂ := by
-      rw [SSet.HomotopyCategory.homMk_id, Category.comp_id, h]
-    obtain ⟨c⟩ := ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hComp
-    have hOp := homMk_opEdge_comp e₁ (Edge.id y) e₂ c
-    have hid : opEdge (Edge.id y) = Edge.id (opObjEquiv.symm y) := by
-      apply Edge.ext
-      simp [opEdge_edge, Edge.id_edge, SSet.op_σ]
-    rw [hid, SSet.HomotopyCategory.homMk_id, Category.id_comp] at hOp
-    exact hOp
+  have homMk_iff_target {Y : SSet.{u}} [Y.Quasicategory] {a b : Y _⦋0⦌}
+      (f g : Y.Edge a b) :
+      SSet.HomotopyCategory.homMk f = SSet.HomotopyCategory.homMk g ↔ TargetHomotopic f g := by
+    constructor
+    · intro h
+      change Nonempty (Edge.CompStruct f (Edge.id b) g)
+      apply ArrowHomotopyComparison.compStruct_of_homMk_comp_eq
+      simpa only [SSet.HomotopyCategory.homMk_id, Category.comp_id] using h
+    · intro h
+      change Nonempty (Edge.CompStruct f (Edge.id b) g) at h
+      obtain ⟨t⟩ := h
+      simpa only [SSet.HomotopyCategory.homMk_id, Category.comp_id] using
+        SSet.HomotopyCategory.homMk_comp_homMk t
+  exact (homMk_iff_target (opEdge e₁) (opEdge e₂)).trans
+    ((targetHomotopic_iff_op e₁ e₂).symm.trans (homMk_iff_target e₁ e₂).symm)
 
 /-- Anti-bijection on Hom-sets induced by `opEdge`. -/
 private def homOpEquiv {X : SSet.{u}} [X.Quasicategory] (x y : X _⦋0⦌) :
