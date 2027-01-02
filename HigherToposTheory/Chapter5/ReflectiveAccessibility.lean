@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
+import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.PresheafRecognition
 import HigherToposTheory.Chapter6.RightFibrationLocalizations
@@ -127,17 +128,13 @@ theorem isKappaAccessibleQuasicategory_of_isQuasicategoryLeftAdjoint {P D : SSet
         (j.app (op ⦋0⦌) x) (j.app (op ⦋0⦌) y)
       let mS := LeanFormalizations.Quasicategories.rightMappingSpaceMap F_small.ι x y
       have h1 : IsIso mS := isIso_rightMappingSpaceMap_fullSubcategory_ι P_small x y
-      have h2 : IsIso mR := isIso_rightMappingSpaceMap_fullSubcategory_ι P_rep
+      let : IsIso mR := isIso_rightMappingSpaceMap_fullSubcategory_ι P_rep
         (j.app (op ⦋0⦌) x) (j.app (op ⦋0⦌) y)
       have hCompMap : mJ ≫ mR = mS := by
         dsimp only [mJ, mR, mS]
         exact (LeanFormalizations.Quasicategories.rightMappingSpaceMap_comp j F_rep.ι x y).symm
-      have hJiso : IsIso mJ := by
-        refine ⟨⟨mR ≫ inv mS, ?_, ?_⟩⟩
-        · rw [← Category.assoc, hCompMap, IsIso.hom_inv_id]
-        · apply (cancel_mono mR).1
-          rw [Category.assoc, Category.assoc, hCompMap, IsIso.inv_hom_id, Category.comp_id,
-            Category.id_comp]
+      have hJiso : IsIso mJ :=
+        (isIso_comp_right_iff mJ mR).1 (hCompMap.symm ▸ h1)
       exact hasSimplicialHomotopyInverse_of_isIso mJ
   -- Composite equivalence `eRep : Bτ ⟶ F_rep` and fully faithful `fτ : Bτ ⟶ D`.
   let eRep : Bτ ⟶ F_rep.toSSet := eSmall ≫ j
@@ -145,27 +142,10 @@ theorem isKappaAccessibleQuasicategory_of_isQuasicategoryLeftAdjoint {P D : SSet
     categoricalEquivalences.comp_mem _ _ heSmall hj_cat
   let fτ : Bτ ⟶ D := eRep ≫ F_rep.ι
   have hfτ : SimplicialMap.IsFullyFaithful fτ := by
-    rw [SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap]
-    intro x y
-    let : (LeanFormalizations.Quasicategories.rightMappingSpace x y).KanComplex :=
-      LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex x y
-    let : (LeanFormalizations.Quasicategories.rightMappingSpace
-        (eRep.app (op ⦋0⦌) x) (eRep.app (op ⦋0⦌) y)).KanComplex :=
-      LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
-    let : (LeanFormalizations.Quasicategories.rightMappingSpace
-        (fτ.app (op ⦋0⦌) x) (fτ.app (op ⦋0⦌) y)).KanComplex :=
-      LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex _ _
-    have h1 := ((categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse
-      eRep).1 heRep).2 x y
-    have h2 : IsIso (LeanFormalizations.Quasicategories.rightMappingSpaceMap F_rep.ι
-        (eRep.app (op ⦋0⦌) x) (eRep.app (op ⦋0⦌) y)) :=
-      isIso_rightMappingSpaceMap_fullSubcategory_ι P_rep _ _
-    have h1Iso : IsIso (toKanHomotopyCategory.{u + 1}.map
-        (LeanFormalizations.Quasicategories.rightMappingSpaceMap eRep x y)) :=
-      (isIso_toKanHomotopyCategory_map_iff_of_kan _).2 h1
-    apply (isIso_toKanHomotopyCategory_map_iff_of_kan _).1
-    rw [LeanFormalizations.Quasicategories.rightMappingSpaceMap_comp, Functor.map_comp]
-    infer_instance
+    have heRep_ff : SimplicialMap.IsFullyFaithful eRep :=
+      (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap eRep).2
+        ((categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse eRep).1 heRep).2
+    exact SimplicialMap.IsFullyFaithful.comp heRep_ff (isFullyFaithful_fullSubcategory_ι P_rep)
   have hCompτ (b : Bτ _⦋0⦌) : IsKappaCompactObject.{u + 1, u, u} κ (fτ.app (op ⦋0⦌) b) := by
     have hb : P_rep (SSet.HomotopyCategory.mk (fτ.app (op ⦋0⦌) b)) :=
       (mem_fullSubcategory_obj_zero P_rep _).1 (eRep.app (op ⦋0⦌) b).property
