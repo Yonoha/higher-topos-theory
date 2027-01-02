@@ -7,6 +7,7 @@ import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter6.ConnectivityBaseChange
 import HigherToposTheory.Chapter6.DiagonalConnectivity
 import HigherToposTheory.Chapter6.CechTruncation
+import HigherToposTheory.Chapter6.InfinitySubobjects
 import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import LeanFormalizations.Quasicategories.ArrowHomotopyComparison
@@ -40,114 +41,21 @@ namespace HigherToposTheory
 
 noncomputable section
 
-private theorem stdSimplex_map_tensorHomOf_δ_id (i : Fin 2) :
-    stdSimplex.map (AugmentedSimplexCategory.tensorHomOf (SimplexCategory.δ i) (𝟙 ⦋0⦌)) =
-      (stdSimplex.δ i.castSucc : (Δ[1] : SSet.{u}) ⟶ Δ[2]) := by
-  rw [CosimplicialObject.δ]
-  congr 1
-  ext j : 3
-  fin_cases i <;> fin_cases j <;> rfl
-
-private theorem δ_comp_simplicialJoinStdIso_one_zero_inv (i : Fin 2) :
-    stdSimplex.δ i.castSucc ≫ (simplicialJoinStdIso.{u} 1 0).inv =
-      (simplicialJoinStdIso 0 0).inv ≫
-        simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u})) := by
-  have h := simplicialJoinStdIso_naturality.{u} (SimplexCategory.δ i) (𝟙 ⦋0⦌)
-  rw [CategoryTheory.Functor.map_id, stdSimplex_map_tensorHomOf_δ_id] at h
-  rw [Iso.eq_inv_comp, ← Category.assoc, ← h, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  rfl
-
 /-- A morphism of `C_{/x}` from `m : a ⟶ x` to `n : b ⟶ x` gives a factorization of `m` through `n`.
-This is a private copy of a lemma of pull request #1064, which is not on `main`. -/
+Use the public factorization theorem reviewed in Hub #3138. -/
 private theorem exists_factorization_of_edge_overcategoryVertex {C : SSet.{u}} {x a b : C _⦋0⦌}
     {m : SSet.Edge a x} {n : SSet.Edge b x}
     (e : SSet.Edge (overcategoryVertex m) (overcategoryVertex n)) :
-    ∃ h : HomotopyCategory.mk a ⟶ HomotopyCategory.mk b, h ≫ homMk n = homMk m := by
-  let J := (simplicialOvercategoryHomEquiv (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C) Δ[1]
-    (SSet.yonedaEquiv.symm e.edge)).val
-  have hJ (i : Fin 2) {v} (hv : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).δ i
-      e.edge = v) :
-      simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ J =
-        (simplicialOvercategoryVertexEquiv _ v).val := by
-    rw [← simplicialOvercategoryHomEquiv_naturality, stdSimplex.δ_comp_yonedaEquiv_symm, hv,
-      simplicialOvercategoryVertexEquiv_apply_val]
-  let σ : (Δ[2] : SSet.{u}) ⟶ C := (simplicialJoinStdIso 1 0).inv ≫ J
-  have hσ (i : Fin 2) {c : C _⦋0⦌} (k : SSet.Edge c x)
-      (hv : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).δ i e.edge =
-        overcategoryVertex k) :
-      C.δ i.castSucc (SSet.yonedaEquiv σ) = k.edge := by
-    have : stdSimplex.δ i.castSucc ≫ σ = SSet.yonedaEquiv.symm k.edge := by
-      dsimp only [σ]
-      rw [← Category.assoc, δ_comp_simplicialJoinStdIso_one_zero_inv, Category.assoc, hJ i hv,
-        simplicialOvercategoryVertexEquiv_overcategoryVertex, Iso.inv_hom_id_assoc]
-    rw [← stdSimplex.yonedaEquiv_δ_comp, this, Equiv.apply_symm_apply]
-  have h₀ := hσ 0 n (by rw [e.tgt_eq])
-  have h₁ := hσ 1 m (by rw [e.src_eq])
-  let he : SSet.Edge a b := SSet.Edge.mk (C.δ 2 (SSet.yonedaEquiv σ)) (by
-      rw [← stdSimplex.yonedaEquiv_δ_comp, ← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc,
-        stdSimplex_δ_one_δ_two, Category.assoc, stdSimplex.yonedaEquiv_δ_comp,
-        stdSimplex.yonedaEquiv_δ_comp]
-      exact (congrArg (C.δ 1) h₁).trans m.src_eq) (by
-      rw [← stdSimplex.yonedaEquiv_δ_comp, ← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc,
-        stdSimplex_δ_zero_δ_two, Category.assoc, stdSimplex.yonedaEquiv_δ_comp,
-        stdSimplex.yonedaEquiv_δ_comp]
-      exact (congrArg (C.δ 1) h₀).trans n.src_eq)
-  exact ⟨homMk he, SSet.HomotopyCategory.homMk_comp_homMk
-    (SSet.Edge.CompStruct.mk (SSet.yonedaEquiv σ) rfl h₀ h₁)⟩
+    ∃ h : HomotopyCategory.mk a ⟶ HomotopyCategory.mk b, h ≫ homMk n = homMk m :=
+  HigherToposTheory.exists_comp_eq_of_edge_overcategoryVertex e
 
-private theorem stdSimplex_map_inr'_one_zero :
-    stdSimplex.map (AugmentedSimplexCategory.inr' ⦋1⦌ ⦋0⦌) =
-      (stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) : (Δ[0] : SSet.{u}) ⟶ Δ[2]) := by
-  rw [CosimplicialObject.δ, CosimplicialObject.δ, ← Functor.map_comp]
-  congr 1
-  ext j : 3
-  fin_cases j
-  rfl
-
-/-- A factorization of `m : a ⟶ x` through `n : b ⟶ x` gives a morphism `m ⟶ n` of `C_{/x}`. This is
-a private copy of a lemma of pull request #1064. -/
+/-- A factorization of `m : a ⟶ x` through `n : b ⟶ x` gives a morphism `m ⟶ n` of `C_{/x}`.
+Use the converse of the public factorization theorem. -/
 private theorem nonempty_edge_overcategoryVertex_of_factorization {C : SSet.{u}} [C.Quasicategory]
     {x a b : C _⦋0⦌} {m : SSet.Edge a x} {n : SSet.Edge b x}
     (h : HomotopyCategory.mk a ⟶ HomotopyCategory.mk b) (hh : h ≫ homMk n = homMk m) :
-    Nonempty (SSet.Edge (overcategoryVertex m) (overcategoryVertex n)) := by
-  obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom h
-  obtain ⟨cs⟩ := compStruct_of_homMk_comp_eq hh
-  let σ : (Δ[2] : SSet.{u}) ⟶ C := SSet.yonedaEquiv.symm cs.simplex
-  have hσ0 : stdSimplex.δ 0 ≫ σ = SSet.yonedaEquiv.symm n.edge := by
-    apply SSet.yonedaEquiv.injective
-    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, cs.d₀]
-    rfl
-  have hσ1 : stdSimplex.δ 1 ≫ σ = SSet.yonedaEquiv.symm m.edge := by
-    apply SSet.yonedaEquiv.injective
-    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, cs.d₁]
-    rfl
-  let J : simplicialJoin (Δ[1] : SSet.{u}) (Δ[0] : SSet.{u}) ⟶ C :=
-    (simplicialJoinStdIso 1 0).hom ≫ σ
-  have hJ : simplicialJoinInr (Δ[1] : SSet.{u}) Δ[0] ≫ J = SSet.const x := by
-    dsimp only [J]
-    rw [← Category.assoc, simplicialJoinStdIso_inr, stdSimplex_map_inr'_one_zero, Category.assoc,
-      hσ0]
-    apply SSet.yonedaEquiv.injective
-    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_const, n.tgt_eq]
-  let θ := (simplicialOvercategoryHomEquiv (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C) Δ[1]).symm
-    ⟨J, hJ⟩
-  have hend (i : Fin 2) {c : C _⦋0⦌} (k : SSet.Edge c x)
-      (hk : stdSimplex.δ i.castSucc ≫ σ = SSet.yonedaEquiv.symm k.edge) :
-      (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).δ i (SSet.yonedaEquiv θ) =
-        overcategoryVertex k := by
-    apply (simplicialOvercategoryVertexEquiv (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)).injective
-    apply Subtype.ext
-    rw [simplicialOvercategoryVertexEquiv_overcategoryVertex,
-      simplicialOvercategoryVertexEquiv_apply_val, ← stdSimplex.yonedaEquiv_δ_comp,
-      Equiv.symm_apply_apply, simplicialOvercategoryHomEquiv_naturality, Equiv.apply_symm_apply]
-    dsimp only [J]
-    have key : simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-        (simplicialJoinStdIso 1 0).hom =
-          (simplicialJoinStdIso 0 0).hom ≫ stdSimplex.δ i.castSucc := by
-      rw [← Iso.inv_comp_eq, ← Category.assoc, ← δ_comp_simplicialJoinStdIso_one_zero_inv i,
-        Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    rw [← hk, ← Category.assoc, key, Category.assoc]
-  exact ⟨SSet.Edge.mk (SSet.yonedaEquiv θ) (hend 1 m hσ1) (hend 0 n hσ0)⟩
+    Nonempty (SSet.Edge (overcategoryVertex m) (overcategoryVertex n)) :=
+  HigherToposTheory.nonempty_edge_overcategoryVertex_of_comp_eq h hh
 
 variable {K D : SSet.{u}} [D.Quasicategory]
 
