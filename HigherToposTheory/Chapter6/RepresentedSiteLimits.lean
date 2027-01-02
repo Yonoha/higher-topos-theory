@@ -187,26 +187,8 @@ along any given diagram, preserving the actual homotopy-equivalence test. -/
 theorem sectionRestriction_iff_generalBaseChange {A B E S T : SSet.{u}}
     (i : A ⟶ B) (p : E ⟶ T) (hp : leftFibrations p) (g : S ⟶ T) (b : B ⟶ S) :
     HasSimplicialHomotopyInverse (sectionSpaceRestriction i p (b ≫ g)) ↔
-      HasSimplicialHomotopyInverse (sectionSpaceRestriction i (pullback.snd p g) b) := by
-  have hq := leftFibrations.of_isPullback (IsPullback.of_hasPullback p g) hp
-  let : (sectionSpace p (b ≫ g)).KanComplex := kanComplex_sectionSpace_left hp _
-  let : (sectionSpace p (i ≫ b ≫ g)).KanComplex := kanComplex_sectionSpace_left hp _
-  let : (sectionSpace (pullback.snd p g) b).KanComplex := kanComplex_sectionSpace_left hq _
-  let : (sectionSpace (pullback.snd p g) (i ≫ b)).KanComplex := kanComplex_sectionSpace_left hq _
-  let a := sectionSpaceBaseChange p g b (b ≫ g) rfl
-  let c := sectionSpaceBaseChange p g (i ≫ b) (i ≫ b ≫ g) (Category.assoc _ _ _)
-  have h : sectionSpaceRestriction i p (b ≫ g) ≫ c =
-      a ≫ sectionSpaceRestriction i (pullback.snd p g) b :=
-    CovariantLimitRestriction.sectionRestriction_baseChange_general i p g b
-  refine ⟨hasSimplicialHomotopyInverse_of_iso_square _ _ a c h, ?_⟩
-  apply hasSimplicialHomotopyInverse_of_iso_square _ _ (inv a) (inv c)
-  apply (IsIso.eq_inv_comp a).2
-  calc
-    a ≫ sectionSpaceRestriction i (pullback.snd p g) b ≫ inv c =
-        (a ≫ sectionSpaceRestriction i (pullback.snd p g) b) ≫ inv c := (Category.assoc _ _ _).symm
-    _ = (sectionSpaceRestriction i p (b ≫ g) ≫ c) ≫ inv c := congrArg (· ≫ inv c) h.symm
-    _ = sectionSpaceRestriction i p (b ≫ g) := by
-      rw [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
+      HasSimplicialHomotopyInverse (sectionSpaceRestriction i (pullback.snd p g) b) :=
+  sectionRestriction_iff_compositeBaseChange hp g b i
 
 /-- Turn the native original site cocone into its actual opposite cone, using
 the canonical comparison of the two orders of lifting and passing to the opposite. -/

@@ -691,18 +691,8 @@ private theorem sectionRestriction_of_lifted_spacesTest {A B S E : SSet.{u}}
   have hl' := H g q hq hl
   have hr := sectionRestriction_of_spaceLimits i q hl hl'
   rw [hq] at hr
-  let Z := pointedSpacesProjection.{u}
-  let Z' := pullback.snd Z g
-  have hz := leftFibrations_pointedSpacesProjection.{u}
-  have hz' := leftFibrations.of_isPullback (IsPullback.of_hasPullback Z g) hz
-  let : (sectionSpace Z (t ≫ g)).KanComplex := kanComplex_sectionSpace_left hz _
-  let : (sectionSpace Z (i ≫ t ≫ g)).KanComplex := kanComplex_sectionSpace_left hz _
-  let : (sectionSpace Z' t).KanComplex := kanComplex_sectionSpace_left hz' _
-  let : (sectionSpace Z' (i ≫ t)).KanComplex := kanComplex_sectionSpace_left hz' _
-  have ht := hasSimplicialHomotopyInverse_of_iso_square _ _
-    (sectionSpaceBaseChange Z g t (t ≫ g) rfl)
-    (sectionSpaceBaseChange Z g (i ≫ t) (i ≫ t ≫ g) (Category.assoc _ _ _))
-    (sectionRestriction_baseChange_general i Z g t) hr
+  have ht :=
+    (sectionRestriction_iff_compositeBaseChange leftFibrations_pointedSpacesProjection g t i).1 hr
   exact ((smallLeftFibration_classification p hp).sectionRestriction_iff t i).2 ht
 
 private theorem covariantHEquivalences_of_spacesTest {A B S : SSet.{u}} (f : A ⟶ B) (b : B ⟶ S)

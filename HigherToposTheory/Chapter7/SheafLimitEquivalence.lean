@@ -1494,40 +1494,17 @@ private theorem isLimitDiagram_ulift {K C : SSet.{u + 1}} [C.Quasicategory]
 private theorem sectionRestriction_pullback_comp_iff {E S T B A : SSet.{u}}
     {p : E ⟶ S} (hp : leftFibrations p) (b : T ⟶ S) (f : B ⟶ T) (j : A ⟶ B) :
     HasSimplicialHomotopyInverse (sectionSpaceRestriction j p (f ≫ b)) ↔
-      HasSimplicialHomotopyInverse (sectionSpaceRestriction j (pullback.snd p b) f) := by
-  have hp' : leftFibrations (pullback.snd p b) :=
-    leftFibrations.of_isPullback (IsPullback.of_hasPullback p b) hp
-  rw [sectionRestriction_iff_baseChange hp (f ≫ b) j,
-    sectionRestriction_iff_baseChange hp' f j]
-  let sq := (IsPullback.of_hasPullback (pullback.snd p b) f).paste_horiz
-    (IsPullback.of_hasPullback p b)
-  let hIso : Over.mk (pullback.snd (pullback.snd p b) f) ≅ Over.mk (pullback.snd p (f ≫ b)) :=
-    Over.isoMk sq.isoPullback sq.isoPullback_hom_snd
-  have hZig : LeftFibrationCovariantZigzag
-      (Over.mk (pullback.snd (pullback.snd p b) f)) (Over.mk (pullback.snd p (f ≫ b))) :=
-    LeftFibrationCovariantZigzag.of_iso hIso
-      (leftFibrations.of_isPullback (IsPullback.of_hasPullback p (f ≫ b)) hp)
-  exact (hZig.sectionRestriction_iff (𝟙 _) j).symm
+      HasSimplicialHomotopyInverse (sectionSpaceRestriction j (pullback.snd p b) f) :=
+  sectionRestriction_iff_compositeBaseChange hp b f j
 
 private theorem geometric_sectionRestriction_pullback_comp_iff {E S T B A : SSet.{u}}
     {p : E ⟶ S} (hp : leftFibrations p) (b : T ⟶ S) (f : B ⟶ T) (j : A ⟶ B) :
     simplicialGeometricWeakEquivalences (sectionSpaceRestriction j p (f ≫ b)) ↔
       simplicialGeometricWeakEquivalences (sectionSpaceRestriction j (pullback.snd p b) f) := by
-  rw [← LocalEquivalences.geometric_restrict_of_pullback p (f ≫ b) j,
-    ← LocalEquivalences.geometric_restrict_of_pullback (pullback.snd p b) f j]
-  let sq := (IsPullback.of_hasPullback (pullback.snd p b) f).paste_horiz
-    (IsPullback.of_hasPullback p b)
-  have hP1 : leftFibrations (pullback.snd p (f ≫ b)) :=
-    leftFibrations.of_isPullback (IsPullback.of_hasPullback _ _) hp
-  have hP2 : leftFibrations (pullback.snd (pullback.snd p b) f) :=
-    leftFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
-      (leftFibrations.of_isPullback (IsPullback.of_hasPullback _ _) hp)
-  let hIso : Over.mk (pullback.snd (pullback.snd p b) f) ≅ Over.mk (pullback.snd p (f ≫ b)) :=
-    Over.isoMk sq.isoPullback sq.isoPullback_hom_snd
-  have hZig : LeftFibrationCovariantZigzag
-      (Over.mk (pullback.snd (pullback.snd p b) f)) (Over.mk (pullback.snd p (f ≫ b))) :=
-    LeftFibrationCovariantZigzag.of_iso hIso hP1
-  exact (LocalEquivalences.geometric_restrict_of_leftZigzag hP2 hP1 hZig (𝟙 _) j).symm
+  have hq := leftFibrations.of_isPullback (IsPullback.of_hasPullback p b) hp
+  exact (LocalEquivalences.geometric_restrict_iff_of_left hp (f ≫ b) j).symm.trans
+    ((sectionRestriction_iff_compositeBaseChange hp b f j).trans
+      (LocalEquivalences.geometric_restrict_iff_of_left hq f j))
 
 private theorem isLimitDiagram_printedCovariantYonedaRestriction
     {C : SSet.{u + 1}} [C.Quasicategory] (F : C _⦋0⦌) {K : SSet.{u + 1}}

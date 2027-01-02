@@ -135,15 +135,8 @@ fibration along the second map. -/
 private theorem sectionRestriction_iff_comp {E S T B A : SSet.{u}} {p : E ⟶ S}
     (hp : leftFibrations p) (N : T ⟶ S) (β : B ⟶ T) (i : A ⟶ B) :
     HasSimplicialHomotopyInverse (sectionSpaceRestriction i p (β ≫ N)) ↔
-      HasSimplicialHomotopyInverse (sectionSpaceRestriction i (pullback.snd p N) β) := by
-  have hq : leftFibrations (pullback.snd p N) :=
-    leftFibrations.of_isPullback (IsPullback.of_hasPullback p N) hp
-  rw [sectionRestriction_iff_baseChange hp (β ≫ N) i, sectionRestriction_iff_baseChange hq β i]
-  have hr : leftFibrations (pullback.snd (pullback.snd p N) β) :=
-    leftFibrations.of_isPullback (IsPullback.of_hasPullback _ _) hq
-  let e : Over.mk (pullback.snd p (β ≫ N)) ≅ Over.mk (pullback.snd (pullback.snd p N) β) :=
-    Over.isoMk (pullbackLeftPullbackSndIso p N β).symm (by simp)
-  exact (LeftFibrationCovariantZigzag.of_iso e hr).sectionRestriction_iff (𝟙 B) i
+      HasSimplicialHomotopyInverse (sectionSpaceRestriction i (pullback.snd p N) β) :=
+  sectionRestriction_iff_compositeBaseChange hp N β i
 
 /-- Lifting to the next universe preserves and reflects the homotopy equivalence of a
 section restriction, with the shapes identified by isomorphisms. -/

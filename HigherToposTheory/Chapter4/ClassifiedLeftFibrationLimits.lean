@@ -86,6 +86,28 @@ private theorem sectionRestriction_iff_baseChange {E S B A : SSet.{u}}
   apply hasSimplicialHomotopyInverse_of_iso_square _ _ (inv a) (inv c)
   rw [IsIso.eq_inv_comp, ← Category.assoc, ← h, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
+/-- Base change of a left fibration preserves the homotopy-equivalence test on
+section restriction over any composite base diagram. -/
+theorem sectionRestriction_iff_compositeBaseChange {E S T B A : SSet.{u}} {p : E ⟶ S}
+    (hp : leftFibrations p) (g : T ⟶ S) (b : B ⟶ T) (i : A ⟶ B) :
+    HasSimplicialHomotopyInverse (sectionSpaceRestriction i p (b ≫ g)) ↔
+      HasSimplicialHomotopyInverse (sectionSpaceRestriction i (pullback.snd p g) b) := by
+  have hq := leftFibrations.of_isPullback (IsPullback.of_hasPullback p g) hp
+  rw [sectionRestriction_iff_baseChange hp (b ≫ g) i, sectionRestriction_iff_baseChange hq b i]
+  have h₁ := leftFibrations.of_isPullback (IsPullback.of_hasPullback p (b ≫ g)) hp
+  have h₂ := leftFibrations.of_isPullback (IsPullback.of_hasPullback (pullback.snd p g) b) hq
+  let e : Over.mk (pullback.snd p (b ≫ g)) ≅ Over.mk (pullback.snd (pullback.snd p g) b) :=
+    Over.isoMk (pullbackLeftPullbackSndIso p g b).symm
+      (pullbackLeftPullbackSndIso_inv_snd_snd p g b)
+  have hz : LeftFibrationCovariantZigzag (Over.mk (pullback.snd p (b ≫ g)))
+      (Over.mk (pullback.snd (pullback.snd p g) b)) := by
+    refine LeftFibrationCovariantZigzag.of_vertexFibres e.hom h₁ h₂ fun v ↦ ?_
+    let : IsIso ((Over.pullback v).map e.hom).left :=
+      (((Over.pullback v) ⋙ Over.forget (Δ[0] : SSet.{u})).mapIso e).isIso_hom
+    exact
+      (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).2 inferInstance
+  exact hz.sectionRestriction_iff (𝟙 B) i
+
 /-- HTT Corollary 3.3.3.3 for a left fibration over the cone with a
 covariant comparison to the canonical pointed pullback. -/
 theorem isLimitDiagram_iff_classifiedSectionRestriction {K E : SSet.{u + 1}}
