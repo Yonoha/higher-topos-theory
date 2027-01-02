@@ -149,19 +149,9 @@ private theorem restriction_cast {m n : SimplexCategoryᵒᵖ} (α : m ⟶ n)
     (X' ⟶[SSet.{u}] Y').map α (eqToHom hx.symm ≫ f ≫ eqToHom hy) =
       letI := homCategoryAtDegree D n
       eqToHom hx.symm ≫ (X ⟶[SSet.{u}] Y).map α f ≫ eqToHom hy := by
-  subst X' Y'
-  have leftEq :
-      letI := homCategoryAtDegree D m
-      (𝟙 X ≫ f ≫ 𝟙 Y : (X ⟶[SSet.{u}] Y).obj m) = f := by
-    let := homCategoryAtDegree D m
-    simp only [Category.comp_id, Category.id_comp]
-  have rightEq :
-      letI := homCategoryAtDegree D n
-      (𝟙 X ≫ (X ⟶[SSet.{u}] Y).map α f ≫ 𝟙 Y : (X ⟶[SSet.{u}] Y).obj n) =
-        (X ⟶[SSet.{u}] Y).map α f := by
-    let := homCategoryAtDegree D n
-    simp only [Category.comp_id, Category.id_comp]
-  exact (congrArg ((X ⟶[SSet.{u}] Y).map α) leftEq).trans rightEq.symm
+  change (degreeRestriction D α).map (eqToHom hx.symm ≫ f ≫ eqToHom hy) =
+    eqToHom hx.symm ≫ (degreeRestriction D α).map f ≫ eqToHom hy
+  simp only [CategoryTheory.Functor.map_comp, eqToHom_map]
 
 set_option backward.isDefEq.respectTransparency false in
 private def assembledFunctorMap (η : degreewiseCategory C ⟶ degreewiseCategory D) (X Y : C) :
@@ -259,14 +249,12 @@ abbrev assembledHom (x y : I.Obj) : SSet.{u} where
   map_id n := by
     ext f
     change eqToHom _ ≫ (F.map (𝟙 n)).toFunctor.map f ≫ eqToHom _ = f
-    have aux (G : F.obj n ⟶ F.obj n)
-        (hx : G.toFunctor.obj (I.objEquiv n x) = I.objEquiv n x)
-        (hy : G.toFunctor.obj (I.objEquiv n y) = I.objEquiv n y)
-        (e : G = 𝟙 _) :
-        eqToHom hx.symm ≫ G.toFunctor.map f ≫ eqToHom hy = f := by
-      subst G
-      simp
-    exact aux _ (I.naturality (𝟙 n) x) (I.naturality (𝟙 n) y) (F.map_id n)
+    have h := CategoryTheory.Functor.congr_hom
+      (congrArg Cat.Hom.toFunctor (F.map_id n)) f
+    change (F.map (𝟙 n)).toFunctor.map f =
+      eqToHom (I.naturality (𝟙 n) x) ≫ f ≫ eqToHom (I.naturality (𝟙 n) y).symm at h
+    rw [h]
+    simp [Category.assoc, eqToHom_trans_assoc]
   map_comp α β := by
     ext f
     change eqToHom _ ≫ (F.map (α ≫ β)).toFunctor.map f ≫ eqToHom _ =
@@ -274,20 +262,12 @@ abbrev assembledHom (x y : I.Obj) : SSet.{u} where
         (eqToHom _ ≫ (F.map α).toFunctor.map f ≫ eqToHom _) ≫ eqToHom _
     simp only [CategoryTheory.Functor.map_comp, eqToHom_map, Category.assoc,
       eqToHom_trans_assoc, eqToHom_trans]
-    rename_i m n p
-    have aux {G G' : F.obj m ⟶ F.obj p}
-        (e : G = G')
-        (hx : G.toFunctor.obj (I.objEquiv m x) = I.objEquiv p x)
-        (hy : G.toFunctor.obj (I.objEquiv m y) = I.objEquiv p y)
-        (hx' : G'.toFunctor.obj (I.objEquiv m x) = I.objEquiv p x)
-        (hy' : G'.toFunctor.obj (I.objEquiv m y) = I.objEquiv p y) :
-        eqToHom hx.symm ≫ G.toFunctor.map f ≫ eqToHom hy =
-          eqToHom hx'.symm ≫ G'.toFunctor.map f ≫ eqToHom hy' := by
-      subst G'
-      rfl
-    exact aux (F.map_comp α β) (I.naturality (α ≫ β) x) (I.naturality (α ≫ β) y)
-      ((congrArg (F.map β).toFunctor.obj (I.naturality α x)).trans (I.naturality β x))
-      ((congrArg (F.map β).toFunctor.obj (I.naturality α y)).trans (I.naturality β y))
+    have h := CategoryTheory.Functor.congr_hom
+      (congrArg Cat.Hom.toFunctor (F.map_comp α β)) f
+    change (F.map (α ≫ β)).toFunctor.map f =
+      eqToHom _ ≫ (F.map β).toFunctor.map ((F.map α).toFunctor.map f) ≫ eqToHom _ at h
+    rw [h]
+    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
 
 /-- Enrichment on the common object type given by the homs, identities and composition
 in each degree. -/
