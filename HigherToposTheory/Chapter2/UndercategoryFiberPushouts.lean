@@ -93,8 +93,8 @@ private theorem simplicialUndercategoryIsoShared_restrict
   rw [LeanFormalizations.Quasicategories.joinExtensionsRestrictTo_app_right]
   exact ht
 
-/-- Restriction of join extensions along an isomorphism of diagram shapes is an isomorphism. -/
 set_option backward.isDefEq.respectTransparency false in
+/-- Restriction of join extensions along an isomorphism of diagram shapes is an isomorphism. -/
 theorem isIso_joinExtensionsRestrict_of_shapeIso {A B X : SSet.{u}}
     (e : A ≅ B) (p : B ⟶ X) :
     IsIso (LeanFormalizations.Quasicategories.joinExtensionsRestrict e.hom p) := by
