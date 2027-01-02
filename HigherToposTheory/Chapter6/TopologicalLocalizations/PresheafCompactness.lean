@@ -111,26 +111,8 @@ private theorem isColimitDiagram_fullSubcategory_of_ambient {K C : SSet.{u}} [C.
     (P : ObjectProperty C.HomotopyCategory)
     (c : simplicialRightCone K ⟶ (fullSubcategory C P : SSet.{u}))
     (hc : IsColimitDiagram (c ≫ (fullSubcategory C P).ι)) :
-    IsColimitDiagram c := by
-  let i := (fullSubcategory C P).ι
-  let p := simplicialJoinInl K Δ[0] ≫ c
-  let v := (simplicialUndercategoryVertexEquiv p).symm ⟨c, rfl⟩
-  let w := (simplicialUndercategoryPostcomp p i).app (op ⦋0⦌) v
-  have hv : (simplicialUndercategoryVertexEquiv p v).val = c :=
-    congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-  have hw : (simplicialUndercategoryVertexEquiv (p ≫ i) w).val = c ≫ i := by
-    have hy : SSet.yonedaEquiv.symm w =
-        SSet.yonedaEquiv.symm v ≫ simplicialUndercategoryPostcomp p i := by
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-    rw [simplicialUndercategoryVertexEquiv_apply_val, hy, simplicialUndercategoryHomEquiv_postcomp,
-      ← simplicialUndercategoryVertexEquiv_apply_val, hv]
-  rw [← hv]
-  apply (isInfinityColimit_iff_isColimitDiagram p v).1
-  apply isInfinityColimit_of_fullSubcategory P p v
-  change IsInfinityColimit (p ≫ i) w
-  rw [isInfinityColimit_iff_isColimitDiagram (p ≫ i) w, hw]
-  exact hc
+    IsColimitDiagram c :=
+  isColimitDiagram_of_fullSubcategory_inclusion P c hc
 
 /-- In `Fun(K^⊳, spaces.{v})`, if `K` is `v`-small and `κ`-filtered (`κ : Cardinal.{v}`),
 `L` is `κ`-small (`HasCardinalLT L.N κ`), and `Q : L^⊲ ⟶ Fun(K^⊳, spaces.{v})` is a limit
@@ -272,16 +254,11 @@ theorem isColimitDiagram_limitApex_of_colimitVertices {K L : SSet.{v + 1}}
     let φ := simplicialUndercategoryPostcomp b (fullSubcategory X P).ι
     let : (simplicialUndercategory (b ≫ (fullSubcategory X P).ι)).Quasicategory :=
       quasicategory_simplicialUndercategory _
-    have hEqb : b ≫ (fullSubcategory X P).ι = simplicialJoinInl K Δ[0] ≫ q := by
-      dsimp only [b]; rw [Category.assoc, hq'_ι]
     have hvc_colim : IsInitial (simplicialUndercategory (b ≫ (fullSubcategory X P).ι))
         (φ.app (op ⦋0⦌) vc) := by
       apply (isInfinityColimit_iff_isColimitDiagram _ _).2
-      have hy : SSet.yonedaEquiv.symm (φ.app (op ⦋0⦌) vc) = SSet.yonedaEquiv.symm vc ≫ φ := by
-        apply SSet.yonedaEquiv.injective
-        rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-      rw [simplicialUndercategoryVertexEquiv_apply_val, hy, simplicialUndercategoryHomEquiv_postcomp,
-        ← simplicialUndercategoryVertexEquiv_apply_val]
+      dsimp only [φ]
+      rw [simplicialUndercategoryVertexEquiv_postcomp]
       dsimp only [vc]
       rw [Equiv.apply_symm_apply, hc_q'_ι]
       exact hc_q_colim
@@ -289,11 +266,8 @@ theorem isColimitDiagram_limitApex_of_colimitVertices {K L : SSet.{v + 1}}
         (φ.app (op ⦋0⦌) vq) :=
       (isInitial_app_iff_of_isInitial φ hvq hvc).2 hvc_colim
     have hres := (isInfinityColimit_iff_isColimitDiagram _ _).1 hvq_colim
-    have hy : SSet.yonedaEquiv.symm (φ.app (op ⦋0⦌) vq) = SSet.yonedaEquiv.symm vq ≫ φ := by
-      apply SSet.yonedaEquiv.injective
-      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-    rw [simplicialUndercategoryVertexEquiv_apply_val, hy, simplicialUndercategoryHomEquiv_postcomp,
-      ← simplicialUndercategoryVertexEquiv_apply_val] at hres
+    dsimp only [φ] at hres
+    rw [simplicialUndercategoryVertexEquiv_postcomp] at hres
     dsimp only [vq] at hres
     rw [Equiv.apply_symm_apply, hq'_ι] at hres
     exact hres
