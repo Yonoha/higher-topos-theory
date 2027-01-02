@@ -92,9 +92,7 @@ private theorem opEdgeMap_face {X : SSet.{u}} (σ : (Δ[2] : SSet.{u}) ⟶ X) :
     stdSimplex.δ (2 : Fin 3) ≫ σ_op =
       LeanFormalizations.Quasicategories.opEdgeMap (stdSimplex.δ (0 : Fin 3) ≫ σ) := by
   intro σ_op
-  have hFace : ∀ (i j : Fin 3), (∀ t : Fin 2,
-      (SimplexCategory.δ i).toOrderHom (Fin.rev t) =
-        Fin.rev ((SimplexCategory.δ j).toOrderHom t)) →
+  have hFace : ∀ (i j : Fin 3), i.rev = j →
       stdSimplex.δ i ≫ σ_op =
         LeanFormalizations.Quasicategories.opEdgeMap (stdSimplex.δ j ≫ σ) := by
     intro i j hij
@@ -102,21 +100,10 @@ private theorem opEdgeMap_face {X : SSet.{u}} (σ : (Δ[2] : SSet.{u}) ⟶ X) :
     dsimp only [σ_op]
     rw [← Category.assoc, ← Category.assoc]
     congr 1
-    apply SSet.yonedaEquiv.injective
-    apply (SSet.opObjEquiv (X := (Δ[2] : SSet.{u}))).injective
-    apply stdSimplex.ext
-    intro t
-    have hL : SSet.opObjEquiv (SSet.yonedaEquiv
-        (stdSimplex.δ i ≫ (stdSimplex.opIso ⦋2⦌).inv)) t =
-        Fin.rev ((SimplexCategory.δ i).toOrderHom (Fin.rev t)) := by
-      rw [SSet.yonedaEquiv_comp]
-      rfl
-    have hR : SSet.opObjEquiv (SSet.yonedaEquiv
-        ((stdSimplex.opIso ⦋1⦌).inv ≫ opFunctor.map (stdSimplex.δ j))) t =
-        (SimplexCategory.δ j).toOrderHom t := by
-      rw [LeanFormalizations.Quasicategories.yonedaEquiv_opEdgeMap, Equiv.apply_symm_apply]
-      rfl
-    rw [hL, hR, hij t, Fin.rev_rev]
+    have h := LeanFormalizations.Quasicategories.stdSimplex_opIso_inv_naturality.{u}
+      (SimplexCategory.δ i)
+    rw [SimplexCategory.rev_map_δ, hij] at h
+    exact h
   exact ⟨hFace 0 2 (by decide), hFace 1 1 (by decide), hFace 2 0 (by decide)⟩
 
 private theorem isCocartesianEdge_long_of_first_and_last {X S : SSet.{u}} [S.Quasicategory]
