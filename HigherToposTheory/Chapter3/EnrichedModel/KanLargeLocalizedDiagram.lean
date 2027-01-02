@@ -71,6 +71,32 @@ theorem preservesColimit_empty_ssetULift :
     preservesSmallestColimits_of_preservesColimits SSet.uliftFunctor.{v, u}
   infer_instance
 
+private theorem cofibration_ssetChangeBaseLift_map
+    {E : EnrichedCat.{u, u + 1, u} SSet.{u}}
+    (i : walkingArrow (𝟙_ SSet.{u}) ⟶ E)
+    (hi : letI := isExcellentModelCategory_kan.{u}.enrichedModel; Cofibration i) :
+    letI := isExcellentModelCategory_kan.{max u v}.enrichedModel
+    Cofibration ((changeBaseLift.{u, v} SSet.uliftFunctor.{v, u}).map i) := by
+  let := isExcellentModelCategory_kan.{max u v}.enrichedModel
+  rw [cofibration_iff, isExcellentModelCategory_kan.{max u v}.enrichedModel_cofibrations]
+  refine cofibrations_ssetChangeBaseLift.{u, v} ?_
+  let := isExcellentModelCategory_kan.{u}.enrichedModel
+  rw [← isExcellentModelCategory_kan.{u}.enrichedModel_cofibrations]
+  exact (cofibration_iff i).1 hi
+
+private theorem weakEquivalence_ssetChangeBaseLift_map
+    {E : EnrichedCat.{u, u + 1, u} SSet.{u}}
+    (e : E ⟶ walkingIsomorphism.{u} SSet.{u})
+    (hwe : letI := isExcellentModelCategory_kan.{u}.enrichedModel; WeakEquivalence e) :
+    letI := isExcellentModelCategory_kan.{max u v}.enrichedModel
+    WeakEquivalence ((changeBaseLift.{u, v} SSet.uliftFunctor.{v, u}).map e) := by
+  let := isExcellentModelCategory_kan.{max u v}.enrichedModel
+  rw [weakEquivalence_iff, isExcellentModelCategory_kan.{max u v}.enrichedModel_weakEquivalences]
+  refine (enrichedWeakEquivalences_ssetChangeBaseLift_iff.{u, v} e).2 ?_
+  let := isExcellentModelCategory_kan.{u}.enrichedModel
+  rw [← isExcellentModelCategory_kan.{u}.enrichedModel_weakEquivalences]
+  exact (weakEquivalence_iff e).1 hwe
+
 /-- Reusing `cofibrations_ssetChangeBaseLift`, the Kan–Quillen universe enlargement carries a
 cofibration `i : [1] ⟶ E` in `Cat_{SSet.{u}}` to a cofibration
 `liftLocalizationInterval SSet.uliftFunctor i` in `Cat_{SSet.{max u v}}`. -/
@@ -85,14 +111,8 @@ theorem cofibration_liftLocalizationInterval_sset
   let := isExcellentModelCategory_kan.{max u v}.enrichedModel
   have : PreservesColimit (Functor.empty.{0} SSet.{u}) SSet.uliftFunctor.{v, u} :=
     preservesColimit_empty_ssetULift.{u, v}
-  have hi_enr : enrichedCofibrations SSet.{u} i := by
-    let := isExcellentModelCategory_kan.{u}.enrichedModel
-    rw [← isExcellentModelCategory_kan.{u}.enrichedModel_cofibrations]
-    exact (cofibration_iff i).1 hi
-  have hi_lift : Cofibration ((changeBaseLift.{u, v} SSet.uliftFunctor.{v, u}).map i) := by
-    rw [cofibration_iff, isExcellentModelCategory_kan.{max u v}.enrichedModel_cofibrations]
-    exact cofibrations_ssetChangeBaseLift.{u, v} hi_enr
-  exact cofibration_liftLocalizationInterval.{u, v} SSet.uliftFunctor.{v, u} i hi_lift
+  exact cofibration_liftLocalizationInterval.{u, v} SSet.uliftFunctor.{v, u} i
+    (cofibration_ssetChangeBaseLift_map.{u, v} i hi)
 
 /-- Reusing `enrichedWeakEquivalences_ssetChangeBaseLift_iff`, the Kan–Quillen universe
 enlargement carries a weak equivalence `e : E ⟶ [1]~` in `Cat_{SSet.{u}}` to a weak equivalence
@@ -104,14 +124,8 @@ theorem weakEquivalence_liftLocalizationEquivalence_sset
     letI := isExcellentModelCategory_kan.{max u v}.enrichedModel
     WeakEquivalence (liftLocalizationEquivalence.{u, v} SSet.uliftFunctor.{v, u} e) := by
   let := isExcellentModelCategory_kan.{max u v}.enrichedModel
-  have hwe_enr : enrichedWeakEquivalences SSet.{u} e := by
-    let := isExcellentModelCategory_kan.{u}.enrichedModel
-    rw [← isExcellentModelCategory_kan.{u}.enrichedModel_weakEquivalences]
-    exact (weakEquivalence_iff e).1 hwe
-  have hwe_lift : WeakEquivalence ((changeBaseLift.{u, v} SSet.uliftFunctor.{v, u}).map e) := by
-    rw [weakEquivalence_iff, isExcellentModelCategory_kan.{max u v}.enrichedModel_weakEquivalences]
-    exact (enrichedWeakEquivalences_ssetChangeBaseLift_iff.{u, v} e).2 hwe_enr
-  exact weakEquivalence_liftLocalizationEquivalence.{u, v} SSet.uliftFunctor.{v, u} e hwe_lift
+  exact weakEquivalence_liftLocalizationEquivalence.{u, v} SSet.uliftFunctor.{v, u} e
+    (weakEquivalence_ssetChangeBaseLift_map.{u, v} e hwe)
 
 /-- Transport any HTT Notation A.3.5.1 localization interval from `Cat_{SSet.{u}}` to an actual
 A.3.5.1 localization interval in `Cat_{SSet.{max u v}}` along `SSet.uliftFunctor.{v, u}`. -/
@@ -143,32 +157,6 @@ end KanTransportedInterval
 /-! ### Recognizing `largeLocalizedDiagram` as the intended A.3.5.1 localization for Kan–Quillen -/
 
 section KanLocalizationRecognition
-
-private theorem cofibration_ssetChangeBaseLift_map
-    {E : EnrichedCat.{u, u + 1, u} SSet.{u}}
-    (i : walkingArrow (𝟙_ SSet.{u}) ⟶ E)
-    (hi : letI := isExcellentModelCategory_kan.{u}.enrichedModel; Cofibration i) :
-    letI := isExcellentModelCategory_kan.{max u v}.enrichedModel
-    Cofibration ((changeBaseLift.{u, v} SSet.uliftFunctor.{v, u}).map i) := by
-  let := isExcellentModelCategory_kan.{max u v}.enrichedModel
-  rw [cofibration_iff, isExcellentModelCategory_kan.{max u v}.enrichedModel_cofibrations]
-  refine cofibrations_ssetChangeBaseLift.{u, v} ?_
-  let := isExcellentModelCategory_kan.{u}.enrichedModel
-  rw [← isExcellentModelCategory_kan.{u}.enrichedModel_cofibrations]
-  exact (cofibration_iff i).1 hi
-
-private theorem weakEquivalence_ssetChangeBaseLift_map
-    {E : EnrichedCat.{u, u + 1, u} SSet.{u}}
-    (e : E ⟶ walkingIsomorphism.{u} SSet.{u})
-    (hwe : letI := isExcellentModelCategory_kan.{u}.enrichedModel; WeakEquivalence e) :
-    letI := isExcellentModelCategory_kan.{max u v}.enrichedModel
-    WeakEquivalence ((changeBaseLift.{u, v} SSet.uliftFunctor.{v, u}).map e) := by
-  let := isExcellentModelCategory_kan.{max u v}.enrichedModel
-  rw [weakEquivalence_iff, isExcellentModelCategory_kan.{max u v}.enrichedModel_weakEquivalences]
-  refine (enrichedWeakEquivalences_ssetChangeBaseLift_iff.{u, v} e).2 ?_
-  let := isExcellentModelCategory_kan.{u}.enrichedModel
-  rw [← isExcellentModelCategory_kan.{u}.enrichedModel_weakEquivalences]
-  exact (weakEquivalence_iff e).1 hwe
 
 /-- **HTT Lemma A.3.5.4 recognition for the Kan–Quillen large localized diagram**:
 each value `(largeLocalizedDiagram SSet.uliftFunctor hAe C hP (liftLocalizationInterval _ i)).obj a`
