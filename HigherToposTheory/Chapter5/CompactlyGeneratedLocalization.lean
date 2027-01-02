@@ -2846,35 +2846,9 @@ private theorem uliftSmallToLargeHomIso_map_comp (C₀ D₀ E₀ : SmallQuasicat
     Functor.LaxMonoidal.μ_natural_left_assoc,
     ← CategoryTheory.Functor.map_comp,
     CategoryTheory.Functor.map_comp SSet.uliftFunctor.{u + 2, u + 1} (α_ _ _ _).inv]
-  have hAssoc : (SSet.uliftFunctor.{u + 2, u + 1}).obj (catInfinity.lift C₀) ◁
-        Functor.LaxMonoidal.μ SSet.uliftFunctor.{u + 2, u + 1}
-          (C₀ ⟶[SSet.{u + 1}] D₀) (D₀ ⟶[SSet.{u + 1}] E₀) ≫
-      Functor.LaxMonoidal.μ SSet.uliftFunctor.{u + 2, u + 1} (catInfinity.lift C₀)
-        ((C₀ ⟶[SSet.{u + 1}] D₀) ⊗ (D₀ ⟶[SSet.{u + 1}] E₀)) ≫
-      (SSet.uliftFunctor.{u + 2, u + 1}).map
-        (α_ (catInfinity.lift C₀)
-          (C₀ ⟶[SSet.{u + 1}] D₀) (D₀ ⟶[SSet.{u + 1}] E₀)).inv =
-    (α_ ((SSet.uliftFunctor.{u + 2, u + 1}).obj (catInfinity.lift C₀))
-        ((SSet.uliftFunctor.{u + 2, u + 1}).obj (C₀ ⟶[SSet.{u + 1}] D₀))
-        ((SSet.uliftFunctor.{u + 2, u + 1}).obj (D₀ ⟶[SSet.{u + 1}] E₀))).inv ≫
-      Functor.LaxMonoidal.μ SSet.uliftFunctor.{u + 2, u + 1}
-        (catInfinity.lift C₀) (C₀ ⟶[SSet.{u + 1}] D₀) ▷
-        (SSet.uliftFunctor.{u + 2, u + 1}).obj (D₀ ⟶[SSet.{u + 1}] E₀) ≫
-      Functor.LaxMonoidal.μ SSet.uliftFunctor.{u + 2, u + 1}
-        (catInfinity.lift C₀ ⊗ (C₀ ⟶[SSet.{u + 1}] D₀))
-        (D₀ ⟶[SSet.{u + 1}] E₀) := by
-    have h := Functor.LaxMonoidal.associativity SSet.uliftFunctor.{u + 2, u + 1}
-      (catInfinity.lift C₀)
-      (C₀ ⟶[SSet.{u + 1}] D₀) (D₀ ⟶[SSet.{u + 1}] E₀)
-    apply (cancel_epi (α_ ((SSet.uliftFunctor.{u + 2, u + 1}).obj (catInfinity.lift C₀))
-      ((SSet.uliftFunctor.{u + 2, u + 1}).obj (C₀ ⟶[SSet.{u + 1}] D₀))
-      ((SSet.uliftFunctor.{u + 2, u + 1}).obj (D₀ ⟶[SSet.{u + 1}] E₀))).hom).1
-    apply (cancel_mono ((SSet.uliftFunctor.{u + 2, u + 1}).map
-      (α_ (catInfinity.lift C₀)
-        (C₀ ⟶[SSet.{u + 1}] D₀) (D₀ ⟶[SSet.{u + 1}] E₀)).hom)).1
-    simp only [Category.assoc, Iso.hom_inv_id_assoc, ← CategoryTheory.Functor.map_comp,
-      Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.comp_id]
-    exact h.symm
+  have hAssoc := Functor.LaxMonoidal.associativity_inv SSet.uliftFunctor.{u + 2, u + 1}
+    (catInfinity.lift C₀)
+    (C₀ ⟶[SSet.{u + 1}] D₀) (D₀ ⟶[SSet.{u + 1}] E₀)
   simpa only [Category.assoc] using congrArg
     (· ≫ (SSet.uliftFunctor.{u + 2, u + 1}).map
       ((uncurry (catInfinity.homInclusion C₀ D₀) ▷ _) ≫
