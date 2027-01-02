@@ -180,6 +180,36 @@ private theorem isIso_snd_coveringSieve_vertex
   let coconeLe : simplicialJoinBifunctor.obj (nerve Sle, (Δ[0] : SSet.{u + 1})) ⟶ K :=
     simplicialJoinBifunctor.map (𝟙 (nerve Sle) ×ₘ stdZeroIsoNervePUnit.hom) ≫
       jSle ≫ nerveMap coconeLeFun
+  have hCoconeLe_inl : simplicialJoinInl (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫ coconeLe =
+      nerveMap (Join.inclLeft Sle (Discrete PUnit.{u + 2}) ⋙ coconeLeFun) := by
+    calc simplicialJoinInl (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫ coconeLe
+        = ((simplicialJoinInl (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫
+            simplicialJoinBifunctor.map (𝟙 (nerve Sle) ×ₘ stdZeroIsoNervePUnit.hom)) ≫
+            jSle) ≫ nerveMap coconeLeFun := by
+          dsimp only [coconeLe]; simp only [Category.assoc]
+      _ = (nerveMap (Join.inclLeft Sle (Discrete PUnit.{u + 2}))) ≫
+            nerveMap coconeLeFun := by
+          rw [simplicialJoinInl_naturality, Category.id_comp]
+          exact congrArg (· ≫ nerveMap coconeLeFun)
+            (LeanFormalizations.Quasicategories.nerveJoinIso_inl _ _)
+      _ = _ := nerveMap_comp _ _
+  have hCoconeLe_inr : simplicialJoinInr (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫ coconeLe =
+      SSet.const (nerveVertex v₀) := by
+    calc simplicialJoinInr (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫ coconeLe
+        = ((simplicialJoinInr (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫
+            simplicialJoinBifunctor.map (𝟙 (nerve Sle) ×ₘ stdZeroIsoNervePUnit.hom)) ≫
+            jSle) ≫ nerveMap coconeLeFun := by
+          dsimp only [coconeLe]; simp only [Category.assoc]
+      _ = (stdZeroIsoNervePUnit.hom ≫
+            nerveMap (Join.inclRight Sle (Discrete PUnit.{u + 2}))) ≫
+            nerveMap coconeLeFun := by
+          rw [simplicialJoinInr_naturality, Category.assoc]
+          exact congrArg (fun m ↦ (stdZeroIsoNervePUnit.hom ≫ m) ≫ nerveMap coconeLeFun)
+            (LeanFormalizations.Quasicategories.nerveJoinIso_inr _ _)
+      _ = SSet.const (nerveVertex v₀) := by
+          rw [Category.assoc, nerveMap_comp]
+          apply SSet.yonedaEquiv.injective; rw [SSet.yonedaEquiv_const]
+          exact ComposableArrows.ext₀ rfl
   let c₂ : simplicialRightCone K ⟶ Z :=
     simplicialJoinBifunctor.map (nerveMap rMeet.monotone.functor ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫
       coconeLe ≫ (simplicialRightConeDiagram.app K ≫ c)
@@ -195,73 +225,29 @@ private theorem isIso_snd_coveringSieve_vertex
           ((SSet.const (nerveVertex topLe) : (Δ[0] : SSet.{u + 1}) ⟶ nerve Sle) ×ₘ
             𝟙 (Δ[0] : SSet.{u + 1})) ≫ coconeLe =
           SSet.const (nerveVertex v₀) := by
+        have hInl : simplicialJoinInl (Δ[0] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1}) ≫
+            simplicialJoinBifunctor.map
+              ((SSet.const (nerveVertex topLe) : (Δ[0] : SSet.{u + 1}) ⟶ nerve Sle) ×ₘ
+                𝟙 (Δ[0] : SSet.{u + 1})) ≫ coconeLe =
+            simplicialJoinInl (Δ[0] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1}) ≫
+              (SSet.const (nerveVertex v₀) : simplicialJoinBifunctor.obj (Δ[0], Δ[0]) ⟶ K) := by
+          rw [SSet.comp_const, ← Category.assoc, simplicialJoinInl_naturality,
+            Category.assoc, hCoconeLe_inl, SSet.const_comp]
+          exact congrArg SSet.const (ComposableArrows.ext₀ rfl)
+        have hInr : simplicialJoinInr (Δ[0] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1}) ≫
+            simplicialJoinBifunctor.map
+              ((SSet.const (nerveVertex topLe) : (Δ[0] : SSet.{u + 1}) ⟶ nerve Sle) ×ₘ
+                𝟙 (Δ[0] : SSet.{u + 1})) ≫ coconeLe =
+            simplicialJoinInr (Δ[0] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1}) ≫
+              (SSet.const (nerveVertex v₀) : simplicialJoinBifunctor.obj (Δ[0], Δ[0]) ⟶ K) := by
+          rw [SSet.comp_const, ← Category.assoc, simplicialJoinInr_naturality,
+            Category.id_comp, hCoconeLe_inr]
         apply nerve_poset_hom_ext
         intro x
-        have h0Id : (stdSimplex.objEquiv.symm (𝟙 ⦋0⦌) : (Δ[0] : SSet.{u + 1}) _⦋0⦌) =
-            stdSimplex.obj₀Equiv.symm 0 := stdSimplex.obj₀Equiv.injective (Fin.eq_zero _)
         rcases simplicialJoin_vertex_mem_range (Δ[0] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1}) x with
           ⟨a, rfl⟩ | ⟨a, rfl⟩
-        · have ha : a = stdSimplex.obj₀Equiv.symm 0 := stdSimplex.obj₀Equiv.injective (Fin.eq_zero _)
-          subst ha
-          have hInl : simplicialJoinInl (Δ[0] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1}) ≫
-              simplicialJoinBifunctor.map
-                ((SSet.const (nerveVertex topLe) : (Δ[0] : SSet.{u + 1}) ⟶ nerve Sle) ×ₘ
-                  𝟙 (Δ[0] : SSet.{u + 1})) ≫ coconeLe =
-              SSet.const (nerveVertex v₀) := by
-            have h1 : simplicialJoinInl (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫ coconeLe =
-                nerveMap (Join.inclLeft Sle (Discrete PUnit.{u + 2}) ⋙ coconeLeFun) := by
-              calc simplicialJoinInl (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫ coconeLe
-                  = ((simplicialJoinInl (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫
-                      simplicialJoinBifunctor.map (𝟙 (nerve Sle) ×ₘ stdZeroIsoNervePUnit.hom)) ≫
-                      jSle) ≫ nerveMap coconeLeFun := by
-                    dsimp only [coconeLe]; simp only [Category.assoc]
-                _ = (nerveMap (Join.inclLeft Sle (Discrete PUnit.{u + 2}))) ≫
-                      nerveMap coconeLeFun := by
-                    rw [simplicialJoinInl_naturality, Category.id_comp]
-                    exact congrArg (· ≫ nerveMap coconeLeFun)
-                      (LeanFormalizations.Quasicategories.nerveJoinIso_inl _ _)
-                _ = _ := nerveMap_comp _ _
-            rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc, h1, SSet.const_comp]
-            exact congrArg SSet.const (ComposableArrows.ext₀ rfl)
-          have hY := congrArg SSet.yonedaEquiv hInl
-          rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at hY
-          have hC : (SSet.const (nerveVertex v₀) : simplicialJoinBifunctor.obj (Δ[0], Δ[0]) ⟶ K).app
-              (op ⦋0⦌) ((simplicialJoinInl (Δ[0] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1})).app
-                (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) = nerveVertex v₀ :=
-            ComposableArrows.ext₀ rfl
-          rw [hC, ← h0Id]; exact hY
-        · have ha : a = stdSimplex.obj₀Equiv.symm 0 := stdSimplex.obj₀Equiv.injective (Fin.eq_zero _)
-          subst ha
-          have hInr : simplicialJoinInr (Δ[0] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1}) ≫
-              simplicialJoinBifunctor.map
-                ((SSet.const (nerveVertex topLe) : (Δ[0] : SSet.{u + 1}) ⟶ nerve Sle) ×ₘ
-                  𝟙 (Δ[0] : SSet.{u + 1})) ≫ coconeLe =
-              SSet.const (nerveVertex v₀) := by
-            have h1 : simplicialJoinInr (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫ coconeLe =
-                stdZeroIsoNervePUnit.hom ≫
-                  nerveMap (Join.inclRight Sle (Discrete PUnit.{u + 2}) ⋙ coconeLeFun) := by
-              calc simplicialJoinInr (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫ coconeLe
-                  = ((simplicialJoinInr (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫
-                      simplicialJoinBifunctor.map (𝟙 (nerve Sle) ×ₘ stdZeroIsoNervePUnit.hom)) ≫
-                      jSle) ≫ nerveMap coconeLeFun := by
-                    dsimp only [coconeLe]; simp only [Category.assoc]
-                _ = (stdZeroIsoNervePUnit.hom ≫
-                      nerveMap (Join.inclRight Sle (Discrete PUnit.{u + 2}))) ≫
-                      nerveMap coconeLeFun := by
-                    rw [simplicialJoinInr_naturality, Category.assoc]
-                    exact congrArg (fun m ↦ (stdZeroIsoNervePUnit.hom ≫ m) ≫ nerveMap coconeLeFun)
-                      (LeanFormalizations.Quasicategories.nerveJoinIso_inr _ _)
-                _ = _ := by rw [Category.assoc, nerveMap_comp]
-            rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp, h1]
-            apply SSet.yonedaEquiv.injective; rw [SSet.yonedaEquiv_const]
-            exact ComposableArrows.ext₀ rfl
-          have hY := congrArg SSet.yonedaEquiv hInr
-          rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at hY
-          have hC : (SSet.const (nerveVertex v₀) : simplicialJoinBifunctor.obj (Δ[0], Δ[0]) ⟶ K).app
-              (op ⦋0⦌) ((simplicialJoinInr (Δ[0] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1})).app
-                (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) = nerveVertex v₀ :=
-            ComposableArrows.ext₀ rfl
-          rw [hC, ← h0Id]; exact hY
+        · exact ConcreteCategory.congr_hom (congr_app hInl (op ⦋0⦌)) a
+        · exact ConcreteCategory.congr_hom (congr_app hInr (op ⦋0⦌)) a
       rw [← Category.assoc, hK, SSet.const_comp]
     change IsColimitDiagram (simplicialJoinBifunctor.map
         ((SSet.const (nerveVertex topLe) : (Δ[0] : SSet.{u + 1}) ⟶ nerve Sle) ×ₘ
@@ -513,29 +499,11 @@ private theorem isIso_snd_coveringSieve_vertex
           coconeLe =
           nerveMap (rMeet.monotone.functor ⋙ Join.inclLeft Sle (Discrete PUnit.{u + 2}) ⋙
             coconeLeFun) := by
-        have hNat : simplicialJoinInl K (Δ[0] : SSet.{u + 1}) ≫
-            simplicialJoinBifunctor.map (nerveMap rMeet.monotone.functor ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) =
-            nerveMap rMeet.monotone.functor ≫ simplicialJoinInl (nerve Sle) (Δ[0] : SSet.{u + 1}) :=
-          simplicialJoinInl_naturality (nerveMap rMeet.monotone.functor) (𝟙 (Δ[0] : SSet.{u + 1}))
-        have hJ : (simplicialJoinInl (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫
-            simplicialJoinBifunctor.map (𝟙 (nerve Sle) ×ₘ stdZeroIsoNervePUnit.hom)) ≫ jSle =
-            nerveMap (Join.inclLeft Sle (Discrete PUnit.{u + 2})) := by
-          rw [simplicialJoinInl_naturality, Category.id_comp]
-          exact LeanFormalizations.Quasicategories.nerveJoinIso_inl Sle (Discrete PUnit.{u + 2})
-        calc simplicialRightConeDiagram.app K ≫
-              simplicialJoinBifunctor.map (nerveMap rMeet.monotone.functor ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫
-              coconeLe
-            = (nerveMap rMeet.monotone.functor ≫
-                ((simplicialJoinInl (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫
-                  simplicialJoinBifunctor.map (𝟙 (nerve Sle) ×ₘ stdZeroIsoNervePUnit.hom)) ≫
-                  jSle)) ≫ nerveMap coconeLeFun := by
-              change (simplicialJoinInl K (Δ[0] : SSet.{u + 1}) ≫
-                simplicialJoinBifunctor.map (nerveMap rMeet.monotone.functor ×ₘ 𝟙 (Δ[0] : SSet.{u + 1}))) ≫
-                coconeLe = _
-              rw [hNat]; dsimp only [coconeLe]; simp only [Category.assoc]
-          _ = (nerveMap rMeet.monotone.functor ≫ nerveMap (Join.inclLeft Sle (Discrete PUnit.{u + 2}))) ≫
-                nerveMap coconeLeFun := by rw [hJ]
-          _ = _ := by rw [nerveMap_comp, nerveMap_comp]; rfl
+        change simplicialJoinInl K (Δ[0] : SSet.{u + 1}) ≫
+          simplicialJoinBifunctor.map (nerveMap rMeet.monotone.functor ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫
+          coconeLe = _
+        rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc,
+          hCoconeLe_inl, nerveMap_comp]
       have hRhs : simplicialRightConeDiagram.app K ≫
           simplicialJoinBifunctor.map (nerveMap rMeet.monotone.functor ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫
           coconeLe ≫ nerveMap (Join.inclLeft Ssub (Discrete PUnit.{u + 2}) ⋙ q_S_fun) =
@@ -592,30 +560,10 @@ private theorem isIso_snd_coveringSieve_vertex
     have hPt : (simplicialRightConePoint.app K ≫
         simplicialJoinBifunctor.map (nerveMap rMeet.monotone.functor ×ₘ 𝟙 (Δ[0] : SSet.{u + 1}))) ≫
         coconeLe = SSet.const (nerveVertex v₀) := by
-      have hNat : simplicialJoinInr K (Δ[0] : SSet.{u + 1}) ≫
-          simplicialJoinBifunctor.map (nerveMap rMeet.monotone.functor ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) =
-          simplicialJoinInr (nerve Sle) (Δ[0] : SSet.{u + 1}) :=
-        (simplicialJoinInr_naturality (nerveMap rMeet.monotone.functor) (𝟙 (Δ[0] : SSet.{u + 1}))).trans
-          (Category.id_comp _)
       change (simplicialJoinInr K (Δ[0] : SSet.{u + 1}) ≫
         simplicialJoinBifunctor.map (nerveMap rMeet.monotone.functor ×ₘ 𝟙 (Δ[0] : SSet.{u + 1}))) ≫
         coconeLe = _
-      rw [hNat]
-      calc simplicialJoinInr (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫ coconeLe
-          = ((simplicialJoinInr (nerve Sle) (Δ[0] : SSet.{u + 1}) ≫
-              simplicialJoinBifunctor.map (𝟙 (nerve Sle) ×ₘ stdZeroIsoNervePUnit.hom)) ≫
-              jSle) ≫ nerveMap coconeLeFun := by
-            dsimp only [coconeLe]; simp only [Category.assoc]
-        _ = (stdZeroIsoNervePUnit.hom ≫
-              nerveMap (Join.inclRight Sle (Discrete PUnit.{u + 2}))) ≫
-              nerveMap coconeLeFun := by
-            rw [simplicialJoinInr_naturality, Category.assoc]
-            exact congrArg (fun m ↦ (stdZeroIsoNervePUnit.hom ≫ m) ≫ nerveMap coconeLeFun)
-              (LeanFormalizations.Quasicategories.nerveJoinIso_inr _ _)
-        _ = SSet.const (nerveVertex v₀) := by
-            rw [Category.assoc, nerveMap_comp]
-            apply SSet.yonedaEquiv.injective; rw [SSet.yonedaEquiv_const]
-            exact ComposableArrows.ext₀ rfl
+      rw [simplicialJoinInr_naturality, Category.id_comp, hCoconeLe_inr]
     change SSet.yonedaEquiv (((simplicialRightConePoint.app K ≫
         simplicialJoinBifunctor.map (nerveMap rMeet.monotone.functor ×ₘ 𝟙 (Δ[0] : SSet.{u + 1}))) ≫
         coconeLe) ≫ (simplicialRightConeDiagram.app K ≫ c)) = cv₀
