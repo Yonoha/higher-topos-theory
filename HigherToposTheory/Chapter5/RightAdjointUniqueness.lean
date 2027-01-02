@@ -41,9 +41,9 @@ the right lifting property against every monomorphism
 contractible Kan complex. The strict fibre is also a homotopy fibre: it is a
 pullback of a fibration between fibrant objects, since the left endpoint
 projection is a trivial fibration onto the quasicategory `FunLeft C D`. Two
-right adjoints give two vertices of that fibre.
-A map out of the free-living isomorphism joins them, and the right endpoint
-projection carries that map to an equivalence in `Fun(D, C)`.
+right adjoints give two vertices of that fibre. Its opposite is again a
+contractible Kan complex. The opposite of the right endpoint projection,
+with the double opposite cancelled, exhibits their homotopy.
 -/
 
 public section
@@ -236,47 +236,6 @@ theorem isWeaklyContractible_rightAdjointSpace [C.Quasicategory] [D.Quasicategor
   exact (trivialKanFibrations_terminal_iff_isWeaklyContractible_of_kanComplex _).1
     (trivialKanFibrations_rightAdjointSpace hf)
 
-/-- Two vertices of a simplicial set whose map to the point is a trivial Kan
-fibration are joined by a map from the opposite of the free-living isomorphism. -/
-private theorem exists_coherentIso_op_map {X : SSet.{u}}
-    (hX : trivialKanFibrations (stdSimplex.isTerminalObj₀.from X)) (v w : X _⦋0⦌) :
-    ∃ k : SSet.coherentIso.{u}.op ⟶ X,
-      k.app _ (SSet.opObjEquiv.symm SSet.coherentIso.x₀) = v ∧
-        k.app _ (SSet.opObjEquiv.symm SSet.coherentIso.x₁) = w := by
-  let a₀ : SSet.coherentIso.{u}.op _⦋0⦌ := SSet.opObjEquiv.symm SSet.coherentIso.x₀
-  let a₁ : SSet.coherentIso.{u}.op _⦋0⦌ := SSet.opObjEquiv.symm SSet.coherentIso.x₁
-  have hne : a₀ ≠ a₁ := fun e ↦ coherentIso_x₀_ne_x₁ (SSet.opObjEquiv.symm.injective e)
-  let i : (Δ[0] : SSet.{u}) ⨿ Δ[0] ⟶ SSet.coherentIso.{u}.op :=
-    coprod.desc (SSet.const a₀) (SSet.const a₁)
-  have hi : Mono i := by
-    have hj := mono_coprod_desc_const_endpoints (Δ[0] : SSet.{u}) _ hne
-    have hfac : i ≫ lift (stdSimplex.isTerminalObj₀.from _) (𝟙 _) =
-        coprod.desc (lift (𝟙 (Δ[0] : SSet.{u})) (SSet.const a₀))
-          (lift (𝟙 (Δ[0] : SSet.{u})) (SSet.const a₁)) := by
-      apply coprod.hom_ext
-      · rw [coprod.inl_desc_assoc, coprod.inl_desc]
-        exact CartesianMonoidalCategory.hom_ext _ _
-          (stdSimplex.isTerminalObj₀.hom_ext _ _) (by simp)
-      · rw [coprod.inr_desc_assoc, coprod.inr_desc]
-        exact CartesianMonoidalCategory.hom_ext _ _
-          (stdSimplex.isTerminalObj₀.hom_ext _ _) (by simp)
-    rw [← hfac] at hj
-    exact mono_of_mono i (lift (stdSimplex.isTerminalObj₀.from SSet.coherentIso.{u}.op) (𝟙 _))
-  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hX
-  have := hX i hi
-  have sq : CommSq (coprod.desc (SSet.const v) (SSet.const w)) i
-      (stdSimplex.isTerminalObj₀.from X) (stdSimplex.isTerminalObj₀.from _) :=
-    ⟨stdSimplex.isTerminalObj₀.hom_ext _ _⟩
-  refine ⟨sq.lift, ?_, ?_⟩
-  · have h := congrArg (coprod.inl ≫ ·) sq.fac_left
-    simp only [i, coprod.inl_desc_assoc, coprod.inl_desc] at h
-    have h' := congrArg SSet.yonedaEquiv h
-    rwa [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at h'
-  · have h := congrArg (coprod.inr ≫ ·) sq.fac_left
-    simp only [i, coprod.inr_desc_assoc, coprod.inr_desc] at h
-    have h' := congrArg SSet.yonedaEquiv h
-    rwa [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at h'
-
 end
 
 end HigherToposTheory.AdjointFunctorCategories
@@ -292,21 +251,34 @@ i.e. equivalent as objects of `Fun(D, C)`. -/
 theorem IsQuasicategoryLeftAdjoint.areHomotopic_rightAdjoint [C.Quasicategory]
     [D.Quasicategory] {f : C ⟶ D} {g g' : D ⟶ C} (h : IsQuasicategoryLeftAdjoint f g)
     (h' : IsQuasicategoryLeftAdjoint f g') : AreHomotopic g g' := by
+  classical
   let hf : ∃ g, IsQuasicategoryLeftAdjoint f g := ⟨g, h⟩
   obtain ⟨v, hv⟩ := (RightAdjointSpace.exists_functor_eq_iff hf g).2 h
   obtain ⟨v', hv'⟩ := (RightAdjointSpace.exists_functor_eq_iff hf g').2 h'
-  obtain ⟨k, hk₀, hk₁⟩ :=
-    exists_coherentIso_op_map (trivialKanFibrations_rightAdjointSpace hf) v v'
-  let H : SSet.coherentIso.{u} ⟶ functorSimplicialSet D C :=
-    (opFunctorCompOpFunctorIso.app SSet.coherentIso).inv ≫
-      opFunctor.map (k ≫ RightAdjointSpace.rightProjection f hf) ≫
-        (opFunctorCompOpFunctorIso.app _).hom ≫ (FunRight D C).ι
-  have := coherentIso_kanComplex.{u}
-  refine (areHomotopic_iff_exists_contractibleKan_hom coherentIso_isWeaklyContractible
-    coherentIso_x₀_ne_x₁ g g').2 ⟨H, ?_, ?_⟩
-  · rw [Equiv.eq_symm_apply, ← hv, RightAdjointSpace.functor, ← hk₀]
+  by_cases hvv : v = v'
+  · rw [← hv, ← hv', hvv]
+    exact AreHomotopic.refl _
+  letI : (RightAdjointSpace f hf).KanComplex := kanComplex_rightAdjointSpace hf
+  have hWC : IsWeaklyContractible (RightAdjointSpace f hf).op := by
+    have ht := trivialKanFibrations_rightAdjointSpace hf
+    rw [trivialKanFibrations_eq_rlp_monomorphisms] at ht
+    apply (trivialKanFibrations_terminal_iff_isWeaklyContractible_of_kanComplex _).1
+    rw [trivialKanFibrations_eq_rlp_monomorphisms,
+      stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.isTerminalObj₀.from _)
+        (opFunctor.map (stdSimplex.isTerminalObj₀.from (RightAdjointSpace f hf)) ≫
+          (stdSimplex.opIso ⦋0⦌).hom)]
+    exact (monomorphisms SSet.{u}).rlp.comp_mem _ _
+      ((LeanFormalizations.Quasicategories.rlp_monomorphisms_op_iff _).2 ht)
+      (MorphismProperty.of_isIso _ _)
+  have hne : (SSet.opObjEquiv.symm v : (RightAdjointSpace f hf).op _⦋0⦌) ≠
+      SSet.opObjEquiv.symm v' := fun e ↦ hvv (SSet.opObjEquiv.symm.injective e)
+  let H : (RightAdjointSpace f hf).op ⟶ functorSimplicialSet D C :=
+    opFunctor.map (RightAdjointSpace.rightProjection f hf) ≫
+      (opFunctorCompOpFunctorIso.app _).hom ≫ (FunRight D C).ι
+  refine (areHomotopic_iff_exists_contractibleKan_hom hWC hne g g').2 ⟨H, ?_, ?_⟩
+  · rw [Equiv.eq_symm_apply, ← hv, RightAdjointSpace.functor]
     rfl
-  · rw [Equiv.eq_symm_apply, ← hv', RightAdjointSpace.functor, ← hk₁]
+  · rw [Equiv.eq_symm_apply, ← hv', RightAdjointSpace.functor]
     rfl
 
 end HigherToposTheory
