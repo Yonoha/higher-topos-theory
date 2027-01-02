@@ -985,32 +985,6 @@ theorem isWeaklyContractible_pullback_of_mono
 
 /-! ### Weak contractibility of the strict pullback -/
 
-private theorem pullback_app_ext {A B D : SSet.{u}} {p : A ⟶ D} {q : B ⟶ D}
-    {n : SimplexCategoryᵒᵖ} {x y : (pullback p q).obj n}
-    (h₁ : (pullback.fst p q).app n x = (pullback.fst p q).app n y)
-    (h₂ : (pullback.snd p q).app n x = (pullback.snd p q).app n y) : x = y := by
-  apply SSet.yonedaEquiv.symm.injective
-  apply pullback.hom_ext
-  · apply SSet.yonedaEquiv.injective
-    simpa only [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using h₁
-  · apply SSet.yonedaEquiv.injective
-    simpa only [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using h₂
-
-private theorem pullback_app_exists {A B D : SSet.{u}} {p : A ⟶ D} {q : B ⟶ D}
-    {n : SimplexCategoryᵒᵖ} {a : A.obj n} {b : B.obj n} (h : p.app n a = q.app n b) :
-    ∃ x : (pullback p q).obj n, (pullback.fst p q).app n x = a ∧ (pullback.snd p q).app n x = b := by
-  have he : SSet.yonedaEquiv.symm a ≫ p = SSet.yonedaEquiv.symm b ≫ q := by
-    apply SSet.yonedaEquiv.injective
-    simpa only [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using h
-  refine ⟨SSet.yonedaEquiv (pullback.lift _ _ he), ?_, ?_⟩
-  · rw [← SSet.yonedaEquiv_comp, pullback.lift_fst, Equiv.apply_symm_apply]
-  · rw [← SSet.yonedaEquiv_comp, pullback.lift_snd, Equiv.apply_symm_apply]
-
-private theorem pullback_condition_app {A B D : SSet.{u}} (p : A ⟶ D) (q : B ⟶ D)
-    (n : SimplexCategoryᵒᵖ) (x : (pullback p q).obj n) :
-    p.app n ((pullback.fst p q).app n x) = q.app n ((pullback.snd p q).app n x) :=
-  congrArg (fun f : pullback p q ⟶ D ↦ f.app n x) pullback.condition
-
 open FiniteSimplexSubsets
 
 private theorem weakEquivalence_upperClosedProjection {K B : SSet.{u}} [K.KanComplex]
@@ -1031,34 +1005,41 @@ private theorem weakEquivalence_upperClosedProjection {K B : SSet.{u}} [K.KanCom
     exact x.property)
   let c : W.toSSet ⟶ pullback π σ := pullback.lift w (projection W) (by
     simp [w, π, j, projection])
+  let b₀ : pullback π σ ⟶ finiteSimplexSubsets K ⊗ Δ[m] :=
+    lift (pullback.fst π σ ≫ U.ι ≫ fst _ _) (pullback.snd π σ)
+  have hb₀ : b₀ ≫ j = pullback.fst π σ ≫ U.ι := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp only [b₀, j, Category.assoc, lift_fst]
+    · simpa only [b₀, j, Category.assoc, lift_snd] using
+        (pullback.condition (f := π) (g := σ)).symm
+  let b : pullback π σ ⟶ W.toSSet := Subcomplex.lift b₀ (by
+    intro n _ h
+    obtain ⟨x, rfl⟩ := h
+    change (b₀ ≫ j).app n x ∈ U.obj n
+    rw [hb₀]
+    exact ((pullback.fst π σ).app n x).property)
+  have hb : b ≫ W.ι = b₀ := Subcomplex.lift_ι _ _
+  have hw : w ≫ U.ι = W.ι ≫ j := Subcomplex.lift_ι _ _
+  have hc_fst : c ≫ pullback.fst π σ = w := pullback.lift_fst _ _ _
+  have hc_snd : c ≫ pullback.snd π σ = projection W := pullback.lift_snd _ _ _
   have hc : IsIso c := by
-    rw [NatTrans.isIso_iff_isIso_app]
-    intro n
-    rw [isIso_iff_bijective]
-    have hf (x : W.toSSet.obj n) :
-        (pullback.fst π σ).app n (c.app n x) = w.app n x :=
-      congrArg (fun f : W.toSSet ⟶ U.toSSet ↦ f.app n x) (pullback.lift_fst _ _ _)
-    have hg (x : W.toSSet.obj n) :
-        (pullback.snd π σ).app n (c.app n x) = x.val.2 :=
-      congrArg (fun f : W.toSSet ⟶ Δ[m] ↦ f.app n x) (pullback.lift_snd _ _ _)
-    constructor
-    · intro x y h
-      apply Subtype.ext
-      apply Prod.ext
-      · exact congrArg (fun a : U.toSSet.obj n ↦ a.val.1) ((hf x).symm.trans
-          ((congrArg ((pullback.fst π σ).app n) h).trans (hf y)))
-      · exact (hg x).symm.trans ((congrArg ((pullback.snd π σ).app n) h).trans (hg y))
-    · intro q
-      let a := (pullback.fst π σ).app n q
-      let b := (pullback.snd π σ).app n q
-      have h : a.val.2 = σ.app n b := pullback_condition_app π σ n q
-      have hz : (a.val.1, b) ∈ W.obj n := by
-        change (a.val.1, σ.app n b) ∈ U.obj n
-        rw [← h]
-        exact a.property
-      let x : W.toSSet.obj n := ⟨(a.val.1, b), hz⟩
-      refine ⟨x, pullback_app_ext ((hf x).trans ?_) (hg x)⟩
-      exact Subtype.ext (Prod.ext rfl h.symm)
+    refine ⟨⟨b, ?_, ?_⟩⟩
+    · apply (cancel_mono W.ι).1
+      rw [Category.assoc, hb, Category.id_comp]
+      apply CartesianMonoidalCategory.hom_ext
+      · calc
+          (c ≫ b₀) ≫ fst _ _ = (c ≫ pullback.fst π σ) ≫ U.ι ≫ fst _ _ := by
+            simp only [b₀, Category.assoc, lift_fst]
+          _ = W.ι ≫ fst _ _ := by
+            rw [hc_fst, ← Category.assoc, hw, Category.assoc, j, lift_fst]
+      · simpa only [Category.assoc, b₀, lift_snd, projection] using hc_snd
+    · apply pullback.hom_ext
+      · rw [Category.assoc, hc_fst, Category.id_comp]
+        apply (cancel_mono U.ι).1
+        rw [Category.assoc, hw, ← Category.assoc, hb, hb₀]
+      · rw [Category.assoc, hc_snd, Category.id_comp]
+        change b ≫ W.ι ≫ snd _ _ = _
+        rw [← Category.assoc, hb, b₀, lift_snd]
   exact (isWeaklyContractible_iff_of_iso (asIso c)).1
     (FiniteSimplexSubsets.isWeaklyContractible hK W (fun n s t z ↦ hU n s t (σ.app n z))
       (fun n z ↦ by obtain ⟨s, h⟩ := hs n (σ.app n z); exact ⟨⟨(s, z), h⟩, rfl⟩))
