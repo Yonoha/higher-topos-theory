@@ -785,15 +785,8 @@ private theorem isIso_homMk_map_iff_of_areHomotopic {Y Z : SSet.{w}} [Z.Quasicat
   obtain ⟨α⟩ := h.nonempty_mapHomotopyCategory_iso
   have hnat := α.hom.naturality (homMk e)
   simp only [SSet.mapHomotopyCategory_map_homMk] at hnat
-  constructor
-  · intro _
-    have : IsIso (α.hom.app (HomotopyCategory.mk a) ≫ homMk (e.map g)) :=
-      hnat ▸ inferInstance
-    exact IsIso.of_isIso_comp_left (α.hom.app (HomotopyCategory.mk a)) (homMk (e.map g))
-  · intro _
-    have : IsIso (homMk (e.map f) ≫ α.hom.app (HomotopyCategory.mk b)) :=
-      hnat.symm ▸ inferInstance
-    exact IsIso.of_isIso_comp_right (homMk (e.map f)) (α.hom.app (HomotopyCategory.mk b))
+  rw [← isIso_comp_right_iff (homMk (e.map f)) (α.hom.app (HomotopyCategory.mk b)),
+      ← isIso_comp_left_iff (α.hom.app (HomotopyCategory.mk a)) (homMk (e.map g)), hnat]
 
 omit [A.Quasicategory] [X.Quasicategory] in
 /-- Pullback of an equivalence in `𝒫_{≤n-1}(A)` along a pullback square in `𝒫(A)` between

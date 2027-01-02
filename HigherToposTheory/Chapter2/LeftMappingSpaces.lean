@@ -134,15 +134,10 @@ theorem simplicialUndercategoryPointFiberChange_hasSimplicialHomotopyInverse_iff
   let : IsIso df := isIso_classOf_iso d
   have hF := KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := U) (Y := V) f
   have hG := KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := U') (Y := V') g
-  constructor
-  · intro hf
-    let : IsIso ff := hF.2 hf
-    let : IsIso (ef ≫ gf) := square ▸ inferInstanceAs (IsIso (ff ≫ df))
-    exact hG.1 (IsIso.of_isIso_comp_left ef gf)
-  · intro hg
-    let : IsIso gf := hG.2 hg
-    let : IsIso (ff ≫ df) := square.symm ▸ inferInstanceAs (IsIso (ef ≫ gf))
-    exact hF.1 (IsIso.of_isIso_comp_right ff df)
+  change HasSimplicialHomotopyInverse f ↔ HasSimplicialHomotopyInverse g
+  rw [← hF, ← hG]
+  change IsIso ff ↔ IsIso gf
+  rw [← isIso_comp_right_iff ff df, ← isIso_comp_left_iff ef gf, square]
 
 end
 

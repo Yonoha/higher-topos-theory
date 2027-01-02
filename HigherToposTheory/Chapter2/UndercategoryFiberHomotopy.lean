@@ -161,15 +161,10 @@ theorem hasSimplicialHomotopyInverse_simplicialUndercategoryFiberPostcomp_iff_fi
     (X := Y) (Y := Y') b).2 hb
   have iff_f := KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := X) (Y := Y) f
   have iff_g := KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse (X := X') (Y := Y') g
-  constructor
-  · intro hf
-    let : IsIso f' := iff_f.2 hf
-    let : IsIso (a' ≫ g') := square'.symm ▸ inferInstanceAs (IsIso (f' ≫ b'))
-    exact iff_g.1 (IsIso.of_isIso_comp_left a' g')
-  · intro hg
-    let : IsIso g' := iff_g.2 hg
-    let : IsIso (f' ≫ b') := square' ▸ inferInstanceAs (IsIso (a' ≫ g'))
-    exact iff_f.1 (IsIso.of_isIso_comp_right f' b')
+  change HasSimplicialHomotopyInverse f ↔ HasSimplicialHomotopyInverse g
+  rw [← iff_f, ← iff_g]
+  change IsIso f' ↔ IsIso g'
+  rw [← isIso_comp_right_iff f' b', ← isIso_comp_left_iff a' g', square']
 
 end
 
