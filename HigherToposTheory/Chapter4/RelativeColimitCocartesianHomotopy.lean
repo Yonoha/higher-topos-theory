@@ -108,60 +108,26 @@ private theorem innerFibration_of_isPullback' {X' X S' S : SSet.{u}}
 private theorem trivialKanFibrations_op_iff {X Y : SSet.{u}} (f : X ⟶ Y) :
     trivialKanFibrations (SSet.opFunctor.map f) ↔ trivialKanFibrations f := by
   rw [trivialKanFibrations_eq_rlp_monomorphisms]
-  constructor
-  · intro hf A B i hi
-    let : Mono i := hi
-    have hiOp : monomorphisms SSet.{u} (SSet.opFunctor.map i) :=
-      inferInstanceAs (Mono (SSet.opEquivalence.{u}.functor.map i))
-    exact (SSet.opEquivalence.{u}.functor.hasLiftingProperty_iff_of_isEquivalence i f).1
-      (hf _ hiOp)
-  · intro hf A B i hi
-    let : Mono i := hi
-    have hiOp : monomorphisms SSet.{u} (SSet.opFunctor.map i) :=
-      inferInstanceAs (Mono (SSet.opEquivalence.{u}.functor.map i))
-    have h1 : HasLiftingProperty (SSet.opFunctor.map i) f := hf _ hiOp
-    have h2 : HasLiftingProperty (SSet.opFunctor.map (SSet.opFunctor.map i))
-        (SSet.opFunctor.map f) :=
-      (SSet.opEquivalence.{u}.functor.hasLiftingProperty_iff_of_isEquivalence
-        (SSet.opFunctor.map i) f).2 h1
-    let e : Arrow.mk (SSet.opFunctor.map (SSet.opFunctor.map i)) ≅ Arrow.mk i :=
-      Arrow.isoMk (SSet.opEquivalence.{u}.counitIso.app A)
-        (SSet.opEquivalence.{u}.counitIso.app B)
-        (SSet.opEquivalence.{u}.counitIso.hom.naturality i).symm
-    exact (HasLiftingProperty.iff_of_arrow_iso_left e (SSet.opFunctor.map f)).1 h2
+  exact LeanFormalizations.Quasicategories.rlp_monomorphisms_op_iff f
 
 private theorem trivialKanFibrations_of_arrow_iso {X Y X' Y' : SSet.{u}}
     {f : X ⟶ Y} {g : X' ⟶ Y'} (e : Arrow.mk f ≅ Arrow.mk g)
     (hf : trivialKanFibrations f) : trivialKanFibrations g := by
-  intro A B i hi
-  exact (HasLiftingProperty.iff_of_arrow_iso_right i e).1 (hf i hi)
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hf ⊢
+  exact ((monomorphisms SSet.{u}).rlp.arrow_mk_iso_iff e).1 hf
 
 private theorem trivialKanFibrations_of_isPullback {X' X Y' Y : SSet.{u}}
     {fst : X' ⟶ X} {snd : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
     (pb : IsPullback fst snd f g) (hf : trivialKanFibrations f) :
     trivialKanFibrations snd := by
-  intro A B i hi
-  have : HasLiftingProperty i f := hf i hi
-  constructor
-  intro t b sq
-  have sq' : CommSq (t ≫ fst) i f (b ≫ g) := ⟨by
-    rw [Category.assoc, pb.w, ← Category.assoc, sq.w, Category.assoc]⟩
-  refine ⟨⟨{
-    l := pb.lift sq'.lift b sq'.fac_right
-    fac_left := by
-      apply pb.hom_ext
-      · rw [Category.assoc, pb.lift_fst, sq'.fac_left]
-      · rw [Category.assoc, pb.lift_snd, sq.w]
-    fac_right := pb.lift_snd _ _ _
-  }⟩⟩
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hf ⊢
+  exact (monomorphisms SSet.{u}).rlp.of_isPullback pb hf
 
 private theorem trivialKanFibrations_comp {X Y Z : SSet.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
     (hf : trivialKanFibrations f) (hg : trivialKanFibrations g) :
     trivialKanFibrations (f ≫ g) := by
-  intro A B i hi
-  have : HasLiftingProperty i f := hf i hi
-  have : HasLiftingProperty i g := hg i hi
-  infer_instance
+  rw [trivialKanFibrations_eq_rlp_monomorphisms] at hf hg ⊢
+  exact (monomorphisms SSet.{u}).rlp.comp_mem f g hf hg
 
 private theorem categoricalEquivalences_of_trivialKanFibrations {X Y : SSet.{u}} {f : X ⟶ Y}
     (hf : trivialKanFibrations f) : SSet.categoricalEquivalences f := by
@@ -272,57 +238,29 @@ private theorem trivialKanFibrations_pullbackMap_of_relativeComparison_and_right
     · rw [Category.assoc, pullback.lift_snd, Category.assoc, pullback.lift_snd,
         ← Category.assoc, pullback.lift_snd, pullback.condition]
   have hpb1 : IsPullback (pullback.fst f g) ψ' θ qMap := by
-    refine IsPullback.of_isLimit (PullbackCone.isLimitAux' (PullbackCone.mk _ _ hsq1) fun s ↦ ?_)
-    have hs1 : s.fst ≫ a = s.snd ≫ pullback.fst f' (c ≫ g') := by
-      have h := congrArg (· ≫ pullback.fst f' b) s.condition
-      simpa only [θ, qMap, Category.assoc, pullback.lift_fst] using h
-    have hs2 : s.fst ≫ f = (s.snd ≫ pullback.snd f' (c ≫ g')) ≫ g := by
-      have h := congrArg (· ≫ pullback.snd f' b) s.condition
-      simpa only [θ, qMap, Category.assoc, pullback.lift_snd] using h
-    refine ⟨pullback.lift s.fst (s.snd ≫ pullback.snd f' (c ≫ g')) hs2, pullback.lift_fst _ _ _, ?_, ?_⟩
-    · dsimp only [PullbackCone.mk_snd]
-      apply pullback.hom_ext
-      · rw [Category.assoc, pullback.lift_fst, ← Category.assoc, pullback.lift_fst, hs1]
-      · rw [Category.assoc, pullback.lift_snd, pullback.lift_snd]
-    · intro m hm₁ hm₂
-      dsimp only [PullbackCone.mk_pt, PullbackCone.mk_fst, PullbackCone.mk_snd] at m hm₁ hm₂
-      apply pullback.hom_ext
-      · exact hm₁.trans (pullback.lift_fst _ _ _).symm
-      · calc m ≫ pullback.snd f g
-            = m ≫ ψ' ≫ pullback.snd f' (c ≫ g') := by rw [pullback.lift_snd]
-          _ = (m ≫ ψ') ≫ pullback.snd f' (c ≫ g') := (Category.assoc _ _ _).symm
-          _ = s.snd ≫ pullback.snd f' (c ≫ g') := congrArg (· ≫ pullback.snd _ _) hm₂
-          _ = pullback.lift s.fst (s.snd ≫ pullback.snd f' (c ≫ g')) hs2 ≫ pullback.snd f g :=
-              (pullback.lift_snd _ _ _).symm
+    have hqOuter : IsPullback (qMap ≫ pullback.fst f' b)
+        (pullback.snd f' (c ≫ g')) f' (g ≫ b) := by
+      dsimp only [qMap]
+      rw [pullback.lift_fst, hcb]
+      exact IsPullback.of_hasPullback f' (c ≫ g')
+    have hq : IsPullback (pullback.snd f' (c ≫ g')) qMap g (pullback.snd f' b) :=
+      (hqOuter.of_right (by dsimp only [qMap]; exact pullback.lift_snd _ _ _)
+        (IsPullback.of_hasPullback f' b)).flip
+    have hpOuter : IsPullback (ψ' ≫ pullback.snd f' (c ≫ g'))
+        (pullback.fst f g) g (θ ≫ pullback.snd f' b) := by
+      dsimp only [ψ', θ]
+      rw [pullback.lift_snd, pullback.lift_snd]
+      exact (IsPullback.of_hasPullback f g).flip
+    exact (hpOuter.of_right hsq1.symm hq).flip
   -- `ψ''` is a pullback of `c : C ⟶ C'`.
   have hpb2 : IsPullback (pullback.snd f' (c ≫ g')) ψ'' c (pullback.snd f' g') := by
-    refine IsPullback.of_isLimit
-      (PullbackCone.isLimitAux' (PullbackCone.mk _ _ (pullback.lift_snd _ _ _).symm) fun s ↦ ?_)
-    have hs : (s.snd ≫ pullback.fst f' g') ≫ f' = s.fst ≫ c ≫ g' := by
-      rw [Category.assoc, pullback.condition, ← Category.assoc, ← s.condition, Category.assoc]
-    refine ⟨pullback.lift (s.snd ≫ pullback.fst f' g') s.fst hs, pullback.lift_snd _ _ _, ?_, ?_⟩
-    · dsimp only [PullbackCone.mk_snd]
-      apply pullback.hom_ext
-      · rw [Category.assoc, pullback.lift_fst, pullback.lift_fst]
-      · calc (pullback.lift (s.snd ≫ pullback.fst f' g') s.fst hs ≫ ψ'') ≫ pullback.snd f' g'
-            = pullback.lift (s.snd ≫ pullback.fst f' g') s.fst hs ≫ (ψ'' ≫ pullback.snd f' g') :=
-              Category.assoc _ _ _
-          _ = pullback.lift (s.snd ≫ pullback.fst f' g') s.fst hs ≫
-                (pullback.snd f' (c ≫ g') ≫ c) := congrArg (_ ≫ ·) (pullback.lift_snd _ _ _)
-          _ = (pullback.lift (s.snd ≫ pullback.fst f' g') s.fst hs ≫
-                pullback.snd f' (c ≫ g')) ≫ c := (Category.assoc _ _ _).symm
-          _ = s.fst ≫ c := congrArg (· ≫ c) (pullback.lift_snd _ _ _)
-          _ = s.snd ≫ pullback.snd f' g' := s.condition
-    · intro m hm₁ hm₂
-      dsimp only [PullbackCone.mk_pt, PullbackCone.mk_fst, PullbackCone.mk_snd] at m hm₁ hm₂
-      apply pullback.hom_ext
-      · calc m ≫ pullback.fst f' (c ≫ g')
-            = m ≫ ψ'' ≫ pullback.fst f' g' := by rw [pullback.lift_fst]
-          _ = (m ≫ ψ'') ≫ pullback.fst f' g' := (Category.assoc _ _ _).symm
-          _ = s.snd ≫ pullback.fst f' g' := congrArg (· ≫ pullback.fst _ _) hm₂
-          _ = pullback.lift (s.snd ≫ pullback.fst f' g') s.fst hs ≫ pullback.fst f' (c ≫ g') :=
-              (pullback.lift_fst _ _ _).symm
-      · exact hm₁.trans (pullback.lift_snd _ _ _).symm
+    have hOuter : IsPullback (ψ'' ≫ pullback.fst f' g')
+        (pullback.snd f' (c ≫ g')) f' (c ≫ g') := by
+      dsimp only [ψ'']
+      rw [pullback.lift_fst]
+      exact IsPullback.of_hasPullback f' (c ≫ g')
+    exact (hOuter.of_right (by dsimp only [ψ'']; exact pullback.lift_snd _ _ _)
+      (IsPullback.of_hasPullback f' g')).flip
   exact trivialKanFibrations_comp (trivialKanFibrations_of_isPullback hpb1 hRel)
     (trivialKanFibrations_of_isPullback hpb2 hc)
 
