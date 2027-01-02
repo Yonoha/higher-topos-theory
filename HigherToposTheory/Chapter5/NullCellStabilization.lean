@@ -648,31 +648,13 @@ private theorem pairIn_comp_projDegreeM (α' : nullCellStabilization K k₀ m J 
 
 private theorem epi_pairIn_succ (α' : nullCellStabilization K k₀ m J ⟶ BG G) :
     Epi ((coverNormalizedChainComplexMap (inclusion K k₀ m J) α').f (m + 1)) := by
-  refine (ModuleCat.epi_iff_surjective _).2 fun z ↦ ?_
-  let φ := (coverNormalizedChainComplexMap (inclusion K k₀ m J) α').f (m + 1)
-  have hmem : z ∈ LinearMap.range φ.hom := by
-    let e := coverNormalizedChainComplex_degreeEquiv α' (m + 1)
-    rw [← e.symm_apply_apply z]
-    induction e z using Finsupp.induction_linear with
-    | zero => rw [map_zero]; exact Submodule.zero_mem _
-    | add a b ha hb => rw [map_add]; exact Submodule.add_mem _ ha hb
-    | single x r =>
-      have hne : x ∈ Set.range ((pair K k₀ m J).nonDegenerateIn (m + 1)) := by
-        by_contra hx
-        exact (isEmpty_newSimplex K k₀ m J (m + 1) (Nat.succ_ne_self m)).false ⟨x, hx⟩
-      obtain ⟨y0, hy0⟩ := (SSetPair.mem_range_nonDegenerateIn_iff (pair K k₀ m J) x).1 hne
-      let y1 : K _⦋m + 1⦌ := y0
-      rw [show Finsupp.single x r = r • Finsupp.single x 1 by simp [Finsupp.smul_single],
-        map_smul]
-      refine Submodule.smul_mem _ r ⟨coverNormalizedSimplex (inclusion K k₀ m J ≫ α')
-        (y1, (1 : G)) 1, ?_⟩
-      change (coverNormalizedChainComplexMap (inclusion K k₀ m J) α').f (m + 1)
-          (coverNormalizedSimplex (inclusion K k₀ m J ≫ α') (y1, (1 : G)) 1) =
-        e.symm (Finsupp.single x 1)
-      rw [coverNormalizedChainComplexMap_simplex, degreeEquiv_symm_single_one]
-      have hy' : (inclusion K k₀ m J).app (op ⦋m + 1⦌) y1 = x.val := hy0
-      rw [hy']
-  exact hmem
+  let S := ShortComplex.cokernelSequence (coverNormalizedChainComplexMap (inclusion K k₀ m J) α')
+  let T := S.map (eval _ _ (m + 1))
+  have hT : T.Exact :=
+    (HomologicalComplex.exact_iff_degreewise_exact S).1 (ShortComplex.cokernelSequence_exact _) _
+  have hz : IsZero T.X₃ :=
+    isZero_coverRelativeChains K k₀ m J α' (m + 1) (Nat.succ_ne_self m)
+  exact hT.epi_f (hz.eq_of_tgt _ _)
 
 private def projToFreeStalk (α' : nullCellStabilization K k₀ m J ⟶ BG G) :
     coverNormalizedChainComplex α' ⟶ freeStalk G J m :=
@@ -707,55 +689,44 @@ def coverRelativeIsoFreeStalk (α' : nullCellStabilization K k₀ m J ⟶ BG G) 
   hom := coverRelativeToFreeStalk K k₀ m J α'
   inv := freeStalkToCoverRelative K k₀ m J α'
   hom_inv_id := by
+    apply (cancel_epi (coverRelativeπ K k₀ m J α')).1
     apply HomologicalComplex.hom_ext
-    intro k
-    by_cases hk : k = m
-    · subst k
-      have hπ : coverRelativeπ K k₀ m J α' ≫
-          (coverRelativeToFreeStalk K k₀ m J α' ≫ freeStalkToCoverRelative K k₀ m J α') =
-          coverRelativeπ K k₀ m J α' ≫ 𝟙 _ := by
-        apply HomologicalComplex.hom_ext
-        intro d
-        by_cases hd : d = m
-        · subst d
-          refine coverNormalized_degree_hom_ext α' m fun x ↦ ?_
-          rw [Category.comp_id]
-          change (freeStalkToCoverRelative K k₀ m J α').f m
-              (((coverRelativeπ K k₀ m J α' ≫ coverRelativeToFreeStalk K k₀ m J α').f m)
-                (coverNormalizedSimplex α' (x.val, (1 : G)) 1)) =
-              (coverRelativeπ K k₀ m J α').f m (coverNormalizedSimplex α' (x.val, (1 : G)) 1)
-          rw [coverRelativeToFreeStalk, cokernel.π_desc, projToFreeStalk,
-            HomologicalComplex.mkHomToSingle_f, ModuleCat.comp_apply, projDegreeM_simplex]
-          classical
-          by_cases hx : x ∈ Set.range ((pair K k₀ m J).nonDegenerateIn m)
-          · rw [dite_eq_left hx, map_zero, map_zero]
-            obtain ⟨y0, hy0⟩ := (SSetPair.mem_range_nonDegenerateIn_iff (pair K k₀ m J) x).1 hx
-            let y1 : K _⦋m⦌ := y0
-            have hcond : ((coverNormalizedChainComplexMap (inclusion K k₀ m J) α' ≫
-                coverRelativeπ K k₀ m J α').f m)
-                (coverNormalizedSimplex (inclusion K k₀ m J ≫ α') (y1, (1 : G)) 1) = 0 := by
-              rw [cokernel.condition]
-              rfl
-            rw [HomologicalComplex.comp_f, ModuleCat.comp_apply,
-              coverNormalizedChainComplexMap_simplex] at hcond
-            have hy' : (inclusion K k₀ m J).app (op ⦋m⦌) y1 = x.val := hy0
-            rw [hy'] at hcond
-            exact hcond.symm
-          · rw [dite_eq_right hx, freeStalkToCoverRelative, HomologicalComplex.mkHomFromSingle_f,
-              ModuleCat.comp_apply, Iso.inv_hom_id_apply, ModuleCat.freeDesc_apply,
-              TypeCat.ofHom_apply]
-            have hcell : (cell K k₀ m J ((cellNewSimplexEquiv K k₀ m J).symm ⟨x, hx⟩)).app
-                (op ⦋m⦌) (topSimplex m) = x.val := by
-              have h := Equiv.apply_symm_apply (cellNewSimplexEquiv K k₀ m J) ⟨x, hx⟩
-              rw [cellNewSimplexEquiv_apply] at h
-              exact congrArg (fun z : (pair K k₀ m J).NewSimplex m ↦ z.val.val) h
-            rw [hcell]
-        · exact (isZero_coverRelativeChains K k₀ m J α' d hd).eq_of_tgt _ _
-      have hcancel : coverRelativeToFreeStalk K k₀ m J α' ≫
-          freeStalkToCoverRelative K k₀ m J α' = 𝟙 _ :=
-        (cancel_epi (coverRelativeπ K k₀ m J α')).1 hπ
-      exact congrArg (fun φ : coverRelative K k₀ m J α' ⟶ _ ↦ φ.f m) hcancel
-    · exact (isZero_coverRelativeChains K k₀ m J α' k hk).eq_of_src _ _
+    intro d
+    by_cases hd : d = m
+    · subst d
+      refine coverNormalized_degree_hom_ext α' m fun x ↦ ?_
+      rw [Category.comp_id]
+      change (freeStalkToCoverRelative K k₀ m J α').f m
+          (((coverRelativeπ K k₀ m J α' ≫ coverRelativeToFreeStalk K k₀ m J α').f m)
+            (coverNormalizedSimplex α' (x.val, (1 : G)) 1)) =
+          (coverRelativeπ K k₀ m J α').f m (coverNormalizedSimplex α' (x.val, (1 : G)) 1)
+      rw [coverRelativeToFreeStalk, cokernel.π_desc, projToFreeStalk,
+        HomologicalComplex.mkHomToSingle_f, ModuleCat.comp_apply, projDegreeM_simplex]
+      classical
+      by_cases hx : x ∈ Set.range ((pair K k₀ m J).nonDegenerateIn m)
+      · rw [dite_eq_left hx, map_zero, map_zero]
+        obtain ⟨y0, hy0⟩ := (SSetPair.mem_range_nonDegenerateIn_iff (pair K k₀ m J) x).1 hx
+        let y1 : K _⦋m⦌ := y0
+        have hcond : ((coverNormalizedChainComplexMap (inclusion K k₀ m J) α' ≫
+            coverRelativeπ K k₀ m J α').f m)
+            (coverNormalizedSimplex (inclusion K k₀ m J ≫ α') (y1, (1 : G)) 1) = 0 := by
+          rw [cokernel.condition]
+          rfl
+        rw [HomologicalComplex.comp_f, ModuleCat.comp_apply,
+          coverNormalizedChainComplexMap_simplex] at hcond
+        have hy' : (inclusion K k₀ m J).app (op ⦋m⦌) y1 = x.val := hy0
+        rw [hy'] at hcond
+        exact hcond.symm
+      · rw [dite_eq_right hx, freeStalkToCoverRelative, HomologicalComplex.mkHomFromSingle_f,
+          ModuleCat.comp_apply, Iso.inv_hom_id_apply, ModuleCat.freeDesc_apply,
+          TypeCat.ofHom_apply]
+        have hcell : (cell K k₀ m J ((cellNewSimplexEquiv K k₀ m J).symm ⟨x, hx⟩)).app
+            (op ⦋m⦌) (topSimplex m) = x.val := by
+          have h := Equiv.apply_symm_apply (cellNewSimplexEquiv K k₀ m J) ⟨x, hx⟩
+          rw [cellNewSimplexEquiv_apply] at h
+          exact congrArg (fun z : (pair K k₀ m J).NewSimplex m ↦ z.val.val) h
+        rw [hcell]
+    · exact (isZero_coverRelativeChains K k₀ m J α' d hd).eq_of_tgt _ _
   inv_hom_id := by
     apply HomologicalComplex.from_single_hom_ext
     let e := HomologicalComplex.singleObjXSelf (ComplexShape.down ℕ) m
