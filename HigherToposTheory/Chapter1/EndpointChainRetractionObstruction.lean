@@ -809,7 +809,10 @@ theorem finiteContractible_to_point (h : a ≤ b) :
       SSet.ι₀ ≫ finiteCylinder h = toPt ≫ fromPt ∧
       SSet.ι₁ ≫ finiteCylinder h = 𝟙 (nerve (EndpointChain a b)) := by
   refine ⟨SSet.stdSimplex.isTerminalObj₀.hom_ext _ _, ?_, finiteCylinder_ι₁ h⟩
-  simp only [finiteCylinder_ι₀, finiteToAllNerve_comp_constEdgeFinite, SSet.comp_const]
+  exact (finiteCylinder_ι₀ h).trans
+    ((finiteToAllNerve_comp_constEdgeFinite h).trans
+      (SSet.comp_const (SSet.stdSimplex.isTerminalObj₀.from (nerve (EndpointChain a b)))
+        (nerveEquiv.symm (edge h))).symm)
 
 /-- Directed contractibility to `Δ[0]` for the printed unrestricted-chain nerve
 `nerve (AllEndpointChain a b)`. -/
@@ -822,7 +825,10 @@ theorem allContractible_to_point (h : a ≤ b) :
       SSet.ι₀ ≫ allCylinder h = toPt ≫ fromPt ∧
       SSet.ι₁ ≫ allCylinder h = 𝟙 (nerve (AllEndpointChain a b)) := by
   refine ⟨SSet.stdSimplex.isTerminalObj₀.hom_ext _ _, ?_, allCylinder_ι₁ h⟩
-  simp only [allCylinder_ι₀, constEdgeFinite_comp_finiteToAllNerve, SSet.comp_const]
+  exact (allCylinder_ι₀ h).trans
+    ((constEdgeFinite_comp_finiteToAllNerve h).trans
+      (SSet.comp_const (SSet.stdSimplex.isTerminalObj₀.from (nerve (AllEndpointChain a b)))
+        (nerveEquiv.symm (AllEndpointChain.edge h))).symm)
 
 end
 
