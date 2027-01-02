@@ -302,18 +302,43 @@ structure IsNisnevichDistinguished {W V U : Scheme.{u}} (j : W ⟶ U) (p : V ⟶
     letI := openImmersion
     IsIso (pullback.snd p (closedComplementι j))
 
+/-- In any category with pullbacks, a section `σ : S ⟶ P` of a morphism `p : P ⟶ S` is the
+pullback of the diagonal `pullback.diagonal p : P ⟶ pullback p p` along `(p ≫ σ, 𝟙 P)`. -/
+private theorem isPullback_section_diagonal {C : Type*} [Category C] [HasPullbacks C]
+    {S P : C} (p : P ⟶ S) (σ : S ⟶ P) (hσ : σ ≫ p = 𝟙 S) :
+    IsPullback σ σ
+      (pullback.lift (p ≫ σ) (𝟙 P) (by simp [Category.assoc, hσ]))
+      (pullback.diagonal p) := by
+  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk
+    (by
+      apply pullback.hom_ext
+      · simp [Category.assoc, reassoc_of% hσ]
+      · simp)
+    (fun s ↦ s.fst ≫ p)
+    (fun s ↦ by
+      have h1 : s.fst ≫ p ≫ σ = s.snd := by
+        have := congrArg (· ≫ pullback.fst p p) s.condition
+        simpa [Category.assoc] using this
+      have h2 : s.fst = s.snd := by
+        have := congrArg (· ≫ pullback.snd p p) s.condition
+        simpa [Category.assoc] using this
+      exact (Category.assoc s.fst p σ).trans (h1.trans h2.symm))
+    (fun s ↦ by
+      have h1 : s.fst ≫ p ≫ σ = s.snd := by
+        have := congrArg (· ≫ pullback.fst p p) s.condition
+        simpa [Category.assoc] using this
+      exact (Category.assoc s.fst p σ).trans h1)
+    (fun s m hm₁ _ ↦ by
+      exact ((Category.comp_id m).symm.trans (congrArg (m ≫ ·) hσ.symm)).trans
+        ((Category.assoc m σ p).symm.trans (congrArg (· ≫ p) hm₁))))
+
 /-- A section of an étale morphism of schemes is an open immersion (as the pullback of the open
 diagonal `pullback.diagonal p`). -/
 theorem isOpenImmersion_section_of_etale {S P : Scheme.{u}} (p : P ⟶ S) [Etale p]
     (σ : S ⟶ P) (hσ : σ ≫ p = 𝟙 S) : IsOpenImmersion σ := by
-  have hcancel : MorphismProperty.HasOfPostcompProperty
-      (@IsOpenImmersion : MorphismProperty Scheme.{u}) @Etale := by
-    rw [MorphismProperty.hasOfPostcompProperty_iff_le_diagonal]
-    intro X Y f hf
-    letI : Etale f := hf
-    rw [MorphismProperty.diagonal_iff]
-    infer_instance
-  exact hcancel.of_postcomp σ p ‹Etale p› (by rw [hσ]; infer_instance)
+  have hPb := isPullback_section_diagonal p σ hσ
+  have hDiag : IsOpenImmersion (pullback.diagonal p) := inferInstance
+  exact MorphismProperty.of_isPullback hPb.flip hDiag
 
 /-- **Section-to-distinguished-square construction.** Given an open immersion `j : W ⟶ U`, an étale
 morphism `p : V ⟶ U`, and a scheme section `σ : closedComplement j ⟶ V` over the reduced closed
