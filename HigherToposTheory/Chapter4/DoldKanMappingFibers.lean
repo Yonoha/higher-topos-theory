@@ -882,10 +882,15 @@ theorem isPullback_truncLE' {P X Y Z : CochainComplex AddCommGrpCat.{u} ℤ} {fs
           apply h0.hom_ext
           · rw [Category.assoc, ← cyclesMap_i, ← Category.assoc, hm, ha]
           · rw [Category.assoc, ← cyclesMap_i, ← Category.assoc, hn, hb]
-      refine hc.of_iso (truncXIsoZero P).symm (truncXIsoZero X).symm
-        (truncXIsoZero Y).symm (truncXIsoZero Z).symm ?_ ?_ ?_ ?_ <;>
-        rw [truncLE'Map_f_eq_cyclesMap _ ComplexShape.embeddingDownNat
-          boundaryLE_embeddingDownNat_zero' (i' := 0) (by simp), Iso.inv_hom_id_assoc]
+      have hnat {A B : CochainComplex AddCommGrpCat.{u} ℤ} (φ : A ⟶ B) :
+          cyclesMap φ 0 ≫ (truncXIsoZero B).inv =
+            (truncXIsoZero A).inv ≫ (truncLE'Map φ ComplexShape.embeddingDownNat).f 0 := by
+        ext x
+        rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, truncLE'Map_f_zero_apply,
+          iso_inv_hom_apply]
+      exact hc.of_iso (truncXIsoZero P).symm (truncXIsoZero X).symm
+        (truncXIsoZero Y).symm (truncXIsoZero Z).symm
+        (hnat fst) (hnat snd) (hnat f) (hnat g)
 
 end Pullbacks
 
