@@ -553,62 +553,6 @@ private theorem postcomposeHomSpace_identityPoint {C : TopologicalCategory.{u, v
 
 /-! #### Quotient-map descent for a classical CW skeleton attachment -/
 
-private structure Sierpinski : Type w where
-  val : Bool
-
-private instance : TopologicalSpace Sierpinski.{w} where
-  IsOpen s := s = Set.univ ∨ Sierpinski.mk false ∉ s
-  isOpen_univ := Or.inl rfl
-  isOpen_inter s t hs ht := by
-    rcases hs with rfl | hs
-    · simpa only [Set.univ_inter] using ht
-    · exact Or.inr fun h ↦ hs h.1
-  isOpen_sUnion S hS := by
-    by_cases h : Sierpinski.mk false ∈ ⋃₀ S
-    · obtain ⟨t, htS, hft⟩ := h
-      rcases hS t htS with rfl | hnt
-      · exact Or.inl (Set.eq_univ_of_subset (Set.subset_sUnion_of_mem htS) rfl)
-      · exact (hnt hft).elim
-    · exact Or.inr h
-
-private theorem continuous_sierpinskiIndicator {X : Type w} [TopologicalSpace X] (U : Set X) :
-    Continuous (fun x : X ↦ (Sierpinski.mk (by classical exact decide (x ∈ U)) : Sierpinski.{w})) ↔
-      IsOpen U := by
-  classical
-  constructor
-  · intro hc
-    have hOpenTrue : IsOpen ({(Sierpinski.mk true : Sierpinski.{w})} : Set Sierpinski.{w}) :=
-      Or.inr (by intro h; cases h)
-    have hPre :
-        (fun x : X ↦ (Sierpinski.mk (decide (x ∈ U)) : Sierpinski.{w})) ⁻¹'
-          {Sierpinski.mk true} = U := by
-      ext x
-      simp
-    rw [← hPre]
-    exact hOpenTrue.preimage hc
-  · intro hU
-    rw [continuous_def]
-    intro s hs
-    rcases hs with rfl | hns
-    · exact isOpen_univ
-    · by_cases ht : (Sierpinski.mk true : Sierpinski.{w}) ∈ s
-      · have hPre :
-            (fun x : X ↦ (Sierpinski.mk (decide (x ∈ U)) : Sierpinski.{w})) ⁻¹' s = U := by
-          ext x
-          by_cases hx : x ∈ U
-          · simp [hx, ht]
-          · simp [hx, hns]
-        rw [hPre]
-        exact hU
-      · have hPre :
-            (fun x : X ↦ (Sierpinski.mk (decide (x ∈ U)) : Sierpinski.{w})) ⁻¹' s = ∅ := by
-          ext x
-          by_cases hx : x ∈ U
-          · simp [hx, ht]
-          · simp [hx, hns]
-        rw [hPre]
-        exact isOpen_empty
-
 section AttachmentDescent
 
 variable (K : Type w) [TopologicalSpace K] [T2Space K] [CWComplex (Set.univ : Set K)]
@@ -624,33 +568,9 @@ private abbrev attachmentCopair (n : ℕ) : sk K n ⊕ disks K n → sk K (n + 1
 private theorem attachmentCopair_surjective (n : ℕ) :
     Function.Surjective (attachmentCopair K n) := by
   intro x
-  have hUnion : sk K n ∪ ⋃ (i : cells K n), CWComplex.closedCell n i = sk K (n + 1) := by
-    change (CWComplex.skeletonLT (Set.univ : Set K) ((n : ℕ) : ℕ∞) : Set K) ∪
-        ⋃ (i : cells K n), CWComplex.closedCell n i =
-      (CWComplex.skeletonLT (Set.univ : Set K) (((n + 1 : ℕ) : ℕ∞)) : Set K)
-    simpa only [Nat.cast_add, Nat.cast_one] using
-      (CWComplex.skeletonLT_union_iUnion_closedCell_eq_skeletonLT_succ (C := (Set.univ : Set K)) n)
-  let xv : K := x.val
-  have hx : xv ∈ sk K (n + 1) := x.property
-  rw [← hUnion] at hx
-  rcases hx with hx | hx
-  · exact ⟨Sum.inl ⟨xv, hx⟩, Subtype.ext rfl⟩
-  · obtain ⟨i, hi⟩ := mem_iUnion.1 hx
-    obtain ⟨q, hq, hmap⟩ := hi
-    let y : EuclideanSpace ℝ (Fin n) := (classicalCWDiskChart n).symm q
-    have hy : y ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) 1 := by
-      have hmem : classicalCWDiskChart n y ∈ classicalCWDiskChart n '' closedBall 0 1 := by
-        rw [classicalCWDiskChart_image_closedBall n, Homeomorph.apply_symm_apply]
-        exact hq
-      exact (classicalCWDiskChart n).injective.mem_set_image.1 hmem
-    let p : (𝔻 n : TopCat.{w}) := ULift.up ⟨y, hy⟩
-    refine ⟨Sum.inr ⟨i, p⟩, Subtype.ext ?_⟩
-    dsimp only [attachmentCopair, Sum.elim]
-    have hval := classicalCWAttachCells_cell_apply K n i p
-    change (classicalCWDisksToSkeleton K n ⟨i, p⟩).val =
-      RelCWComplex.map n i (classicalCWDiskChart n y) at hval
-    rw [hval, Homeomorph.apply_symm_apply]
-    exact hmap
+  rcases classicalCWNextSkeleton_cover K n x with hx | ⟨p, hp⟩
+  · exact ⟨Sum.inl ⟨x.val, hx⟩, Subtype.ext rfl⟩
+  · exact ⟨Sum.inr p, hp⟩
 
 private theorem isQuotientMap_attachmentCopair (n : ℕ) :
     IsQuotientMap (attachmentCopair K n) := by
@@ -662,63 +582,20 @@ private theorem isQuotientMap_attachmentCopair (n : ℕ) :
     exact hU.preimage ((classicalCWNextSkeletonInclusion K n).hom.continuous.sumElim
       (classicalCWDisksToSkeleton K n).hom.continuous)
   · intro hPre
-    classical
-    let χ : sk K (n + 1) → Sierpinski.{w} := fun x ↦ Sierpinski.mk (decide (x ∈ U))
     have hOld : IsOpen ((classicalCWNextSkeletonInclusion K n) ⁻¹' U) :=
       hPre.preimage continuous_inl
     have hDisks : IsOpen ((classicalCWDisksToSkeleton K n) ⁻¹' U) :=
       hPre.preimage continuous_inr
-    let fOld : TopCat.of (sk K n) ⟶ TopCat.of Sierpinski.{w} :=
-      TopCat.ofHom ⟨fun x ↦ χ (classicalCWNextSkeletonInclusion K n x),
-        (continuous_sierpinskiIndicator _).2 hOld⟩
-    let fDisks : disks K n ⟶ TopCat.of Sierpinski.{w} :=
-      TopCat.ofHom ⟨fun p ↦ χ (classicalCWDisksToSkeleton K n p),
-        (continuous_sierpinskiIndicator _).2 hDisks⟩
-    have hSq : classicalCWBoundaryInclusion K n ≫ fDisks =
-        classicalCWAttachBoundary K n ≫ fOld := by
-      apply ConcreteCategory.hom_ext
-      intro b
-      change χ ((classicalCWBoundaryInclusion K n ≫ classicalCWDisksToSkeleton K n) b) =
-        χ ((classicalCWAttachBoundary K n ≫ classicalCWNextSkeletonInclusion K n) b)
-      rw [classicalCWAttachment_comm K n]
-    let g : TopCat.of (sk K (n + 1)) ⟶ TopCat.of Sierpinski.{w} :=
-      (classicalCWAttachment_isPushout K n).desc fDisks fOld hSq
-    have hg : (g.hom : sk K (n + 1) → Sierpinski.{w}) = χ := by
-      funext x
-      obtain ⟨s, rfl⟩ := attachmentCopair_surjective K n x
-      cases s with
-      | inl y =>
-        exact ConcreteCategory.congr_hom
-          ((classicalCWAttachment_isPushout K n).inr_desc fDisks fOld hSq) y
-      | inr p =>
-        exact ConcreteCategory.congr_hom
-          ((classicalCWAttachment_isPushout K n).inl_desc fDisks fOld hSq) p
-    apply (continuous_sierpinskiIndicator U).1
-    change Continuous χ
-    rw [← hg]
-    exact g.hom.continuous
+    exact isClosed_compl_iff.1
+      (classicalCWNextSkeleton_isClosed_of_restrictions K n Uᶜ
+        (by simpa only [Set.preimage_compl] using hOld.isClosed_compl)
+        (by simpa only [Set.preimage_compl] using hDisks.isClosed_compl))
 
 private theorem disk_in_old_implies_sphere (n : ℕ) (i : cells K n) (p : (𝔻 n : TopCat.{w}))
     (h : (classicalCWDisksToSkeleton K n ⟨i, p⟩).val ∈ sk K n) :
     (show ULift (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1) from p).down.val ∈
       sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := by
-  let v : EuclideanSpace ℝ (Fin n) :=
-    (show ULift (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1) from p).down.val
-  have hv : v ∈ closedBall (0 : EuclideanSpace ℝ (Fin n)) 1 :=
-    (show ULift (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1) from p).down.property
-  apply le_antisymm (mem_closedBall.1 hv)
-  apply le_of_not_gt
-  intro hlt
-  have hBall : classicalCWDiskChart n v ∈ ball (0 : Fin n → ℝ) 1 := by
-    rw [← classicalCWDiskChart_image_ball n]
-    exact ⟨v, mem_ball.2 hlt, rfl⟩
-  have hval := classicalCWAttachCells_cell_apply K n i p
-  change (classicalCWDisksToSkeleton K n ⟨i, p⟩).val =
-    RelCWComplex.map n i (classicalCWDiskChart n v) at hval
-  have hOpen : (classicalCWDisksToSkeleton K n ⟨i, p⟩).val ∈ CWComplex.openCell n i :=
-    ⟨classicalCWDiskChart n v, hBall, hval.symm⟩
-  exact Set.disjoint_left.1
-    (CWComplex.disjoint_skeletonLT_openCell (C := (Set.univ : Set K)) (j := i) le_rfl) h hOpen
+  exact (classicalCWDisksToSkeleton_mem_previous_iff K n i p).1 h
 
 private theorem attachment_factorsThrough {Y : Type u} (n : ℕ)
     (fOld : sk K n → Y) (fDisks : disks K n → Y)
@@ -793,68 +670,8 @@ private theorem attachment_factorsThrough {Y : Type u} (n : ℕ)
         change fDisks (classicalCWBoundaryInclusion K n bd1) =
           fDisks (classicalCWBoundaryInclusion K n bd2)
         rw [hCompat bd1, hCompat bd2, hAttach]
-      · have hval : (classicalCWDisksToSkeleton K n ⟨i, q⟩).val =
-            (classicalCWDisksToSkeleton K n ⟨j, r⟩).val := congrArg Subtype.val hab
-        let vq : EuclideanSpace ℝ (Fin n) :=
-          (show ULift (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1) from q).down.val
-        let vr : EuclideanSpace ℝ (Fin n) :=
-          (show ULift (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1) from r).down.val
-        have hqBall : classicalCWDiskChart n vq ∈ ball (0 : Fin n → ℝ) 1 := by
-          rw [← classicalCWDiskChart_image_ball n]
-          refine ⟨vq, mem_ball.2 ?_, rfl⟩
-          exact lt_of_le_of_ne
-            (mem_closedBall.1 (show ULift (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1) from q).down.property)
-            (fun heq ↦ hmem (by
-              have hval1 := classicalCWAttachCells_cell_apply K n i q
-              change (classicalCWDisksToSkeleton K n ⟨i, q⟩).val =
-                RelCWComplex.map n i (classicalCWDiskChart n vq) at hval1
-              rw [hval1]
-              exact CWComplex.cellFrontier_subset_skeletonLT n i
-                ⟨classicalCWDiskChart n vq, by
-                  rw [← classicalCWDiskChart_image_sphere n]
-                  exact ⟨vq, mem_sphere.2 heq, rfl⟩, rfl⟩))
-        have hrBall : classicalCWDiskChart n vr ∈ ball (0 : Fin n → ℝ) 1 := by
-          rw [← classicalCWDiskChart_image_ball n]
-          refine ⟨vr, mem_ball.2 ?_, rfl⟩
-          exact lt_of_le_of_ne
-            (mem_closedBall.1 (show ULift (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1) from r).down.property)
-            (fun heq ↦ hmem (by
-              rw [hval]
-              have hval2 := classicalCWAttachCells_cell_apply K n j r
-              change (classicalCWDisksToSkeleton K n ⟨j, r⟩).val =
-                RelCWComplex.map n j (classicalCWDiskChart n vr) at hval2
-              rw [hval2]
-              exact CWComplex.cellFrontier_subset_skeletonLT n j
-                ⟨classicalCWDiskChart n vr, by
-                  rw [← classicalCWDiskChart_image_sphere n]
-                  exact ⟨vr, mem_sphere.2 heq, rfl⟩, rfl⟩))
-        have hval1 := classicalCWAttachCells_cell_apply K n i q
-        have hval2 := classicalCWAttachCells_cell_apply K n j r
-        change (classicalCWDisksToSkeleton K n ⟨i, q⟩).val =
-          RelCWComplex.map n i (classicalCWDiskChart n vq) at hval1
-        change (classicalCWDisksToSkeleton K n ⟨j, r⟩).val =
-          RelCWComplex.map n j (classicalCWDiskChart n vr) at hval2
-        have hmapEq : RelCWComplex.map n i (classicalCWDiskChart n vq) =
-            RelCWComplex.map n j (classicalCWDiskChart n vr) := hval1.symm.trans (hval.trans hval2)
-        have hij : i = j := by
-          by_contra hne
-          have hDisj := CWComplex.disjoint_openCell_of_ne (C := (Set.univ : Set K))
-            (n := n) (m := n) (i := i) (j := j)
-            (fun heq ↦ hne (heq_iff_eq.1 (Sigma.mk.inj_iff.1 heq).2))
-          exact Set.disjoint_left.1 hDisj
-            ⟨classicalCWDiskChart n vq, hqBall, rfl⟩
-            (hmapEq ▸ ⟨classicalCWDiskChart n vr, hrBall, rfl⟩)
-        subst hij
-        have hvEq : vq = vr :=
-          (classicalCWDiskChart n).injective
-            ((RelCWComplex.map n i).injOn
-              (RelCWComplex.source_eq n i ▸ hqBall)
-              (RelCWComplex.source_eq n i ▸ hrBall) hmapEq)
-        have hqr : q = r := by
-          apply ULift.down_injective
-          exact Subtype.ext hvEq
-        subst hqr
-        rfl
+      · exact congrArg fDisks
+          (classicalCWDisksToSkeleton_eq_of_outside K n ⟨i, q⟩ ⟨j, r⟩ hmem hab)
 
 /-- Glue a homotopy on `sk[K, n]` with homotopies on every `n`-disk agreeing along their
 attaching maps into a continuous homotopy on `sk[K, n + 1]`. -/

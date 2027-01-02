@@ -299,6 +299,33 @@ private theorem isClosed_next_of_restrictions (n : ℕ) (A : Set (sk[X, n + 1]))
   have hNew : IsClosed (sk[X, n + 1]) := (CWComplex.skeletonLT _ _).closed
   exact hNew.isClosedEmbedding_subtypeVal.isClosed_iff_image_isClosed.2 hB
 
+/-- The successor skeleton is covered by the preceding skeleton and the actual
+characteristic disk maps. -/
+theorem classicalCWNextSkeleton_cover (n : ℕ) (x : sk[X, n + 1]) :
+    x.val ∈ sk[X, n] ∨ ∃ p : disks[X, n], classicalCWDisksToSkeleton X n p = x :=
+  cover_next X n x
+
+/-- A point of a characteristic disk lies in the preceding skeleton exactly when its
+disk coordinate is on the boundary sphere. -/
+theorem classicalCWDisksToSkeleton_mem_previous_iff (n : ℕ) (i : cells[X, n])
+    (p : (𝔻 n : TopCat.{u})) :
+    (classicalCWDisksToSkeleton X n ⟨i, p⟩).val ∈ sk[X, n] ↔
+      (show ULift (closedBall (0 : E n) 1) from p).down.val ∈ sphere 0 1 :=
+  disk_lands_in_old_iff X n i p
+
+/-- Outside the preceding skeleton a point has a unique characteristic disk representative. -/
+theorem classicalCWDisksToSkeleton_eq_of_outside (n : ℕ) (p q : disks[X, n])
+    (hp : (classicalCWDisksToSkeleton X n p).val ∉ sk[X, n])
+    (h : classicalCWDisksToSkeleton X n p = classicalCWDisksToSkeleton X n q) : p = q :=
+  disk_points_equal_outside X n p q hp h
+
+/-- A subset of the successor skeleton is closed if its preimages in the preceding
+skeleton and in the characteristic disks are closed. -/
+theorem classicalCWNextSkeleton_isClosed_of_restrictions (n : ℕ) (A : Set (sk[X, n + 1]))
+    (hOld : IsClosed ((classicalCWNextSkeletonInclusion X n) ⁻¹' A))
+    (hDisks : IsClosed ((classicalCWDisksToSkeleton X n) ⁻¹' A)) : IsClosed A :=
+  isClosed_next_of_restrictions X n A hOld hDisks
+
 -- Choose a disk representative only for points outside the preceding skeleton.
 -- Such points lie in a unique open cell and have a unique disk representative.
 private def cwAttachmentDescFun (n : ℕ)
