@@ -573,10 +573,8 @@ section PresheafToposRTopPullback
 private theorem kanComplex_prod_of_kan (A D : SSet.{v}) [A.KanComplex] [D.KanComplex] :
     (A ⊗ D).KanComplex := by
   have hPBA : IsPullback (fst A D) (snd A D) (terminal.from A) (terminal.from D) :=
-    { w := terminal.hom_ext _ _
-      isLimit' := ⟨PullbackCone.IsLimit.mk _
-        (fun s ↦ lift s.fst s.snd) (fun _ ↦ lift_fst _ _) (fun _ ↦ lift_snd _ _)
-        (fun _ _ hm₁ hm₂ ↦ by apply CartesianMonoidalCategory.hom_ext <;> simpa)⟩ }
+    IsPullback.of_isLimit_binaryFan_of_isTerminal
+      (tensorProductIsBinaryProduct A D) terminalIsTerminal
   have hfib : Fibration (snd A D) := by
     rw [SSet.modelCategoryQuillen.fibration_iff]
     exact SSet.modelCategoryQuillen.J.rlp.of_isPullback hPBA
@@ -610,10 +608,8 @@ private theorem hasSimplicialHomotopyInverse_pullback_to_prod_of_contractible
     (hB : trivialKanFibrations (terminal.from B)) :
     HasSimplicialHomotopyInverse (lift (pullback.fst p g) (pullback.snd p g) : pullback p g ⟶ A ⊗ D) := by
   have hPB_snd : IsPullback (fst B D) (snd B D) (terminal.from B) (terminal.from D) :=
-    { w := terminal.hom_ext _ _
-      isLimit' := ⟨PullbackCone.IsLimit.mk _
-        (fun s ↦ lift s.fst s.snd) (fun _ ↦ lift_fst _ _) (fun _ ↦ lift_snd _ _)
-        (fun _ _ hm₁ hm₂ ↦ by apply CartesianMonoidalCategory.hom_ext <;> simpa)⟩ }
+    IsPullback.of_isLimit_binaryFan_of_isTerminal
+      (tensorProductIsBinaryProduct B D) terminalIsTerminal
   have hsnd_triv : (MorphismProperty.monomorphisms SSet.{v}).rlp (snd B D) :=
     (MorphismProperty.monomorphisms SSet.{v}).rlp.of_isPullback hPB_snd
       ((trivialKanFibrations_eq_rlp_monomorphisms.symm ▸ hB))
@@ -625,43 +621,28 @@ private theorem hasSimplicialHomotopyInverse_pullback_to_prod_of_contractible
     rw [← categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan] at hsnd_hinv ⊢
     exact categoricalEquivalences.of_postcomp (lift g (𝟙 D)) (snd B D) hsnd_hinv
       (by rw [lift_snd]; exact categoricalEquivalences.id_mem D)
-  have hPB_q : IsPullback (fst A D) (p ⊗ₘ 𝟙 D) p (fst B D) :=
-    { w := by simp
-      isLimit' := ⟨PullbackCone.IsLimit.mk _
-        (fun s ↦ lift s.fst (s.snd ≫ snd B D))
-        (fun s ↦ lift_fst _ _)
-        (fun s ↦ by
-          apply CartesianMonoidalCategory.hom_ext
-          · simp [s.condition]
-          · simp)
-        (fun s m hm₁ hm₂ ↦ by
-          apply CartesianMonoidalCategory.hom_ext
-          · simpa using hm₁
-          · have h := congrArg (· ≫ snd B D) hm₂
-            simpa using h)⟩ }
+  have hPB_q : IsPullback (fst A D) (p ⊗ₘ 𝟙 D) p (fst B D) := by
+    have houter : IsPullback (fst A D) ((p ⊗ₘ 𝟙 D) ≫ snd B D)
+        (p ≫ terminal.from B) (terminal.from D) := by
+      rw [tensorHom_snd, Category.comp_id,
+        show p ≫ terminal.from B = terminal.from A from terminal.hom_ext _ _]
+      exact IsPullback.of_isLimit_binaryFan_of_isTerminal
+        (tensorProductIsBinaryProduct A D) terminalIsTerminal
+    exact houter.of_bot (tensorHom_fst p (𝟙 D)).symm hPB_snd
   have hfib_q : Fibration (p ⊗ₘ 𝟙 D : A ⊗ D ⟶ B ⊗ D) := by
     rw [SSet.modelCategoryQuillen.fibration_iff]
     exact SSet.modelCategoryQuillen.J.rlp.of_isPullback hPB_q
       ((SSet.modelCategoryQuillen.fibration_iff p).1 inferInstance)
-  let e : pullback p g ≅ pullback (lift g (𝟙 D)) (p ⊗ₘ 𝟙 D) :=
-    { hom := pullback.lift (pullback.snd p g) (lift (pullback.fst p g) (pullback.snd p g)) (by
-        apply CartesianMonoidalCategory.hom_ext
-        · simp [pullback.condition]
-        · simp)
-      inv := pullback.lift (pullback.snd (lift g (𝟙 D)) (p ⊗ₘ 𝟙 D) ≫ fst A D)
-        (pullback.fst (lift g (𝟙 D)) (p ⊗ₘ 𝟙 D)) (by
-        have h := congrArg (· ≫ fst B D) (pullback.condition (f := lift g (𝟙 D)) (g := p ⊗ₘ 𝟙 D))
-        simpa using h.symm)
-      hom_inv_id := by
-        apply pullback.hom_ext <;> simp
-      inv_hom_id := by
-        apply pullback.hom_ext
-        · simp
-        · apply CartesianMonoidalCategory.hom_ext
-          · simp
-          · have h := congrArg (· ≫ snd B D)
-              (pullback.condition (f := lift g (𝟙 D)) (g := p ⊗ₘ 𝟙 D))
-            simpa using h }
+  let k : pullback p g ⟶ A ⊗ D := lift (pullback.fst p g) (pullback.snd p g)
+  have hk : IsPullback (pullback.snd p g) k (lift g (𝟙 D)) (p ⊗ₘ 𝟙 D) := by
+    have houter : IsPullback (pullback.snd p g) (k ≫ fst A D)
+        (lift g (𝟙 D) ≫ fst B D) p := by
+      simpa only [k, lift_fst] using (IsPullback.of_hasPullback p g).flip
+    exact houter.of_bot (by
+      apply CartesianMonoidalCategory.hom_ext
+      · simp [k, pullback.condition]
+      · simp [k]) hPB_q.flip
+  let e : pullback p g ≅ pullback (lift g (𝟙 D)) (p ⊗ₘ 𝟙 D) := hk.isoPullback
   have hpb_snd := hasSimplicialHomotopyInverse_pullback_snd_of_fibration
     (lift g (𝟙 D)) (p ⊗ₘ 𝟙 D) hf_hinv
   have : (pullback (lift g (𝟙 D)) (p ⊗ₘ 𝟙 D)).KanComplex := by
@@ -674,7 +655,7 @@ private theorem hasSimplicialHomotopyInverse_pullback_to_prod_of_contractible
   have : (pullback p g).KanComplex := kanComplex_pullback_of_fibration p g
   have hfac : (lift (pullback.fst p g) (pullback.snd p g) : pullback p g ⟶ A ⊗ D) =
       e.hom ≫ pullback.snd (lift g (𝟙 D)) (p ⊗ₘ 𝟙 D) := by
-    dsimp only [e]; rw [pullback.lift_snd]
+    exact hk.isoPullback_hom_snd.symm
   have : IsIso e.hom := Iso.isIso_hom e
   rw [hfac, ← categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan]
   rw [← categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan] at hpb_snd
