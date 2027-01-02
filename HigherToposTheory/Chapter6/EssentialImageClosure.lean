@@ -173,41 +173,7 @@ with prescribed restriction on `K`. -/
 private theorem exists_areHomotopic_extension_of_mono [X.Quasicategory] {K L : SSet.{u}}
     (i : K ⟶ L) [Mono i] (q₀ : L ⟶ X) {d : K ⟶ X} (hd : AreHomotopic (i ≫ q₀) d) :
     ∃ q₁ : L ⟶ X, i ≫ q₁ = d ∧ AreHomotopic q₀ q₁ := by
-  let R := (pre i).app X
-  have hR := quasicategoryIsofibrations_pre_of_mono i X
-  obtain ⟨-, hlift⟩ := (SSet.quasicategoryIsofibrations_iff R).1 hR
-  obtain ⟨iso⟩ : Nonempty (SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv K X (i ≫ q₀)) ≅
-      SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv K X d)) :=
-    Quotient.exact ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 hd)
-  obtain ⟨k, hk₀, hk₁⟩ := exists_coherentIso_of_isomorphic_vertices iso
-  have sq : CommSq (SSet.const (SSet.functionSpaceVertexEquiv L X q₀))
-      coherentIso.sourceInclusion R k := by
-    constructor
-    rw [coherentIso.sourceInclusion_eq_const, SSet.const_comp, SSet.const_comp, hk₀,
-      SSet.functionSpaceVertexEquiv_pre]
-  obtain ⟨⟨⟨l, hl₀, hl₁⟩⟩⟩ := hlift.sq_hasLift sq
-  obtain ⟨q₁, hq₁⟩ : ∃ q₁ : L ⟶ X,
-      l.app (op ⦋0⦌) coherentIso.x₁ = SSet.functionSpaceVertexEquiv L X q₁ :=
-    ⟨_, (Equiv.apply_symm_apply _ _).symm⟩
-  have hq₀ : l.app (op ⦋0⦌) coherentIso.x₀ = SSet.functionSpaceVertexEquiv L X q₀ := by
-    have := congrArg SSet.yonedaEquiv hl₀
-    rw [coherentIso.sourceInclusion_eq_const, SSet.yonedaEquiv_const, ← SSet.yonedaEquiv_symm_zero,
-      SSet.yonedaEquiv_symm_comp, Equiv.apply_symm_apply] at this
-    exact this
-  have hiq₁ : i ≫ q₁ = d := by
-    apply (SSet.functionSpaceVertexEquiv K X).injective
-    rw [← SSet.functionSpaceVertexEquiv_pre, ← hq₁]
-    have := ConcreteCategory.congr_hom (congr_app hl₁ (op ⦋0⦌)) coherentIso.x₁
-    exact this.trans hk₁
-  have hhom : AreHomotopic q₀ q₁ := by
-    rw [areHomotopic_iff_functionSpaceIsoClass_eq]
-    apply Quotient.sound
-    have he : IsIso (homMk (coherentIso.hom.map l)) :=
-      (isIso_homMk_iff_nonempty_invStruct _).2 ⟨(coherentIso.invStructHom.map l).ofEq rfl⟩
-    let isoL := asIso (homMk (coherentIso.hom.map l))
-    exact ⟨(eqToIso (congrArg SSet.HomotopyCategory.mk hq₀.symm)) ≪≫ isoL ≪≫
-      (eqToIso (congrArg SSet.HomotopyCategory.mk hq₁))⟩
-  exact ⟨q₁, hiq₁, hhom⟩
+  exact AreHomotopic.exists_extension_of_mono i q₀ hd
 
 /-- Two colimit diagrams on the same base diagram have isomorphic cone points in the homotopy
 category. -/

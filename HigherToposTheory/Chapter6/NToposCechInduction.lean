@@ -720,49 +720,10 @@ theorem AugmentedSimplicialObjectIn.exists_forget_eq_of_areHomotopic {C : SSet.{
     [C.Quasicategory] (V : AugmentedSimplicialObjectIn C) {U : SimplicialObjectIn C}
     (h : AreHomotopic V.forget U) :
     ∃ V' : AugmentedSimplicialObjectIn C, V'.forget = U ∧ AreHomotopic V V' := by
-  let A := augmentedSimplicialObjectIndex.{u}
-  let e := simplicialObjectAugmentationInclusion.{u}
-  let R := (pre e).app C
-  have hR := LeanFormalizations.Quasicategories.quasicategoryIsofibrations_pre_of_mono e C
-  obtain ⟨-, hlift⟩ := (SSet.quasicategoryIsofibrations_iff R).1 hR
-  obtain ⟨iso⟩ : Nonempty (HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C V.forget) ≅
-      HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C U)) :=
-    Quotient.exact ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h)
-  obtain ⟨k, hk₀, hk₁⟩ :=
-    LeanFormalizations.Quasicategories.exists_coherentIso_of_isomorphic_vertices iso
-  have sq : CommSq (SSet.const (SSet.functionSpaceVertexEquiv A C V)) coherentIso.sourceInclusion
-      R k := by
-    constructor
-    rw [coherentIso.sourceInclusion_eq_const, SSet.const_comp, SSet.const_comp, hk₀,
-      SSet.functionSpaceVertexEquiv_pre]
-    rfl
-  obtain ⟨⟨⟨l, hl₀, hl₁⟩⟩⟩ := hlift.sq_hasLift sq
-  obtain ⟨V', hlV'⟩ : ∃ V' : AugmentedSimplicialObjectIn C,
-      l.app (op ⦋0⦌) coherentIso.x₁ = SSet.functionSpaceVertexEquiv A C V' :=
-    ⟨_, (Equiv.apply_symm_apply _ _).symm⟩
-  have hlV : l.app (op ⦋0⦌) coherentIso.x₀ = SSet.functionSpaceVertexEquiv A C V := by
-    have := congrArg SSet.yonedaEquiv hl₀
-    rw [coherentIso.sourceInclusion_eq_const, SSet.yonedaEquiv_const, ← SSet.yonedaEquiv_symm_zero,
-      SSet.yonedaEquiv_symm_comp, Equiv.apply_symm_apply] at this
-    exact this
-  have hk1' : R.app (op ⦋0⦌) (l.app (op ⦋0⦌) coherentIso.x₁) = k.app (op ⦋0⦌) coherentIso.x₁ := by
-    rw [← hl₁]
-    rfl
-  have hV'e : e ≫ V' = U := by
-    apply (SSet.functionSpaceVertexEquiv _ C).injective
-    rw [← SSet.functionSpaceVertexEquiv_pre, ← hk₁, ← hk1', hlV']
-  have hVV' : AreHomotopic V V' := by
-    rw [areHomotopic_iff_functionSpaceIsoClass_eq]
-    apply Quotient.sound
-    change Nonempty (HomotopyCategory.mk (SSet.functionSpaceVertexEquiv A C V) ≅
-      HomotopyCategory.mk (SSet.functionSpaceVertexEquiv A C V'))
-    rw [← hlV, ← hlV']
-    let a := coherentIso.hom.map l
-    let inv := coherentIso.invStructHom.map l
-    exact ⟨⟨HomotopyCategory.homMk a, HomotopyCategory.homMk inv.inv,
-      by simpa using HomotopyCategory.homMk_comp_homMk inv.homInvId,
-      by simpa using HomotopyCategory.homMk_comp_homMk inv.invHomId⟩⟩
-  exact ⟨V', hV'e, hVV'⟩
+  have h' : AreHomotopic (simplicialObjectAugmentationInclusion ≫ V) U := by
+    simpa only [AugmentedSimplicialObjectIn.forget_eq] using h
+  simpa only [AugmentedSimplicialObjectIn.forget_eq] using
+    AreHomotopic.exists_extension_of_mono simplicialObjectAugmentationInclusion V h'
 
 /-! ### The local-equivalence step -/
 
