@@ -24,6 +24,7 @@ import HigherToposTheory.Chapter1.EnrichedDiagramPresentable
 import HigherToposTheory.Chapter1.LocalizedKanMaps
 import HigherToposTheory.Chapter1.SimplicialMappingPathComparison
 import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
+import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
 import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 import LeanFormalizations.Quasicategories.CylinderMappingFiberEquivalence
 import LeanFormalizations.Quasicategories.ExInfinityFibrant
@@ -2361,42 +2362,20 @@ private theorem isIso_toStrictHomotopyCategory_map_iff (P : Products C)
   exact (weakEquivalence_iff_localization_isIso f).symm.trans
     ((weakEquivalence_iff f).trans (weakEquivalences_iff P f))
 
-private theorem derivedInclusionComparison_isIso_of_fibrant (P : Products C)
-    (Y : StrictDiagram P) (hY : letI := modelCategory P; IsFibrant Y) :
-    IsIso ((derivedInclusionComparison P).app Y) := by
-  let := SimplicialPresheafDiagram.projectiveModelCategory C
-  let := modelCategory P
-  have := hY
-  exact (reflection_isQuillenAdjunction P).isIso_rightComparison Y
-
 /-- The inclusion preserves all weak equivalences, so its right derived functor is computed by the
 inclusion itself at every strictly product-preserving simplicial diagram. -/
 instance derivedInclusionComparison_isIso (P : Products C) :
     IsIso (derivedInclusionComparison P) := by
-  rw [NatTrans.isIso_iff_isIso_app]
-  intro Y
-  obtain ⟨Z, i, hZ, hi⟩ : ∃ (Z : StrictDiagram P) (i : Y ⟶ Z),
-      (letI := modelCategory P; IsFibrant Z) ∧
-        SimplicialPresheafDiagram.projectiveWeakEquivalences C i.hom := by
-    let := modelCategory P
-    let : CategoryWithWeakEquivalences (StrictDiagram P) :=
-      (modelCategory P).categoryWithWeakEquivalences
-    exact ⟨_, FibrantObject.HoCat.iResolutionObj Y, inferInstance,
-      (weakEquivalences_iff P _).1 ((weakEquivalence_iff _).1 inferInstance)⟩
-  have := derivedInclusionComparison_isIso_of_fibrant P Z hZ
-  have : IsIso ((toStrictHomotopyCategory P).map i) :=
-    (isIso_toStrictHomotopyCategory_map_iff P i).2 hi
-  have : IsIso ((toHomotopyCategory C).map ((inclusion P).map i)) :=
-    (isIso_toHomotopyCategory_map_iff _).2 hi
-  have sq := (derivedInclusionComparison P).naturality i
-  have : IsIso ((derivedInclusionComparison P).app Y ≫
-      (derivedInclusion P).map ((toStrictHomotopyCategory P).map i)) := by
-    change IsIso ((derivedInclusionComparison P).app Y ≫
-      (toStrictHomotopyCategory P ⋙ derivedInclusion P).map i)
-    rw [← sq]
-    change IsIso ((toHomotopyCategory C).map ((inclusion P).map i) ≫ _)
-    infer_instance
-  exact IsIso.of_isIso_comp_right _ ((derivedInclusion P).map ((toStrictHomotopyCategory P).map i))
+  let := SimplicialPresheafDiagram.projectiveModelCategory C
+  let := modelCategory P
+  have hInv : (weakEquivalences (StrictDiagram P)).IsInvertedBy
+      (inclusion P ⋙ toHomotopyCategory C) := by
+    intro X Y f hf
+    change IsIso ((toHomotopyCategory C).map ((inclusion P).map f))
+    exact (isIso_toHomotopyCategory_map_iff _).2 ((weakEquivalences_iff P f).1 hf)
+  change IsIso ((reflection_isQuillenAdjunction P).rightComparison)
+  exact Functor.isIso_of_isRightDerivedFunctor_of_inverts
+    (reflection_isQuillenAdjunction P).rightDerived _ hInv
 
 private theorem derivedAdjunction_unit_comp (P : Products C)
     {X : SimplicialPresheafDiagram C} {Y : StrictDiagram P}

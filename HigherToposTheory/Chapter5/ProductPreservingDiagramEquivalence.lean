@@ -6,6 +6,7 @@ import all HigherToposTheory.Chapter5.ProductPreservingDiagramModel
 import all HigherToposTheory.Chapter5.ProductExtensionAlpha
 import all HigherToposTheory.Chapter5.EnrichedProductExtensionCofibrancy
 import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
+import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
 import all HigherToposTheory.Chapter1.ProjectiveDiagramModel
 
 /-!
@@ -366,41 +367,19 @@ private theorem isIso_toStrictHomotopyCategory_map_iff {X Y : Diagram C} (f : X 
   exact (weakEquivalence_iff_localization_isIso f).symm.trans
     ((weakEquivalence_iff f).trans (weakEquivalences_iff f))
 
-private theorem derivedInclusionComparison_isIso_of_fibrant (Y : Diagram C)
-    (hY : letI := modelCategory (C := C); IsFibrant Y) :
-    IsIso ((derivedInclusionComparison C).app Y) := by
-  let := projectiveKanQuillenModelCategory C
-  let := modelCategory (C := C)
-  have := hY
-  exact (reflection_isQuillenAdjunction (C := C)).isIso_rightComparison Y
-
 /-- The inclusion preserves all weak equivalences, so its right derived functor is computed by the
 inclusion itself at every strictly product-preserving diagram, fibrant or not. -/
 instance derivedInclusionComparison_isIso : IsIso (derivedInclusionComparison C) := by
-  rw [NatTrans.isIso_iff_isIso_app]
-  intro Y
-  obtain ⟨Z, i, hZ, hi⟩ : ∃ (Z : Diagram C) (i : Y ⟶ Z),
-      (letI := modelCategory (C := C); IsFibrant Z) ∧
-        ∀ c, simplicialGeometricWeakEquivalences (i.hom.app c) := by
-    let := modelCategory (C := C)
-    let : CategoryWithWeakEquivalences (Diagram C) :=
-      (modelCategory (C := C)).categoryWithWeakEquivalences
-    exact ⟨_, FibrantObject.HoCat.iResolutionObj Y, inferInstance,
-      (weakEquivalences_iff _).1 ((weakEquivalence_iff _).1 inferInstance)⟩
-  have := derivedInclusionComparison_isIso_of_fibrant Z hZ
-  have : IsIso ((toStrictHomotopyCategory C).map i) :=
-    (isIso_toStrictHomotopyCategory_map_iff i).2 hi
-  have : IsIso ((toHomotopyCategory C).map ((inclusion C).map i)) :=
-    (isIso_toHomotopyCategory_map_iff _).2 hi
-  have sq := (derivedInclusionComparison C).naturality i
-  have : IsIso ((derivedInclusionComparison C).app Y ≫
-      (derivedInclusion C).map ((toStrictHomotopyCategory C).map i)) := by
-    change IsIso ((derivedInclusionComparison C).app Y ≫
-      (toStrictHomotopyCategory C ⋙ derivedInclusion C).map i)
-    rw [← sq]
-    change IsIso ((toHomotopyCategory C).map ((inclusion C).map i) ≫ _)
-    infer_instance
-  exact IsIso.of_isIso_comp_right _ ((derivedInclusion C).map ((toStrictHomotopyCategory C).map i))
+  let := projectiveKanQuillenModelCategory C
+  let := modelCategory (C := C)
+  have hInv : (weakEquivalences (Diagram C)).IsInvertedBy
+      (inclusion C ⋙ toHomotopyCategory C) := by
+    intro X Y f hf
+    change IsIso ((toHomotopyCategory C).map ((inclusion C).map f))
+    exact (isIso_toHomotopyCategory_map_iff _).2 ((weakEquivalences_iff f).1 hf)
+  change IsIso ((reflection_isQuillenAdjunction (C := C)).rightComparison)
+  exact Functor.isIso_of_isRightDerivedFunctor_of_inverts
+    (reflection_isQuillenAdjunction (C := C)).rightDerived _ hInv
 
 /-- The derived adjunct of a map out of the reflection of a cofibrant diagram. -/
 private theorem derivedAdjunction_unit_comp {X : C ⥤ SSet.{u}} {Y : Diagram C}
