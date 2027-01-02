@@ -228,30 +228,15 @@ theorem selfEnrichedTensors_pushoutCofibration [ModelCategory V]
     (hi : cofibrations V i) (hj : cofibrations V j) :
     cofibrations V P.ι := by
   let Q := Functor.PushoutObjObj.ofHasPushout (curriedTensor V) i j
-  have hleft : (((selfEnrichedTensors (V := V)).tensorBifunctor.map i).app K) =
-      (((curriedTensor V).map i).app K) := selfEnrichedTensors_coefficientMap i K
-  have hright : (((selfEnrichedTensors (V := V)).tensorBifunctor.obj X).map j) =
-      (((curriedTensor V).obj X).map j) := selfEnrichedTensors_tensorParameter_map X j
-  have hleftL : (((selfEnrichedTensors (V := V)).tensorBifunctor.map i).app L) =
-      (((curriedTensor V).map i).app L) := selfEnrichedTensors_coefficientMap i L
-  have hrightY : (((selfEnrichedTensors (V := V)).tensorBifunctor.obj Y).map j) =
-      (((curriedTensor V).obj Y).map j) := selfEnrichedTensors_tensorParameter_map Y j
-  let sq : IsPushout (((curriedTensor V).map i).app K) (((curriedTensor V).obj X).map j)
-      P.inl P.inr := by
-    rw [← hleft, ← hright]
-    exact P.isPushout
-  let e : P.pt ≅ Q.pt := sq.isoIsPushout _ _ Q.isPushout
-  have he : e.hom ≫ Q.ι = P.ι := by
-    apply sq.hom_ext
-    · rw [IsPushout.inl_isoIsPushout_hom_assoc, Q.inl_ι, ← hrightY]
-      exact P.inl_ι.symm
-    · rw [IsPushout.inr_isoIsPushout_hom_assoc, Q.inr_ι, ← hleftL]
-      exact P.inr_ι.symm
-  let ea : Arrow.mk P.ι ≅ Arrow.mk Q.ι :=
-    Arrow.isoMk e (Iso.refl _) (by
-      change e.hom ≫ Q.ι = P.ι ≫ 𝟙 _
-      rw [Category.comp_id]
-      exact he)
+  let P' := P.ofNatIso (selfEnrichedTensors_tensorBifunctorIso (V := V))
+  have hι : P'.ι = P.ι := by
+    change P.ι ≫ ((selfEnrichedTensors_tensorBifunctorIso (V := V)).hom.app Y).app L = P.ι
+    simp only [selfEnrichedTensors_tensorBifunctorIso, NatIso.ofComponents_hom_app,
+      Iso.refl_hom, Category.comp_id]
+  let ea : Arrow.mk P'.ι ≅ Arrow.mk Q.ι :=
+    Functor.PushoutObjObj.ι_iso_of_iso_left (f₁ := Arrow.mk i) (f₁' := Arrow.mk i)
+      (f₂ := Arrow.mk j) P' Q (Iso.refl _)
+  rw [← hι]
   exact ((cofibrations V).arrow_mk_iso_iff ea).2
     ((cofibration_iff _).1 (productCof (Arrow.mk i) (Arrow.mk j)
       ((cofibration_iff i).2 hi) ((cofibration_iff j).2 hj)))
