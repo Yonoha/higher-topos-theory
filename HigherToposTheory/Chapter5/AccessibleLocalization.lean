@@ -247,58 +247,39 @@ private theorem uncurry_tensorHom_comp' {X Y Z K L : SSet.{u + 1}} (f : K ⟶ (i
   rfl
 
 private theorem mapπ₀_comp_apply {X Y Z : SSet.{u + 2}} (f : X ⟶ Y) (g : Y ⟶ Z) (x : π₀ X) :
-    mapπ₀ g (mapπ₀ f x) = mapπ₀ (f ≫ g) x := by
-  obtain ⟨v, rfl⟩ := π₀.mk_surjective x
-  rfl
+    mapπ₀ g (mapπ₀ f x) = mapπ₀ (f ≫ g) x :=
+  (SSet.mapπ₀_comp_apply f g x).symm
 
 private theorem mapπ₀_comp_apply' {X Y Z : SSet.{u + 1}} (f : X ⟶ Y) (g : Y ⟶ Z) (x : π₀ X) :
-    mapπ₀ g (mapπ₀ f x) = mapπ₀ (f ≫ g) x := by
-  obtain ⟨v, rfl⟩ := π₀.mk_surjective x
-  rfl
+    mapπ₀ g (mapπ₀ f x) = mapπ₀ (f ≫ g) x :=
+  (SSet.mapπ₀_comp_apply f g x).symm
 
 private theorem mapπ₀_id_apply {X : SSet.{u + 2}} (x : π₀ X) :
-    mapπ₀ (𝟙 X) x = x := by
-  obtain ⟨v, rfl⟩ := π₀.mk_surjective x
-  rfl
+    mapπ₀ (𝟙 X) x = x :=
+  SSet.mapπ₀_id_apply x
 
 private theorem mapπ₀_id_apply' {X : SSet.{u + 1}} (x : π₀ X) :
-    mapπ₀ (𝟙 X) x = x := by
-  obtain ⟨v, rfl⟩ := π₀.mk_surjective x
-  rfl
+    mapπ₀ (𝟙 X) x = x :=
+  SSet.mapπ₀_id_apply x
 
 private theorem bijective_mapπ₀_of_homotopyInverse {X Y : SSet.{u + 1}} {f : X ⟶ Y}
     (hf : HasSimplicialHomotopyInverse f) :
-    Function.Bijective (mapπ₀ f) := by
-  obtain ⟨g, h1, h2⟩ := hf
-  have hMapEq {A B : SSet.{u + 1}} {p q : A ⟶ B} (h : Nonempty (SSet.Homotopy p q)) (x : π₀ A) :
-      mapπ₀ p x = mapπ₀ q x := by
-    obtain ⟨β⟩ := h
-    obtain ⟨v, rfl⟩ := π₀.mk_surjective x
-    change π₀.mk (p.app (op ⦋0⦌) v) = π₀.mk (q.app (op ⦋0⦌) v)
-    exact π₀.sound (Edge.ofSimplicialObjectHomotopy β.toSimplicialObjectHomotopy v)
-  refine Function.bijective_iff_has_inverse.2 ⟨mapπ₀ g, fun x ↦ ?_, fun y ↦ ?_⟩
-  · rw [mapπ₀_comp_apply' f g x, hMapEq h1 x]
-    exact mapπ₀_id_apply' x
-  · rw [mapπ₀_comp_apply' g f y, hMapEq h2 y]
-    exact mapπ₀_id_apply' y
+    Function.Bijective (mapπ₀ f) :=
+  (isIso_iff_bijective (π₀Functor.map f)).mp (simplicialGeometricWeakEquivalences_invertedBy_components f
+    (simplicialGeometricWeakEquivalences_of_homotopyInverse hf))
 
 private theorem bijective_mapπ₀_ulift {X Y : SSet.{u + 1}} (f : X ⟶ Y)
     (hf : Function.Bijective (mapπ₀ f)) :
     Function.Bijective (mapπ₀ ((SSet.uliftFunctor.{u + 2, u + 1}).map f)) := by
-  let eX : π₀ X ≃ π₀ ((SSet.uliftFunctor.{u + 2, u + 1}).obj X) :=
+  let e (Z : SSet.{u + 1}) : π₀ Z ≃ π₀ ((SSet.uliftFunctor.{u + 2, u + 1}).obj Z) :=
     { toFun := π₀.lift (fun x ↦ π₀.mk (ULift.up x)) fun _ _ e ↦
         π₀.sound (Edge.mk (ULift.up e.edge) (congrArg ULift.up e.src_eq) (congrArg ULift.up e.tgt_eq))
       invFun := π₀.lift (fun x ↦ π₀.mk x.down) fun _ _ e ↦
         π₀.sound (Edge.mk e.edge.down (congrArg ULift.down e.src_eq) (congrArg ULift.down e.tgt_eq))
       left_inv := fun x ↦ by obtain ⟨v, rfl⟩ := π₀.mk_surjective x; rfl
       right_inv := fun x ↦ by obtain ⟨v, rfl⟩ := π₀.mk_surjective x; rfl }
-  let eY : π₀ Y ≃ π₀ ((SSet.uliftFunctor.{u + 2, u + 1}).obj Y) :=
-    { toFun := π₀.lift (fun x ↦ π₀.mk (ULift.up x)) fun _ _ e ↦
-        π₀.sound (Edge.mk (ULift.up e.edge) (congrArg ULift.up e.src_eq) (congrArg ULift.up e.tgt_eq))
-      invFun := π₀.lift (fun x ↦ π₀.mk x.down) fun _ _ e ↦
-        π₀.sound (Edge.mk e.edge.down (congrArg ULift.down e.src_eq) (congrArg ULift.down e.tgt_eq))
-      left_inv := fun x ↦ by obtain ⟨v, rfl⟩ := π₀.mk_surjective x; rfl
-      right_inv := fun x ↦ by obtain ⟨v, rfl⟩ := π₀.mk_surjective x; rfl }
+  let eX := e X
+  let eY := e Y
   have hComm : mapπ₀ ((SSet.uliftFunctor.{u + 2, u + 1}).map f) ∘ eX = eY ∘ mapπ₀ f := by
     funext x
     obtain ⟨v, rfl⟩ := π₀.mk_surjective x
