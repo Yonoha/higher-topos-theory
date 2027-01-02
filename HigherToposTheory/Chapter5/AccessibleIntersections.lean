@@ -836,10 +836,9 @@ private theorem isKappaFiltered_and_isCofinal_intersectionSlice
       dsimp only [g]
       rw [pullback.condition, Category.assoc]
   have hMonoJ : Mono j := by
-    let : Mono (pullback.fst (simplicialOvercategoryProjection (SSet.const x))
-        (fullSubcategory C QAll).ι) :=
-      (IsPullback.of_hasPullback (simplicialOvercategoryProjection (SSet.const x))
-        (fullSubcategory C QAll).ι).mono_fst_of_mono
+    let p := simplicialOvercategoryProjection (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ C)
+    let : Mono (pullback.fst p (fullSubcategory C QAll).ι) :=
+      (IsPullback.of_hasPullback p (fullSubcategory C QAll).ι).mono_fst_of_mono
     exact mono_of_mono_fac hjfst
   have hYAllfilt : IsKappaFiltered YAll τ := by
     refine ⟨hYAllq, hτ, fun {L} hL p ↦ ?_⟩

@@ -1284,7 +1284,7 @@ private def relativeMatchingMap_op_arrowIso {X Y : SimplexCategoryᵒᵖ ⥤ A} 
       refine sq.of_iso' eY.op (Iso.refl _) eX.op (Iso.refl _) ?_ ?_ ?_ ?_
       · apply Quiver.Hom.unop_inj
         simpa only [Iso.op_hom, Iso.refl_hom, unop_comp, Quiver.Hom.unop_op,
-          unop_id, Category.id_comp] using hMapY
+          unop_id] using hMapY.trans (Category.id_comp _).symm
       · apply Quiver.Hom.unop_inj
         simpa only [Iso.op_hom, unop_comp, Quiver.Hom.unop_op] using hNat
       · simp

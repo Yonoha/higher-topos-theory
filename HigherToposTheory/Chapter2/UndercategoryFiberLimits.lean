@@ -116,14 +116,20 @@ def isLimit_simplicialUndercategoryStrictFiberFunctor_of_isColimit
   have hG : G = simplicialUndercategoryStrictFiberFunctor x := by
     refine CategoryTheory.Functor.ext (fun _ ↦ rfl) ?_
     intro a b f
-    simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+    let H := simplicialUndercategoryStrictFiberFunctor x
+    change G.map f = 𝟙 (H.obj a) ≫ H.map f ≫ 𝟙 (H.obj b)
+    rw [Category.id_comp, Category.comp_id]
     change ((Over.pullback x).map ((undercategoryByShape C).map f)).left =
       simplicialUndercategoryFiberRestrictTo a.unop.hom f.unop.left (Over.w f.unop) x
+    have h : f.unop.left ≫ a.unop.hom ≫ 𝟙 C = b.unop.hom := by
+      rw [Category.comp_id, Over.w]
     apply pullback.hom_ext
-    · simp only [Over.pullback_map_left, pullback.lift_fst, undercategoryByShape_map,
-        simplicialUndercategoryFiberRestrictTo, simplicialUndercategoryFiberChange_fst]
-    · simp only [Over.pullback_map_left, pullback.lift_snd,
-        simplicialUndercategoryFiberRestrictTo, simplicialUndercategoryFiberChange_snd]
+    · simp only [Over.pullback_map_left, pullback.lift_fst, undercategoryByShape_map]
+      exact (simplicialUndercategoryFiberChange_fst a.unop.hom f.unop.left (𝟙 C) h x
+        (Category.comp_id x)).symm
+    · simp only [Over.pullback_map_left, pullback.lift_snd]
+      exact (simplicialUndercategoryFiberChange_snd a.unop.hom f.unop.left (𝟙 C) h x
+        (Category.comp_id x)).symm
   -- Both underlying functors are right adjoints; the final forgetful functor is an equivalence.
   have hlim : IsLimit (G.mapCone c.op) := isLimitOfPreserves G hc.op
   exact hG ▸ hlim

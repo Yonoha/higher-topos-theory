@@ -368,8 +368,8 @@ private theorem rightConeOp_nerve_hom_ext (I : Type u) [SmallCategory I]
       | right a =>
         have hs : Subsingleton (F.obj (⟨Join.left x⟩ : A) ⟶ F.obj (⟨Join.right a⟩ : A)) := by
           rw [hobj (⟨Join.left x⟩ : A), hobj (⟨Join.right a⟩ : A)]
-          change Subsingleton (AsSmall.up.obj (op (Join.right x.unop)) ⟶
-            AsSmall.up.obj (op (Join.left a)))
+          change Subsingleton (AsSmall.up.{u, u, u + 1}.obj (op (Join.right x.unop)) ⟶
+            AsSmall.up.{u, u, u + 1}.obj (op (Join.left a)))
           exact ⟨fun p q ↦ by
             apply ULift.ext
             apply Quiver.Hom.unop_inj
@@ -381,8 +381,8 @@ private theorem rightConeOp_nerve_hom_ext (I : Type u) [SmallCategory I]
       | right b =>
         have hs : Subsingleton (F.obj (⟨Join.right a⟩ : A) ⟶ F.obj (⟨Join.right b⟩ : A)) := by
           rw [hobj (⟨Join.right a⟩ : A), hobj (⟨Join.right b⟩ : A)]
-          change Subsingleton (AsSmall.up.obj (op (Join.left a)) ⟶
-            AsSmall.up.obj (op (Join.left b)))
+          change Subsingleton (AsSmall.up.{u, u, u + 1}.obj (op (Join.left a)) ⟶
+            AsSmall.up.{u, u, u + 1}.obj (op (Join.left b)))
           exact ⟨fun p q ↦ by
             apply ULift.ext
             apply Quiver.Hom.unop_inj
