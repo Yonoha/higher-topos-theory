@@ -80,28 +80,7 @@ theorem toThickening_obj_surjective (m : ℕ) : Function.Surjective (toThickenin
   let v := stdSimplex.obj₀Equiv.{u}.symm x.as.down
   have hv : v 0 = x.as.down := stdSimplex.obj₀Equiv.{u}.apply_symm_apply x.as.down
   have hhorn : v ∈ (horn.{u} (m + 2) (Fin.last (m + 2))).obj (op ⦋0⦌) := by
-    apply (mem_horn_iff_notMem_range v _).2
-    have absent (j : Fin (m + 3)) (hj : j ≠ x.as.down) : j ∉ Set.range v := by
-      rintro ⟨i, rfl⟩
-      have hi : i = 0 := by
-        apply Fin.ext
-        have hb := i.isLt
-        change i.val < 1 at hb
-        change i.val = 0
-        omega
-      exact hj ((congrArg v hi).trans hv)
-    by_cases hx : x.as.down = 0
-    · refine ⟨1, ?_, absent 1 ?_⟩
-      · intro he
-        have he' := congrArg Fin.val he
-        change 1 = m + 2 at he'
-        omega
-      · rw [hx]
-        intro he
-        have he' := congrArg Fin.val he
-        change 1 = 0 at he'
-        omega
-    · exact ⟨0, Fin.last_pos.ne, absent 0 (Ne.symm hx)⟩
+    simp only [SSet.horn_obj_zero, Set.top_eq_univ, Set.mem_univ]
   let w : (Λ[m + 2, Fin.last (m + 2)] : SSet.{u}) _⦋0⦌ := ⟨v, hhorn⟩
   let e := coherentRealizationObjectsIso.{u}
   refine ⟨e.inv.app _ w, ?_⟩
