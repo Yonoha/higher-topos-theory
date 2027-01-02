@@ -357,24 +357,7 @@ private def cokernelShortComplexHom {X Y M N : A} {u : X ⟶ M} {v : Y ⟶ N}
 private theorem map_biprod_lift_eq_zero {F : A ⥤ B} [F.Additive]
     {X M N : A} (u : X ⟶ M) (w : X ⟶ N) (hu : F.map u = 0) (hw : F.map w = 0) :
     F.map (biprod.lift u w) = 0 := by
-  have h1 : F.map (biprod.lift u w) ≫ F.map biprod.fst = 0 := by
-    rw [← F.map_comp, biprod.lift_fst, hu]
-  have h2 : F.map (biprod.lift u w) ≫ F.map biprod.snd = 0 := by
-    rw [← F.map_comp, biprod.lift_snd, hw]
-  have hdecomp : biprod.fst ≫ biprod.inl + biprod.snd ≫ biprod.inr = 𝟙 (M ⊞ N) :=
-    biprod.total
-  calc
-    F.map (biprod.lift u w)
-      = F.map (biprod.lift u w) ≫ F.map (𝟙 (M ⊞ N)) := by simp
-    _ = F.map (biprod.lift u w) ≫
-          F.map (biprod.fst ≫ biprod.inl + biprod.snd ≫ biprod.inr) := by rw [hdecomp]
-    _ = F.map (biprod.lift u w) ≫
-          (F.map biprod.fst ≫ F.map biprod.inl + F.map biprod.snd ≫ F.map biprod.inr) := by
-            rw [F.map_add, F.map_comp, F.map_comp]
-    _ = (F.map (biprod.lift u w) ≫ F.map biprod.fst) ≫ F.map biprod.inl +
-          (F.map (biprod.lift u w) ≫ F.map biprod.snd) ≫ F.map biprod.inr := by
-            rw [Preadditive.comp_add, Category.assoc, Category.assoc]
-    _ = 0 := by rw [h1, h2, zero_comp, zero_comp, add_zero]
+  rw [biprod.lift_eq, F.map_add, F.map_comp, F.map_comp, hu, hw, zero_comp, zero_comp, add_zero]
 
 /-- Given any morphism `f : X ⟶ Y` and effacing monomorphisms `u : X ⟶ M` and `v : Y ⟶ N`,
 `effaceStep` intertwines `f`. -/
@@ -609,15 +592,9 @@ abbrev headShortComplex {X : A} (I : InjectiveResolution X) : ShortComplex A :=
 theorem shortExact_headShortComplex {X : A} (I : InjectiveResolution X) :
     (headShortComplex I).ShortExact := by
   have hker : IsLimit (KernelFork.ofι (headMap I) (headShortComplex I).zero) := by
-    refine KernelFork.IsLimit.ofι _ _ (fun s hs ↦ ?_) (fun s hs ↦ ?_) (fun s hs m hm ↦ ?_)
-    · refine I.isLimitKernelFork.lift (KernelFork.ofι s ?_)
-      rw [← HomologicalComplex.toCycles_i (K := I.cocomplex) 0 1, ← Category.assoc]
-      change (s ≫ (headShortComplex I).g) ≫ I.cocomplex.iCycles 1 = 0
-      rw [hs, zero_comp]
-    · exact I.isLimitKernelFork.fac _ WalkingParallelPair.zero
-    · refine Fork.IsLimit.hom_ext I.isLimitKernelFork ?_
-      change m ≫ headMap I = I.isLimitKernelFork.lift (KernelFork.ofι s _) ≫ headMap I
-      exact hm.trans (I.isLimitKernelFork.fac (KernelFork.ofι s _) WalkingParallelPair.zero).symm
+    exact isKernelOfComp (f := I.cocomplex.toCycles 0 1) (I.cocomplex.iCycles 1)
+      (I.cocomplex.d 0 1) I.isLimitKernelFork (headShortComplex I).zero
+      (HomologicalComplex.toCycles_i (K := I.cocomplex) 0 1)
   have hepi : Epi (I.cocomplex.toCycles 0 1) := by
     have hsc : (I.cocomplex.sc' 0 1 2).Exact := I.exact_succ 0
     have : Epi (I.cocomplex.sc' 0 1 2).toCycles := hsc.epi_toCycles
@@ -648,16 +625,10 @@ theorem shortExact_stepShortComplex {X : A} (I : InjectiveResolution X) (k : ℕ
     I.cocomplex.cyclesIsKernel (k + 1) (k + 2) (by simp)
   have hker : IsLimit (KernelFork.ofι (I.cocomplex.iCycles (k + 1))
       (stepShortComplex I k).zero) := by
-    refine KernelFork.IsLimit.ofι _ _ (fun s hs ↦ ?_) (fun s hs ↦ ?_) (fun s hs m hm ↦ ?_)
-    · refine hcyc.lift (KernelFork.ofι s ?_)
-      rw [← HomologicalComplex.toCycles_i (K := I.cocomplex) (k + 1) (k + 2), ← Category.assoc]
-      change (s ≫ (stepShortComplex I k).g) ≫ I.cocomplex.iCycles (k + 2) = 0
-      rw [hs, zero_comp]
-    · exact hcyc.fac _ WalkingParallelPair.zero
-    · refine Fork.IsLimit.hom_ext hcyc ?_
-      change m ≫ I.cocomplex.iCycles (k + 1) =
-        hcyc.lift (KernelFork.ofι s _) ≫ I.cocomplex.iCycles (k + 1)
-      exact hm.trans (hcyc.fac (KernelFork.ofι s _) WalkingParallelPair.zero).symm
+    exact isKernelOfComp (f := I.cocomplex.toCycles (k + 1) (k + 2))
+      (I.cocomplex.iCycles (k + 2)) (I.cocomplex.d (k + 1) (k + 2)) hcyc
+      (stepShortComplex I k).zero
+      (HomologicalComplex.toCycles_i (K := I.cocomplex) (k + 1) (k + 2))
   have hepi : Epi (I.cocomplex.toCycles (k + 1) (k + 2)) := by
     have hsc : (I.cocomplex.sc' (k + 1) (k + 2) (k + 3)).Exact := I.exact_succ (k + 1)
     have : Epi (I.cocomplex.sc' (k + 1) (k + 2) (k + 3)).toCycles := hsc.epi_toCycles
