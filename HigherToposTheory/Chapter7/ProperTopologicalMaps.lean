@@ -1961,74 +1961,42 @@ private abbrev rTopBoolV (b : Bool) : (nerve RTopBinaryIndex.{u} : SSet.{u + 2})
   nerveEquiv.symm (Discrete.mk (ULift.up b))
 
 private def twoDiscreteIsoNerveBoolSwapped :
-    twoDiscrete.{u + 2} ≅ nerve RTopBinaryIndex.{u} where
-  hom := coprod.desc (SSet.const (rTopBoolV true)) (SSet.const (rTopBoolV false))
-  inv :=
-    { app := fun q ↦ ↾fun c ↦
-        match (c.obj 0).as.down with
-        | true => (coprod.inl : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}).app q
-            (stdSimplex.objEquiv.symm (SimplexCategory.const q.unop ⦋0⦌ 0))
-        | false => (coprod.inr : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}).app q
-            (stdSimplex.objEquiv.symm (SimplexCategory.const q.unop ⦋0⦌ 0))
-      naturality := fun q₁ q₂ α ↦ by
-        ext c
-        have hobj : (((nerve RTopBinaryIndex.{u}).map α c).obj 0).as.down = (c.obj 0).as.down := by
-          have h := Discrete.eq_of_hom (c.map (homOfLE (Fin.zero_le (α.unop.toOrderHom 0))))
-          exact congrArg ULift.down h.symm
-        change (match (((nerve RTopBinaryIndex.{u}).map α c).obj 0).as.down with
-          | true => (coprod.inl : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}).app q₂
-              (stdSimplex.objEquiv.symm (SimplexCategory.const q₂.unop ⦋0⦌ 0))
-          | false => (coprod.inr : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}).app q₂
-              (stdSimplex.objEquiv.symm (SimplexCategory.const q₂.unop ⦋0⦌ 0))) =
-          twoDiscrete.{u + 2}.map α (match (c.obj 0).as.down with
-          | true => (coprod.inl : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}).app q₁
-              (stdSimplex.objEquiv.symm (SimplexCategory.const q₁.unop ⦋0⦌ 0))
-          | false => (coprod.inr : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}).app q₁
-              (stdSimplex.objEquiv.symm (SimplexCategory.const q₁.unop ⦋0⦌ 0)))
-        rw [hobj]
-        cases (c.obj 0).as.down with
-        | true =>
-          dsimp only
-          rw [← NatTrans.naturality_apply (coprod.inl : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2})]
-          exact congrArg _ (stdSimplex_zero_eq _ _)
-        | false =>
-          dsimp only
-          rw [← NatTrans.naturality_apply (coprod.inr : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2})]
-          exact congrArg _ (stdSimplex_zero_eq _ _) }
-  hom_inv_id := by
+    twoDiscrete.{u + 2} ≅ nerve RTopBinaryIndex.{u} := by
+  let J : ULift.{u + 2} Bool → SSet.{u + 2} := fun _ ↦ Δ[0]
+  let j : twoDiscrete.{u + 2} ≅ ∐ J :=
+    { hom := coprod.desc (Sigma.ι J (ULift.up true)) (Sigma.ι J (ULift.up false))
+      inv := Sigma.desc fun b ↦ match b.down with
+        | true => coprod.inl
+        | false => coprod.inr
+      hom_inv_id := by
+        apply coprod.hom_ext
+        · rw [coprod.inl_desc_assoc, Sigma.ι_comp_desc, Category.comp_id]
+        · rw [coprod.inr_desc_assoc, Sigma.ι_comp_desc, Category.comp_id]
+      inv_hom_id := by
+        apply Sigma.hom_ext
+        rintro ⟨b⟩
+        rw [← Category.assoc, Sigma.ι_comp_desc, Category.comp_id]
+        cases b
+        · exact coprod.inr_desc _ _
+        · exact coprod.inl_desc _ _ }
+  let e : twoDiscrete.{u + 2} ≅ nerve RTopBinaryIndex.{u} :=
+    j ≪≫ (discreteNerveIsoCoproduct (ULift.{u + 2} Bool)).symm
+  let h : twoDiscrete.{u + 2} ⟶ nerve RTopBinaryIndex.{u} :=
+    coprod.desc (SSet.const (rTopBoolV true)) (SSet.const (rTopBoolV false))
+  have hVertex (b : Bool) : SSet.const (rTopBoolV b) =
+      discreteNerveVertex (ULift.{u + 2} Bool) (ULift.up b) :=
+    (SSet.yonedaEquiv_symm_zero _).symm
+  have he : h = e.hom := by
+    change coprod.desc (SSet.const (rTopBoolV true)) (SSet.const (rTopBoolV false)) =
+      coprod.desc (Sigma.ι J (ULift.up true)) (Sigma.ι J (ULift.up false)) ≫
+        (discreteNerveIsoCoproduct (ULift.{u + 2} Bool)).inv
     apply coprod.hom_ext
-    · rw [Category.comp_id, coprod.inl_desc_assoc]
-      ext q x
-      exact congrArg ((coprod.inl : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}).app q)
-        (stdSimplex_zero_eq _ _)
-    · rw [Category.comp_id, coprod.inr_desc_assoc]
-      ext q x
-      exact congrArg ((coprod.inr : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}).app q)
-        (stdSimplex_zero_eq _ _)
-  inv_hom_id := by
-    apply NatTrans.ext
-    funext q
-    apply ConcreteCategory.hom_ext
-    intro (c : ComposableArrows RTopBinaryIndex.{u} q.unop.len)
-    refine CategoryTheory.Functor.ext ?_ (fun _ _ _ ↦ Subsingleton.elim _ _)
-    intro k
-    have hk : c.obj k = c.obj 0 :=
-      Discrete.ext (Discrete.eq_of_hom (c.map (homOfLE (Fin.zero_le k)))).symm
-    change ((coprod.desc (SSet.const (rTopBoolV true)) (SSet.const (rTopBoolV false))).app q
-      (match (c.obj 0).as.down with
-        | true => (coprod.inl : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}).app q
-            (stdSimplex.objEquiv.symm (SimplexCategory.const q.unop ⦋0⦌ 0))
-        | false => (coprod.inr : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}).app q
-            (stdSimplex.objEquiv.symm (SimplexCategory.const q.unop ⦋0⦌ 0)))).obj k = c.obj k
-    rw [hk]
-    rcases h0 : c.obj 0 with ⟨⟨b⟩⟩
-    cases b
-    · exact congrArg (fun (f : ComposableArrows RTopBinaryIndex.{u} q.unop.len) ↦ f.obj k)
-        (congrFun (congrArg (fun (η : (Δ[0] : SSet.{u + 2}) ⟶ nerve RTopBinaryIndex.{u}) ↦
-          (η.app q : _ → _)) (coprod.inr_desc (SSet.const (rTopBoolV true)) (SSet.const (rTopBoolV false)))) _)
-    · exact congrArg (fun (f : ComposableArrows RTopBinaryIndex.{u} q.unop.len) ↦ f.obj k)
-        (congrFun (congrArg (fun (η : (Δ[0] : SSet.{u + 2}) ⟶ nerve RTopBinaryIndex.{u}) ↦
-          (η.app q : _ → _)) (coprod.inl_desc (SSet.const (rTopBoolV true)) (SSet.const (rTopBoolV false)))) _)
+    · rw [coprod.inl_desc, coprod.inl_desc_assoc, discreteNerveIsoCoproduct_inv_comp_ι] <;>
+        exact hVertex true
+    · rw [coprod.inr_desc, coprod.inr_desc_assoc, discreteNerveIsoCoproduct_inv_comp_ι] <;>
+        exact hVertex false
+  exact ⟨h, e.inv, by simpa only [he] using e.hom_inv_id,
+    by simpa only [he] using e.inv_hom_id⟩
 
 private theorem horn22LeftConeIsoSquare_inl :
     simplicialJoinInl (Δ[0] : SSet.{u + 2}) (horn 2 (2 : Fin 3)) ≫
@@ -2268,19 +2236,31 @@ private lemma twoDiscreteIsoNerveBoolSwapped_inv_comp_toHorn22 :
         (rTopBoolV true) =
       (stdSimplex.δ (1 : Fin 2) ≫ SSet.horn₂₂.ι₀₂).app (op ⦋0⦌)
         (stdSimplex.obj₀Equiv.symm 0)) := by
-  have hinr : (coprod.inr : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}) ≫ twoDiscreteToHorn22 =
-      stdSimplex.δ (1 : Fin 2) ≫ SSet.horn₂₂.ι₁₂ := coprod.inr_desc _ _
-  have hinl : (coprod.inl : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}) ≫ twoDiscreteToHorn22 =
-      stdSimplex.δ (1 : Fin 2) ≫ SSet.horn₂₂.ι₀₂ := coprod.inl_desc _ _
-  exact
-    ⟨(congrFun (congrArg (fun (η : (Δ[0] : SSet.{u + 2}) ⟶ horn 2 (2 : Fin 3)) ↦
-        (η.app (op ⦋0⦌) : _ → _)) hinr)
-      (stdSimplex.objEquiv.symm (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0))).trans
-      (congrArg _ (stdSimplex_zero_eq _ _)),
-     (congrFun (congrArg (fun (η : (Δ[0] : SSet.{u + 2}) ⟶ horn 2 (2 : Fin 3)) ↦
-        (η.app (op ⦋0⦌) : _ → _)) hinl)
-      (stdSimplex.objEquiv.symm (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0))).trans
-      (congrArg _ (stdSimplex_zero_eq _ _))⟩
+  have hfalse : SSet.const (rTopBoolV false) ≫ twoDiscreteIsoNerveBoolSwapped.inv ≫
+      twoDiscreteToHorn22 = stdSimplex.δ (1 : Fin 2) ≫ SSet.horn₂₂.ι₁₂ := by
+    have h : (coprod.inr : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}) ≫
+        twoDiscreteIsoNerveBoolSwapped.hom = SSet.const (rTopBoolV false) := coprod.inr_desc _ _
+    rw [← h, Category.assoc, Iso.hom_inv_id_assoc] <;> exact coprod.inr_desc _ _
+  have htrue : SSet.const (rTopBoolV true) ≫ twoDiscreteIsoNerveBoolSwapped.inv ≫
+      twoDiscreteToHorn22 = stdSimplex.δ (1 : Fin 2) ≫ SSet.horn₂₂.ι₀₂ := by
+    have h : (coprod.inl : (Δ[0] : SSet.{u + 2}) ⟶ twoDiscrete.{u + 2}) ≫
+        twoDiscreteIsoNerveBoolSwapped.hom = SSet.const (rTopBoolV true) := coprod.inl_desc _ _
+    rw [← h, Category.assoc, Iso.hom_inv_id_assoc] <;> exact coprod.inl_desc _ _
+  have readback {v : (nerve RTopBinaryIndex.{u}) _⦋0⦌}
+      {g : (Δ[0] : SSet.{u + 2}) ⟶ horn 2 (2 : Fin 3)}
+      (h : SSet.const v ≫ twoDiscreteIsoNerveBoolSwapped.inv ≫ twoDiscreteToHorn22 = g) :
+      ((twoDiscreteIsoNerveBoolSwapped.inv ≫ twoDiscreteToHorn22).app (op ⦋0⦌) v) =
+        g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) := by
+    calc
+      _ = SSet.yonedaEquiv ((SSet.const v : (Δ[0] : SSet.{u + 2}) ⟶ _) ≫
+          twoDiscreteIsoNerveBoolSwapped.inv ≫ twoDiscreteToHorn22) := by
+        rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
+      _ = SSet.yonedaEquiv g := congrArg SSet.yonedaEquiv h
+      _ = SSet.yonedaEquiv ((𝟙 _) ≫ g) := by rw [Category.id_comp]
+      _ = _ := by
+        rw [SSet.yonedaEquiv_comp] <;>
+          exact congrArg (g.app (op ⦋0⦌)) (stdSimplex_zero_eq _ _)
+  exact ⟨readback hfalse, readback htrue⟩
 
 private structure Poset22 : Type (u + 2) where
   a : Fin 2
