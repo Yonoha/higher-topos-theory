@@ -87,15 +87,7 @@ private theorem identitySimplex_ne : identitySimplex.{u} ≠ intervalSimplex.{u}
   let a : SimplicialThickening Three.{u} := ⟨⟨0⟩⟩
   let b : SimplicialThickening Three.{u} := ⟨⟨2⟩⟩
   let p : SimplicialThickening.Path a.as b.as :=
-    { I := {a.as, b.as}
-      left_le k hk := by
-        rcases hk with rfl | rfl
-        · exact le_rfl
-        · exact (show (0 : Fin 3) ≤ 2 by decide)
-      le_right k hk := by
-        rcases hk with rfl | rfl
-        · exact (show (0 : Fin 3) ≤ 2 by decide)
-        · exact le_rfl }
+    thickeningEndpointPath a.as b.as (show (0 : Fin 3) ≤ 2 by decide)
   let I (g : EnrichedFunctor SSet.{u} (SimplicialThickening Three.{u})
       (SimplicialThickening Three.{u})) : Set Three.{u} :=
     (show SimplicialThickening.Path (g.obj a).as (g.obj b).as from
@@ -236,15 +228,7 @@ private theorem unitNerveMap_ne :
   let a : SimplicialThickening Three.{u} := ⟨⟨0⟩⟩
   let b : SimplicialThickening Three.{u} := ⟨⟨2⟩⟩
   let p : SimplicialThickening.Path a.as b.as :=
-    { I := {a.as, b.as}
-      left_le k hk := by
-        rcases hk with rfl | rfl
-        · exact le_rfl
-        · exact (show (0 : Fin 3) ≤ 2 by decide)
-      le_right k hk := by
-        rcases hk with rfl | rfl
-        · exact (show (0 : Fin 3) ≤ 2 by decide)
-        · exact le_rfl }
+    thickeningEndpointPath a.as b.as (show (0 : Fin 3) ≤ 2 by decide)
   have h02 : (⟨0⟩ : Three.{u}) ≤ ⟨2⟩ := (show (0 : Fin 3) ≤ 2 by decide)
   let q : SimplicialThickening.Path a.as b.as := SimplicialThickening.Path.Icc h02
   let X := (a ⟶[SSet.{u}] b)
