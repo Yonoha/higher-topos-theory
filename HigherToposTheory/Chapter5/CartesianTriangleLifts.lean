@@ -104,31 +104,11 @@ private theorem HasCartesianLiftsOver.of_short {X S : SSet.{u}} [S.Quasicategory
 private theorem triangleEdge_cases (e : (Δ[1] : SSet.{u}) ⟶ Δ[2]) :
     (∃ v : (Δ[0] : SSet.{u}) ⟶ Δ[2], e = stdSimplex.σ 0 ≫ v) ∨
     ∃ i : Fin 3, e = stdSimplex.δ i := by
-  by_cases he : SSet.yonedaEquiv e 0 = SSet.yonedaEquiv e 1
-  · exact Or.inl ⟨stdSimplex.δ 0 ≫ e, stdSimplex_edge_eq_of_apply_eq e he⟩
-  right
-  have h := stdSimplex.monotone_apply (SSet.yonedaEquiv e) (show (0 : Fin 2) ≤ 1 by decide)
-  let a := SSet.yonedaEquiv e 0
-  let b := SSet.yonedaEquiv e 1
-  change a ≤ b at h
-  change a ≠ b at he
-  rw [stdSimplex_edge_eq_mkOfLe e]
-  change ∃ i : Fin 3, stdSimplex.map (SimplexCategory.mkOfLe a b h) = stdSimplex.map (SimplexCategory.δ i)
-  generalize a = a' at *
-  generalize b = b' at *
-  fin_cases a' <;> fin_cases b' <;> try (exact (he rfl).elim)
-  · refine ⟨2, congrArg stdSimplex.map ?_⟩
-    ext i
-    fin_cases i <;> rfl
-  · refine ⟨1, congrArg stdSimplex.map ?_⟩
-    ext i
-    fin_cases i <;> rfl
-  · exact False.elim ((by decide : ¬ ((1 : Fin 3) ≤ 0)) h)
-  · refine ⟨0, congrArg stdSimplex.map ?_⟩
-    ext i
-    fin_cases i <;> rfl
-  · exact False.elim ((by decide : ¬ ((2 : Fin 3) ≤ 0)) h)
-  · exact False.elim ((by decide : ¬ ((2 : Fin 3) ≤ 1)) h)
+  rcases stdSimplex_two_edge_cases e with h | h | h | h
+  · exact Or.inl ⟨stdSimplex.δ 0 ≫ e, stdSimplex_edge_eq_of_apply_eq e h⟩
+  · exact Or.inr ⟨0, h⟩
+  · exact Or.inr ⟨1, h⟩
+  · exact Or.inr ⟨2, h⟩
 
 /-- The two short faces determine Cartesianness of a coCartesian fibration
 over the standard triangle. Any strict pullback presentations of the two faces

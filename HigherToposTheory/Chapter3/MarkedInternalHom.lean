@@ -52,25 +52,19 @@ namespace MarkedSSet
 /-- An edge of `Δ¹` is degenerate or the identity. -/
 private theorem edge_stdSimplex_one_cases (a : (Δ[1] : SSet.{u}) ⟶ Δ[1]) :
     (∃ x : (Δ[1] : SSet.{u}) _⦋0⦌, SSet.const x = a) ∨ a = 𝟙 _ := by
-  have h₀₁ : SSet.yonedaEquiv a 0 ≤ SSet.yonedaEquiv a 1 :=
-    (SSet.stdSimplex.asOrderHom (SSet.yonedaEquiv a)).monotone (Fin.zero_le _)
-  by_cases h : SSet.yonedaEquiv a 0 = SSet.yonedaEquiv a 1
-  · refine Or.inl ⟨SSet.stdSimplex.obj₀Equiv.symm (SSet.yonedaEquiv a 0), ?_⟩
+  rcases SimplexCategory.eq_of_one_to_one
+      (SSet.stdSimplex.objEquiv (SSet.yonedaEquiv a)) with ⟨i, hi⟩ | hi
+  · refine Or.inl ⟨SSet.stdSimplex.obj₀Equiv.symm i, ?_⟩
     apply SSet.yonedaEquiv.injective
     apply SSet.stdSimplex.ext
     intro j
-    fin_cases j
-    exacts [rfl, h]
+    change i = SSet.yonedaEquiv a j
+    exact (SimplexCategory.congr_toOrderHom_apply hi j).symm
   · refine Or.inr ?_
-    have h' : (SSet.yonedaEquiv a 0).val < (SSet.yonedaEquiv a 1).val :=
-      lt_of_le_of_ne h₀₁ (fun h'' ↦ h (Fin.ext h''))
-    have h1 := (SSet.yonedaEquiv a 1).isLt
     apply SSet.yonedaEquiv.injective
-    apply SSet.stdSimplex.ext
-    intro j
-    fin_cases j
-    · exact Fin.ext (by change (SSet.yonedaEquiv a 0).val = 0; omega)
-    · exact Fin.ext (by change (SSet.yonedaEquiv a 1).val = 1; omega)
+    apply SSet.stdSimplex.objEquiv.injective
+    rw [SSet.stdSimplex.objEquiv_yonedaEquiv_id]
+    exact hi
 
 /-- The image of every edge of `Δ¹` under a marked edge is marked. -/
 theorem stdSimplex_one_comp_mem {Z : MarkedSSet.{u}} {e : (Δ[1] : SSet.{u}) ⟶ Z.obj}

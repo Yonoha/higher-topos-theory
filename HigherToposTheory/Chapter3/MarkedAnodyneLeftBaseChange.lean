@@ -122,30 +122,23 @@ private theorem edge_two_marked_or_middle
     (e : (Δ[1] : SSet.{u}) ⟶ Δ[2]) :
     e ∈ (markSubcomplex (horn 2 (1 : Fin 3))).marked ∨
       e = stdSimplex.δ (1 : Fin 3) := by
-  let v := SSet.yonedaEquiv e
-  by_cases h : v ∈ (horn 2 (1 : Fin 3)).obj (Opposite.op ⦋1⦌)
-  · left
-    exact Or.inl ⟨SSet.yonedaEquiv.symm ⟨v, h⟩, SSet.yonedaEquiv.injective (by
-      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]; rfl)⟩
-  · right
-    have h0 : (0 : Fin 3) ∈ Set.range v := by
-      by_contra hh
-      exact h ((mem_horn_iff_notMem_range _ _).2 ⟨0, by decide, hh⟩)
-    have h2 : (2 : Fin 3) ∈ Set.range v := by
-      by_contra hh
-      exact h ((mem_horn_iff_notMem_range _ _).2 ⟨2, by decide, hh⟩)
-    have h0' : v 0 = 0 := by
-      obtain ⟨j, hj⟩ := h0
-      exact le_antisymm (hj ▸ stdSimplex.monotone_apply v (Fin.zero_le j)) (Fin.zero_le _)
-    have h2' : v 1 = 2 := by
-      obtain ⟨j, hj⟩ := h2
-      exact le_antisymm (Fin.le_last _) (hj ▸ stdSimplex.monotone_apply v (Fin.le_last j))
-    apply SSet.yonedaEquiv.injective
-    apply stdSimplex.ext
-    intro j
-    fin_cases j
-    · exact h0'
-    · exact h2'
+  rcases SimplexCategory.eq_of_one_to_two
+      (stdSimplex.objEquiv (SSet.yonedaEquiv e)) with ⟨i, hi⟩ | ⟨i, hi⟩
+  · have he : e = stdSimplex.δ i := by
+      apply SSet.yonedaEquiv.injective
+      change _ = SSet.yonedaEquiv (stdSimplex.map (SimplexCategory.δ i))
+      rw [SSet.yonedaEquiv_map, ← hi, Equiv.symm_apply_apply]
+    by_cases h : i = 1
+    · exact Or.inr (h ▸ he)
+    · exact Or.inl (Or.inl ⟨horn.ι (1 : Fin 3) i h, (horn.ι_ι _ _ _).trans he.symm⟩)
+  · let x := stdSimplex.obj₀Equiv.symm i
+    have he : SSet.const x = e := by
+      apply SSet.yonedaEquiv.injective
+      apply stdSimplex.ext
+      intro j
+      change i = SSet.yonedaEquiv e j
+      exact (SimplexCategory.congr_toOrderHom_apply hi j).symm
+    exact Or.inl (he ▸ (markSubcomplex (horn 2 (1 : Fin 3))).const_mem x)
 
 private theorem markedAnodyne_pullback_compositionGenerator
     {A B : MarkedSSet.{u}} {f : A ⟶ B} {a : A ⟶ markSubcomplex (horn 2 (1 : Fin 3))}
