@@ -606,49 +606,13 @@ theorem isInfinityTopos_sectionSpace_of_pullbackTopos
             dsimp only [D]
             exact (Subcomplex.homOfLE_ι _).trans (Category.comp_id _).symm } }
   have hCoc : IsColimit coc := by
-    have hSup : ⨆ n : ℕ, skeletonOfMono i0 n = ⊤ := iSup_skeletonOfMono i0
-    refine
-      { desc := fun s ↦
-          { app := fun d ↦ TypeCat.ofHom fun x ↦
-              (s.ι.app (d.unop.len + 1)).app d ⟨x, by
-                have := skeletonOfMono_obj_eq_top i0 (d := d.unop.len) (n := d.unop.len + 1) (Nat.lt_succ_self _)
-                change x ∈ (skeletonOfMono i0 (d.unop.len + 1)).obj (op ⦋d.unop.len⦌)
-                rw [this]; trivial⟩
-            naturality := fun d₁ d₂ φ ↦ by
-              apply ConcreteCategory.hom_ext; intro x
-              let N := max (d₁.unop.len + 1) (d₂.unop.len + 1)
-              have h1 : d₁.unop.len + 1 ≤ N := le_max_left _ _
-              have h2 : d₂.unop.len + 1 ≤ N := le_max_right _ _
-              have hw1 := ConcreteCategory.congr_hom (congr_app (s.w (homOfLE h1)) d₁)
-                ⟨x, by
-                  change x ∈ (skeletonOfMono i0 (d₁.unop.len + 1)).obj (op ⦋d₁.unop.len⦌)
-                  rw [skeletonOfMono_obj_eq_top i0 (Nat.lt_succ_self _)]; trivial⟩
-              have hw2 := ConcreteCategory.congr_hom (congr_app (s.w (homOfLE h2)) d₂)
-                ⟨K.map φ x, by
-                  change K.map φ x ∈ (skeletonOfMono i0 (d₂.unop.len + 1)).obj (op ⦋d₂.unop.len⦌)
-                  rw [skeletonOfMono_obj_eq_top i0 (Nat.lt_succ_self _)]; trivial⟩
-              have hnat := ConcreteCategory.congr_hom ((s.ι.app N).naturality φ)
-                ⟨x, by
-                  change x ∈ (skeletonOfMono i0 N).obj (op ⦋d₁.unop.len⦌)
-                  rw [skeletonOfMono_obj_eq_top i0 (Nat.lt_of_lt_of_le (Nat.lt_succ_self _) h1)]; trivial⟩
-              exact hw2.symm.trans (hnat.trans (congrArg (s.pt.map φ) hw1)) }
-        fac := fun s n ↦ by
-          ext d ⟨x, hx⟩
-          let N := max n (d.unop.len + 1)
-          have h1 : n ≤ N := le_max_left _ _
-          have h2 : d.unop.len + 1 ≤ N := le_max_right _ _
-          have hw1 := ConcreteCategory.congr_hom (congr_app (s.w (homOfLE h1)) d) ⟨x, hx⟩
-          have hw2 := ConcreteCategory.congr_hom (congr_app (s.w (homOfLE h2)) d)
-            ⟨x, by
-              change x ∈ (skeletonOfMono i0 (d.unop.len + 1)).obj (op ⦋d.unop.len⦌)
-              rw [skeletonOfMono_obj_eq_top i0 (Nat.lt_succ_self _)]; trivial⟩
-          exact hw2.symm.trans hw1
-        uniq := fun s m hm ↦ by
-          ext d x
-          exact ConcreteCategory.congr_hom (congr_app (hm (d.unop.len + 1)) d)
-            ⟨x, by
-              change x ∈ (skeletonOfMono i0 (d.unop.len + 1)).obj (op ⦋d.unop.len⦌)
-              rw [skeletonOfMono_obj_eq_top i0 (Nat.lt_succ_self _)]; trivial⟩ }
+    let hmono := (skeletonOfMono i0).monotone
+    have hLUB : IsLUB (Set.range hmono.functor.obj) ⊤ := by
+      rw [← iSup_skeletonOfMono i0]
+      exact isLUB_iSup
+    exact IsColimit.ofIsoColimit (isColimitOfPreserves SSet.Subcomplex.toSSetFunctor
+      (Preorder.colimitCoconeOfIsLUB hmono.functor hLUB).isColimit)
+      (Cocone.ext (SSet.Subcomplex.topIso K) (fun _ ↦ rfl))
   let Y : ℕᵒᵖ ⥤ SSet.{u + 1} := sectionSpaceDiagram coc p f
   let eLim : sectionSpace p f ≅ limit Y :=
     (isLimitSectionSpaceCone hCoc p f).conePointUniqueUpToIso (limit.isLimit Y)
