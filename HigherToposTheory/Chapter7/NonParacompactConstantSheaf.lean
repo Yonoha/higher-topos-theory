@@ -247,6 +247,32 @@ private theorem existsUnique_openCell_of_mem_succ_diff (n : ℕ) (z : sk[X, n + 
   subst hyx
   rfl
 
+/-- An interior cell point has only its original closed-cell chart coordinates. -/
+private theorem cellCoords_eq_of_openBall_map_eq (n : ℕ) {i j : cells[X, n]}
+    {x y : Fin n → ℝ} (hx : x ∈ ball (0 : Fin n → ℝ) 1)
+    (hy : y ∈ closedBall (0 : Fin n → ℝ) 1)
+    (hxy : RelCWComplex.map n i x = RelCWComplex.map n j y) : i = j ∧ x = y := by
+  have hyBall : y ∈ ball (0 : Fin n → ℝ) 1 := by
+    by_contra hyNotBall
+    have hySphere : y ∈ sphere (0 : Fin n → ℝ) 1 :=
+      mem_sphere_zero_iff_norm.2 (le_antisymm (mem_closedBall_zero_iff.1 hy)
+        (not_lt.1 (by simpa [mem_ball_zero_iff] using hyNotBall)))
+    have hPrev : RelCWComplex.map n i x ∈ sk[X, n] :=
+      CWComplex.cellFrontier_subset_skeletonLT (C := (Set.univ : Set X)) n j
+        ⟨y, hySphere, hxy.symm⟩
+    exact disjoint_left.1 (CWComplex.disjoint_skeletonLT_openCell
+      (C := (Set.univ : Set X)) (j := i) le_rfl) hPrev ⟨x, hx, rfl⟩
+  have hij : i = j := by
+    by_contra hne
+    exact disjoint_left.1 (CWComplex.disjoint_openCell_of_ne (C := (Set.univ : Set X))
+      (by intro h; exact hne (heq_iff_eq.1 (Sigma.mk.inj_iff.1 h).2)))
+      (⟨x, hx, rfl⟩ : RelCWComplex.map n i x ∈ CWComplex.openCell n i)
+      (⟨y, hyBall, hxy.symm⟩ : RelCWComplex.map n i x ∈ CWComplex.openCell n j)
+  subst j
+  exact ⟨rfl, (RelCWComplex.map n i).injOn
+    (by rw [RelCWComplex.source_eq]; exact hx)
+    (by rw [RelCWComplex.source_eq]; exact hyBall) hxy⟩
+
 private theorem isOpen_openCell_in_succ (n : ℕ) (i : cells[X, n]) :
     IsOpen (Set.ofPred fun z : sk[X, n + 1] ↦ z.1 ∈ CWComplex.openCell n i) := by
   rw [isOpen_classicalCWSkeleton_succ_iff]
@@ -266,16 +292,9 @@ private theorem isOpen_openCell_in_succ (n : ℕ) (i : cells[X, n]) :
           Set.ofPred (fun x : ↑(closedBall (0 : Fin n → ℝ) 1) ↦ x.1 ∈ ball (0 : Fin n → ℝ) 1) := by
         ext x
         constructor
-        · rintro ⟨z, hz, hEq⟩
-          by_contra hxNotBall
-          have hxSphere : x.1 ∈ sphere (0 : Fin n → ℝ) 1 :=
-            mem_sphere_zero_iff_norm.2 (le_antisymm (mem_closedBall_zero_iff.1 x.2)
-              (not_lt.1 (by simpa [mem_ball_zero_iff] using hxNotBall)))
-          have hSk : z.1 ∈ sk[X, n] :=
-            CWComplex.cellFrontier_subset_skeletonLT (C := (Set.univ : Set X)) n j
-              ⟨x.1, hxSphere, hEq.symm⟩
-          exact disjoint_left.1 (CWComplex.disjoint_skeletonLT_openCell
-            (C := (Set.univ : Set X)) (j := j) le_rfl) hSk hz
+        · rintro ⟨z, ⟨w, hwBall, hwEq⟩, hEq⟩
+          have hwx := (cellCoords_eq_of_openBall_map_eq X n hwBall x.2 (hwEq.trans hEq)).2
+          exact hwx ▸ hwBall
         · intro hxBall
           have hMem : RelCWComplex.map n j x.1 ∈ CWComplex.openCell n j := ⟨x.1, hxBall, rfl⟩
           have hSk : RelCWComplex.map n j x.1 ∈ sk[X, n + 1] := by
@@ -291,19 +310,8 @@ private theorem isOpen_openCell_in_succ (n : ℕ) (i : cells[X, n]) :
         ext x
         simp only [Set.mem_preimage, Set.mem_image, Set.mem_ofPred_eq, Set.mem_empty_iff_false,
           iff_false, not_exists, not_and]
-        intro z hz hEq
-        by_cases hxBall : x.1 ∈ ball (0 : Fin n → ℝ) 1
-        · exact disjoint_left.1 (CWComplex.disjoint_openCell_of_ne (C := (Set.univ : Set X))
-            (by intro h; exact hji (heq_iff_eq.1 (Sigma.mk.inj_iff.1 h).2)))
-            (⟨x.1, hxBall, hEq.symm⟩ : z.1 ∈ CWComplex.openCell n j) hz
-        · have hxSphere : x.1 ∈ sphere (0 : Fin n → ℝ) 1 :=
-            mem_sphere_zero_iff_norm.2 (le_antisymm (mem_closedBall_zero_iff.1 x.2)
-              (not_lt.1 (by simpa [mem_ball_zero_iff] using hxBall)))
-          have hSk : z.1 ∈ sk[X, n] :=
-            CWComplex.cellFrontier_subset_skeletonLT (C := (Set.univ : Set X)) n j
-              ⟨x.1, hxSphere, hEq.symm⟩
-          exact disjoint_left.1 (CWComplex.disjoint_skeletonLT_openCell
-            (C := (Set.univ : Set X)) (j := i) le_rfl) hSk hz
+        rintro z ⟨w, hwBall, hwEq⟩ hEq
+        exact hji (cellCoords_eq_of_openBall_map_eq X n hwBall x.2 (hwEq.trans hEq)).1.symm
       rw [hPre]
       exact isOpen_empty
 
@@ -360,24 +368,7 @@ private theorem isOpen_puncturedSucc (n : ℕ) : IsOpen (puncturedSucc X n) := b
           exact h1 ⟨x.1, x.2, rfl⟩
         refine ⟨⟨RelCWComplex.map n i x.1, hSk⟩, fun j hj ↦ ?_, rfl⟩
         have h0 : (0 : Fin n → ℝ) ∈ ball (0 : Fin n → ℝ) 1 := mem_ball_self zero_lt_one
-        by_cases hxBall : x.1 ∈ ball (0 : Fin n → ℝ) 1
-        · by_cases hji : j = i
-          · subst hji
-            exact hx0 ((RelCWComplex.map n j).injOn
-              (by rw [RelCWComplex.source_eq]; exact hxBall)
-              (by rw [RelCWComplex.source_eq]; exact h0) hj)
-          · exact disjoint_left.1 (CWComplex.disjoint_openCell_of_ne (C := (Set.univ : Set X))
-              (by intro h; exact hji (heq_iff_eq.1 (Sigma.mk.inj_iff.1 h).2).symm))
-              (⟨x.1, hxBall, rfl⟩ : RelCWComplex.map n i x.1 ∈ CWComplex.openCell n i)
-              (⟨0, h0, hj.symm⟩ : RelCWComplex.map n i x.1 ∈ CWComplex.openCell n j)
-        · have hxSphere : x.1 ∈ sphere (0 : Fin n → ℝ) 1 :=
-            mem_sphere_zero_iff_norm.2 (le_antisymm (mem_closedBall_zero_iff.1 x.2)
-              (not_lt.1 (by simpa [mem_ball_zero_iff] using hxBall)))
-          have hPrev : RelCWComplex.map n i x.1 ∈ sk[X, n] :=
-            CWComplex.cellFrontier_subset_skeletonLT (C := (Set.univ : Set X)) n i
-              ⟨x.1, hxSphere, rfl⟩
-          exact disjoint_left.1 (CWComplex.disjoint_skeletonLT_openCell
-            (C := (Set.univ : Set X)) (j := j) le_rfl) hPrev ⟨0, h0, hj.symm⟩
+        exact hx0 (cellCoords_eq_of_openBall_map_eq X n h0 x.2 hj.symm).2.symm
     rw [hPre]
     exact isOpen_ne.preimage continuous_subtype_val
 
@@ -485,24 +476,7 @@ private theorem continuous_radialRetractFun (n : ℕ) :
         have hzMem : (⟨RelCWComplex.map n i x.1, hSk⟩ : sk[X, n + 1]) ∈ puncturedSucc X n := by
           intro j hj
           have h0 : (0 : Fin n → ℝ) ∈ ball (0 : Fin n → ℝ) 1 := mem_ball_self zero_lt_one
-          by_cases hxBall : x.1 ∈ ball (0 : Fin n → ℝ) 1
-          · by_cases hji : j = i
-            · subst hji
-              exact hx0 ((RelCWComplex.map n j).injOn
-                (by rw [RelCWComplex.source_eq]; exact hxBall)
-                (by rw [RelCWComplex.source_eq]; exact h0) hj)
-            · exact disjoint_left.1 (CWComplex.disjoint_openCell_of_ne (C := (Set.univ : Set X))
-                (by intro h; exact hji (heq_iff_eq.1 (Sigma.mk.inj_iff.1 h).2).symm))
-                (⟨x.1, hxBall, rfl⟩ : RelCWComplex.map n i x.1 ∈ CWComplex.openCell n i)
-                (⟨0, h0, hj.symm⟩ : RelCWComplex.map n i x.1 ∈ CWComplex.openCell n j)
-          · have hxSphere : x.1 ∈ sphere (0 : Fin n → ℝ) 1 :=
-              mem_sphere_zero_iff_norm.2 (le_antisymm (mem_closedBall_zero_iff.1 x.2)
-                (not_lt.1 (by simpa [mem_ball_zero_iff] using hxBall)))
-            have hPrev : RelCWComplex.map n i x.1 ∈ sk[X, n] :=
-              CWComplex.cellFrontier_subset_skeletonLT (C := (Set.univ : Set X)) n i
-                ⟨x.1, hxSphere, rfl⟩
-            exact disjoint_left.1 (CWComplex.disjoint_skeletonLT_openCell
-              (C := (Set.univ : Set X)) (j := j) le_rfl) hPrev ⟨0, h0, hj.symm⟩
+          exact hx0 (cellCoords_eq_of_openBall_map_eq X n h0 x.2 hj.symm).2.symm
         refine ⟨⟨RelCWComplex.map n i x.1, hSk⟩,
           ⟨⟨⟨RelCWComplex.map n i x.1, hSk⟩, hzMem⟩, ?_, rfl⟩, rfl⟩
         rw [Set.mem_preimage, ← hVPre, Set.mem_preimage]
@@ -563,27 +537,8 @@ private theorem isOpen_collarNbhd (n : ℕ) : IsOpen (collarNbhd X n) := by
           exact h1 ⟨x.1, x.2, rfl⟩
         refine ⟨⟨RelCWComplex.map n i x.1, hSk⟩, fun j y hy ↦ ?_, rfl⟩
         by_cases hyBall : y.1 ∈ ball (0 : Fin n → ℝ) 1
-        · by_cases hxBall : x.1 ∈ ball (0 : Fin n → ℝ) 1
-          · by_cases hji : j = i
-            · subst hji
-              have hyx : y.1 = x.1 := (RelCWComplex.map n j).injOn
-                (by rw [RelCWComplex.source_eq]; exact hyBall)
-                (by rw [RelCWComplex.source_eq]; exact hxBall) hy
-              rwa [hyx]
-            · exfalso
-              exact disjoint_left.1 (CWComplex.disjoint_openCell_of_ne (C := (Set.univ : Set X))
-                (by intro h; exact hji (heq_iff_eq.1 (Sigma.mk.inj_iff.1 h).2)))
-                (⟨y.1, hyBall, hy⟩ : RelCWComplex.map n i x.1 ∈ CWComplex.openCell n j)
-                (⟨x.1, hxBall, rfl⟩ : RelCWComplex.map n i x.1 ∈ CWComplex.openCell n i)
-          · exfalso
-            have hxSphere : x.1 ∈ sphere (0 : Fin n → ℝ) 1 :=
-              mem_sphere_zero_iff_norm.2 (le_antisymm (mem_closedBall_zero_iff.1 x.2)
-                (not_lt.1 (by simpa [mem_ball_zero_iff] using hxBall)))
-            have hPrev : RelCWComplex.map n i x.1 ∈ sk[X, n] :=
-              CWComplex.cellFrontier_subset_skeletonLT (C := (Set.univ : Set X)) n i
-                ⟨x.1, hxSphere, rfl⟩
-            exact disjoint_left.1 (CWComplex.disjoint_skeletonLT_openCell
-              (C := (Set.univ : Set X)) (j := j) le_rfl) hPrev ⟨y.1, hyBall, hy⟩
+        · have hyx := (cellCoords_eq_of_openBall_map_eq X n hyBall x.2 hy).2
+          rwa [hyx]
         · have hyGe : 1 ≤ ‖y.1‖ := not_lt.1 (by simpa [mem_ball_zero_iff] using hyBall)
           linarith
     rw [hPre]
@@ -618,23 +573,9 @@ private theorem isOpen_openCellBall (n : ℕ) (i : cells[X, n]) {ρ : ℝ} (hρ 
         · rintro ⟨y, ⟨w, hwLt, hwEq⟩, hxEq⟩
           have hwBall : w.1 ∈ ball (0 : Fin n → ℝ) 1 := by
             rw [mem_ball_zero_iff]; linarith
-          by_cases hxBall : x.1 ∈ ball (0 : Fin n → ℝ) 1
-          · have hwx : w.1 = x.1 := (RelCWComplex.map n j).injOn
-              (by rw [RelCWComplex.source_eq]; exact hwBall)
-              (by rw [RelCWComplex.source_eq]; exact hxBall)
-              (hwEq.trans hxEq)
-            change ‖x.1‖ < ρ
-            rwa [← hwx]
-          · exfalso
-            have hxSphere : x.1 ∈ sphere (0 : Fin n → ℝ) 1 :=
-              mem_sphere_zero_iff_norm.2 (le_antisymm (mem_closedBall_zero_iff.1 x.2)
-                (not_lt.1 (by simpa [mem_ball_zero_iff] using hxBall)))
-            have hPrev : RelCWComplex.map n j x.1 ∈ sk[X, n] :=
-              CWComplex.cellFrontier_subset_skeletonLT (C := (Set.univ : Set X)) n j
-                ⟨x.1, hxSphere, rfl⟩
-            exact disjoint_left.1 (CWComplex.disjoint_skeletonLT_openCell
-              (C := (Set.univ : Set X)) (j := j) le_rfl) hPrev
-              ⟨w.1, hwBall, hwEq.trans hxEq⟩
+          have hwx := (cellCoords_eq_of_openBall_map_eq X n hwBall x.2 (hwEq.trans hxEq)).2
+          change ‖x.1‖ < ρ
+          rwa [← hwx]
         · intro hxLt
           have hSk : RelCWComplex.map n j x.1 ∈ sk[X, n + 1] := by
             have h1 : CWComplex.closedCell n j ⊆ sk[X, n + 1] := by
@@ -652,20 +593,7 @@ private theorem isOpen_openCellBall (n : ℕ) (i : cells[X, n]) {ρ : ℝ} (hρ 
         rintro y ⟨w, hwLt, hwEq⟩ hxEq
         have hwBall : w.1 ∈ ball (0 : Fin n → ℝ) 1 := by
           rw [mem_ball_zero_iff]; linarith
-        by_cases hxBall : x.1 ∈ ball (0 : Fin n → ℝ) 1
-        · exact disjoint_left.1 (CWComplex.disjoint_openCell_of_ne (C := (Set.univ : Set X))
-            (by intro h; exact hji (heq_iff_eq.1 (Sigma.mk.inj_iff.1 h).2)))
-            (⟨x.1, hxBall, hxEq.symm⟩ : y.1 ∈ CWComplex.openCell n j)
-            (⟨w.1, hwBall, hwEq⟩ : y.1 ∈ CWComplex.openCell n i)
-        · have hxSphere : x.1 ∈ sphere (0 : Fin n → ℝ) 1 :=
-            mem_sphere_zero_iff_norm.2 (le_antisymm (mem_closedBall_zero_iff.1 x.2)
-              (not_lt.1 (by simpa [mem_ball_zero_iff] using hxBall)))
-          have hPrev : RelCWComplex.map n j x.1 ∈ sk[X, n] :=
-            CWComplex.cellFrontier_subset_skeletonLT (C := (Set.univ : Set X)) n j
-              ⟨x.1, hxSphere, rfl⟩
-          exact disjoint_left.1 (CWComplex.disjoint_skeletonLT_openCell
-            (C := (Set.univ : Set X)) (j := i) le_rfl) hPrev
-            ⟨w.1, hwBall, hwEq.trans hxEq⟩
+        exact hji (cellCoords_eq_of_openBall_map_eq X n hwBall x.2 (hwEq.trans hxEq)).1.symm
       rw [hP]
       exact isOpen_empty
 
@@ -697,30 +625,10 @@ private theorem isClosed_closedCellBallUnion (n : ℕ) (ρ : cells[X, n] → ℝ
       · rintro ⟨y, ⟨i, w, hwLe, hwEq⟩, hxEq⟩
         have hwBall : w.1 ∈ ball (0 : Fin n → ℝ) 1 := by
           rw [mem_ball_zero_iff]; linarith [hρ i]
-        by_cases hxBall : x.1 ∈ ball (0 : Fin n → ℝ) 1
-        · by_cases hij : i = j
-          · subst hij
-            have hwx : w.1 = x.1 := (RelCWComplex.map n i).injOn
-              (by rw [RelCWComplex.source_eq]; exact hwBall)
-              (by rw [RelCWComplex.source_eq]; exact hxBall)
-              (hwEq.trans hxEq)
-            change ‖x.1‖ ≤ ρ i
-            rwa [← hwx]
-          · exfalso
-            exact disjoint_left.1 (CWComplex.disjoint_openCell_of_ne (C := (Set.univ : Set X))
-              (by intro h; exact hij (heq_iff_eq.1 (Sigma.mk.inj_iff.1 h).2)))
-              (⟨w.1, hwBall, hwEq⟩ : y.1 ∈ CWComplex.openCell n i)
-              (⟨x.1, hxBall, hxEq.symm⟩ : y.1 ∈ CWComplex.openCell n j)
-        · exfalso
-          have hxSphere : x.1 ∈ sphere (0 : Fin n → ℝ) 1 :=
-            mem_sphere_zero_iff_norm.2 (le_antisymm (mem_closedBall_zero_iff.1 x.2)
-              (not_lt.1 (by simpa [mem_ball_zero_iff] using hxBall)))
-          have hPrev : RelCWComplex.map n j x.1 ∈ sk[X, n] :=
-            CWComplex.cellFrontier_subset_skeletonLT (C := (Set.univ : Set X)) n j
-              ⟨x.1, hxSphere, rfl⟩
-          exact disjoint_left.1 (CWComplex.disjoint_skeletonLT_openCell
-            (C := (Set.univ : Set X)) (j := i) le_rfl) hPrev
-            ⟨w.1, hwBall, hwEq.trans hxEq⟩
+        obtain ⟨hij, hwx⟩ := cellCoords_eq_of_openBall_map_eq X n hwBall x.2 (hwEq.trans hxEq)
+        subst hij
+        change ‖x.1‖ ≤ ρ i
+        rwa [← hwx]
       · intro hxLe
         have hSk : RelCWComplex.map n j x.1 ∈ sk[X, n + 1] := by
           have h1 : CWComplex.closedCell n j ⊆ sk[X, n + 1] := by
