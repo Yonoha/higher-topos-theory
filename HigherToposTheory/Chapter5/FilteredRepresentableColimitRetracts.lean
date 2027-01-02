@@ -802,47 +802,23 @@ private def uliftRightMappingSpaceIso {C : SSet.{u}} (c d : C _⦋0⦌) :
   apply Subtype.ext
   have hnat_u (g : (Δ[n.len] : SSet.{u}) ⟶ HigherToposTheory.rightMappingSpace c d) :
       (rightMappingSpaceStdSimplexEquiv c d m.len (stdSimplex.map f.unop ≫ g)).val =
-        ((simplicialJoinStdIso.{u} m.len 0).inv ≫
-          simplicialJoinBifunctor.map (stdSimplex.map f.unop ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-          (simplicialJoinStdIso.{u} n.len 0).hom) ≫
-            (rightMappingSpaceStdSimplexEquiv c d n.len g).val := by
-    rw [rightMappingSpaceStdSimplexEquiv_val, rightMappingSpaceStdSimplexEquiv_val,
-      simplicialOvercategoryFiberHomEquiv_naturality]
-    simp only [Category.assoc, Iso.hom_inv_id_assoc]
+        stdSimplex.map (AugmentedSimplexCategory.tensorHomOf f.unop (𝟙 ⦋0⦌)) ≫
+          (rightMappingSpaceStdSimplexEquiv c d n.len g).val :=
+    rightMappingSpaceStdSimplexEquiv_naturality c d f.unop g
   have hnat_u1 (g : (Δ[n.len] : SSet.{u + 1}) ⟶
       @HigherToposTheory.rightMappingSpace (liftU.obj C) c' d') :
       (rightMappingSpaceStdSimplexEquiv c' d' m.len (stdSimplex.map f.unop ≫ g)).val =
-        ((simplicialJoinStdIso.{u + 1} m.len 0).inv ≫
-          simplicialJoinBifunctor.map (stdSimplex.map f.unop ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫
-          (simplicialJoinStdIso.{u + 1} n.len 0).hom) ≫
-            (rightMappingSpaceStdSimplexEquiv c' d' n.len g).val := by
-    rw [rightMappingSpaceStdSimplexEquiv_val, rightMappingSpaceStdSimplexEquiv_val,
-      simplicialOvercategoryFiberHomEquiv_naturality]
-    simp only [Category.assoc, Iso.hom_inv_id_assoc]
+        stdSimplex.map (AugmentedSimplexCategory.tensorHomOf f.unop (𝟙 ⦋0⦌)) ≫
+          (rightMappingSpaceStdSimplexEquiv c' d' n.len g).val :=
+    rightMappingSpaceStdSimplexEquiv_naturality c' d' f.unop g
   have hsymm_map_u (y : (HigherToposTheory.rightMappingSpace c d) _⦋n.len⦌) :
       SSet.yonedaEquiv.symm ((HigherToposTheory.rightMappingSpace c d).map f y) =
-        stdSimplex.map f.unop ≫ SSet.yonedaEquiv.symm y := by
-    apply NatTrans.ext
-    funext k
-    apply ConcreteCategory.hom_ext
-    intro s
-    change (HigherToposTheory.rightMappingSpace c d).map s.down.op
-        ((HigherToposTheory.rightMappingSpace c d).map f y) =
-      (HigherToposTheory.rightMappingSpace c d).map (f ≫ s.down.op) y
-    rw [Functor.map_comp]
-    rfl
+        stdSimplex.map f.unop ≫ SSet.yonedaEquiv.symm y :=
+    (SSet.yonedaEquiv_symm_naturality_left f.unop y).symm
   have hsymm_map_u1 (y : (@HigherToposTheory.rightMappingSpace (liftU.obj C) c' d') _⦋n.len⦌) :
       SSet.yonedaEquiv.symm ((@HigherToposTheory.rightMappingSpace (liftU.obj C) c' d').map f y) =
-        stdSimplex.map f.unop ≫ SSet.yonedaEquiv.symm y := by
-    apply NatTrans.ext
-    funext k
-    apply ConcreteCategory.hom_ext
-    intro s
-    change (@HigherToposTheory.rightMappingSpace (liftU.obj C) c' d').map s.down.op
-        ((@HigherToposTheory.rightMappingSpace (liftU.obj C) c' d').map f y) =
-      (@HigherToposTheory.rightMappingSpace (liftU.obj C) c' d').map (f ≫ s.down.op) y
-    rw [Functor.map_comp]
-    rfl
+        stdSimplex.map f.unop ≫ SSet.yonedaEquiv.symm y :=
+    (SSet.yonedaEquiv_symm_naturality_left f.unop y).symm
   have htoStd (k : ℕ) (z : (HigherToposTheory.rightMappingSpace c d) _⦋k⦌) :
       (rightMappingSpaceStdSimplexEquiv c' d' k
           (SSet.yonedaEquiv.symm (toStd k (ULift.up z)))).val =
@@ -859,21 +835,8 @@ private def uliftRightMappingSpaceIso {C : SSet.{u}} (c d : C _⦋0⦌) :
     (rightMappingSpaceStdSimplexEquiv c' d' m.len
       (SSet.yonedaEquiv.symm ((@HigherToposTheory.rightMappingSpace (liftU.obj C) c' d').map f
         (toStd n.len (ULift.up x))))).val
-  have hu := simplicialJoinStdIso_naturality.{u} f.unop (𝟙 ⦋0⦌)
-  have hu1 := simplicialJoinStdIso_naturality.{u + 1} f.unop (𝟙 ⦋0⦌)
-  rw [CategoryTheory.Functor.map_id] at hu hu1
-  have h1 : (simplicialJoinStdIso.{u} m.len 0).inv ≫
-        simplicialJoinBifunctor.map (stdSimplex.map f.unop ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-        (simplicialJoinStdIso.{u} n.len 0).hom =
-      stdSimplex.map (AugmentedSimplexCategory.tensorHomOf f.unop (𝟙 ⦋0⦌)) := by
-    rw [hu, Iso.inv_hom_id_assoc]
-  have h2 : (simplicialJoinStdIso.{u + 1} m.len 0).inv ≫
-        simplicialJoinBifunctor.map (stdSimplex.map f.unop ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫
-        (simplicialJoinStdIso.{u + 1} n.len 0).hom =
-      stdSimplex.map (AugmentedSimplexCategory.tensorHomOf f.unop (𝟙 ⦋0⦌)) := by
-    rw [hu1, Iso.inv_hom_id_assoc]
   rw [hsymm_map_u1, hnat_u1, htoStd m.len, htoStd n.len, hsymm_map_u, hnat_u,
-    h1, h2, liftU.map_comp, ← Category.assoc, ← Category.assoc]
+    liftU.map_comp, ← Category.assoc, ← Category.assoc]
   refine congrArg (· ≫ liftU.map
     (rightMappingSpaceStdSimplexEquiv c d n.len (SSet.yonedaEquiv.symm x)).val) ?_
   rw [Iso.inv_comp_eq, ← Category.assoc, ← hstd_nat, Category.assoc]
