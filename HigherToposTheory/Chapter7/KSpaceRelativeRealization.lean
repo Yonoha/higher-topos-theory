@@ -1034,8 +1034,11 @@ theorem isIso_relativeSingularPostcomp_baseChangeComparison_of_compactlyGenerate
       ((kRelativeRealization B (paracompactOpens B.toTop)).obj F))) :=
     kPullbackToTopPullback_isIso_relativeSingularPostcomp hB f
       ((kRelativeRealization B (paracompactOpens B.toTop)).obj F) U
+  let e := S.mapIso ((kOverToTopOver A).mapIso
+    ((kBaseChangeRealizationIso hB f (openFσPreimageOp p) (openFσPreimageOp_eq f)).app F))
+  have he : IsIso e.hom := inferInstance
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance
-    (@IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance
+    (@IsIso.comp_isIso _ _ _ _ _ _ _ he
       (@IsIso.comp_isIso _ _ _ _ _ _ _ h inferInstance))
 
 include hB in

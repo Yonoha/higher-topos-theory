@@ -55,8 +55,10 @@ def flatten (q : simplicialJoin T K ⟶ simplicialOvercategory z) :
 /-- A cone is limiting in the slice precisely when its reassociation is limiting. -/
 theorem isLimitDiagram_iff (q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ simplicialOvercategory z) :
     IsLimitDiagram q ↔ IsLimitDiagram (flatten z q) := by
-  simpa only [overcategoryAmbientCone_eq, overcategoryJoinDiagram_eq, flatten, assocIso] using
-    (isLimitDiagram_overcategory_iff z q)
+  have h := isLimitDiagram_overcategory_iff z q
+  rw [overcategoryAmbientCone_eq z q] at h
+  erw [overcategoryJoinDiagram_eq z q] at h
+  exact h
 
 /-- Existence in the slice follows from existence in the base for the
 joined diagram, including the chosen structure map to the base point. -/

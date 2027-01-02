@@ -81,8 +81,12 @@ theorem result_homotopy [C.Quasicategory] (l m : CylinderTargetLift a b) :
   have hq : q ≫ pullback.fst _ _ = pullback.snd _ _ := pullback.lift_fst _ _ _
   let H : SSet.Homotopy (SSet.ι₀ ≫ l.lift) (SSet.ι₀ ≫ m.lift) :=
     { h := fst B Δ[1] ≫ (a ≫ cylinderToFixedSource x y)
-      h₀ := by rw [SSet.ι₀_fst_assoc, l.source]
-      h₁ := by rw [SSet.ι₁_fst_assoc, m.source]
+      h₀ := by
+        change SSet.ι₀ ≫ fst B Δ[1] ≫ a ≫ cylinderToFixedSource x y = SSet.ι₀ ≫ l.lift
+        rw [SSet.ι₀_fst_assoc, l.source]
+      h₁ := by
+        change SSet.ι₁ ≫ fst B Δ[1] ≫ a ≫ cylinderToFixedSource x y = SSet.ι₀ ≫ m.lift
+        rw [SSet.ι₁_fst_assoc, m.source]
       rel := by
         apply SSet.hom_ext
         intro d

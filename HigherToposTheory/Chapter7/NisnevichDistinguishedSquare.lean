@@ -310,7 +310,7 @@ theorem isOpenImmersion_section_of_etale {S P : Scheme.{u}} (p : P ⟶ S) [Etale
       (@IsOpenImmersion : MorphismProperty Scheme.{u}) @Etale := by
     erw [MorphismProperty.hasOfPostcompProperty_iff_le_diagonal]
     intro X Y f hf
-    letI : Etale f := hf
+    let : Etale f := hf
     erw [MorphismProperty.diagonal_iff]
     infer_instance
   exact hcancel.of_postcomp σ p ‹Etale p› (by rw [hσ]; infer_instance)

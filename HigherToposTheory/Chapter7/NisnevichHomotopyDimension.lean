@@ -680,7 +680,8 @@ theorem sameComponent_of_relFiber_pairBoundary_nonempty {S : SSet.{v}} [S.KanCom
   obtain ⟨e, he⟩ := relFiberVertexEquiv (boundary 1).ι (pairBoundary a b) (SSet.yonedaEquiv.symm v0)
   have hface (i : Fin 2) :
       (SSet.yonedaEquiv (boundary.ι.{v} i)).val = SSet.yonedaEquiv (stdSimplex.δ i) := by
-    rw [← boundary.ι_ι i, SSet.yonedaEquiv_comp] <;> rfl
+    rw [← boundary.ι_ι i, SSet.yonedaEquiv_comp]
+    rfl
   have hEnd (i : Fin 2) :
       (stdSimplex.objEquiv (SSet.yonedaEquiv (boundary.ι.{v} i)).val).toOrderHom 0 = i.rev := by
     rw [hface]
@@ -697,14 +698,16 @@ theorem sameComponent_of_relFiber_pairBoundary_nonempty {S : SSet.{v}} [S.KanCom
     rw [← yonedaEquiv_delta_comp (1 : Fin 2) e, ← boundary.ι_ι (1 : Fin 2), Category.assoc, he,
       SSet.yonedaEquiv_comp]
     change (if (stdSimplex.objEquiv (SSet.yonedaEquiv (boundary.ι.{v} (1 : Fin 2))).val).toOrderHom
-      0 = 0 then _ else _) = _
-    simpa only [hEnd, if_pos (show (1 : Fin 2).rev = 0 from rfl)] using heval a
+      0 = 0 then a.app (op ⦋0⦌) (stdSimplex.const.{v} 0 0 (op ⦋0⦌))
+      else b.app (op ⦋0⦌) (stdSimplex.const.{v} 0 0 (op ⦋0⦌))) = _
+    simpa only [hEnd, ite_eq_left (show (1 : Fin 2).rev = 0 from rfl)] using heval a
   · change S.δ (0 : Fin 2) (SSet.yonedaEquiv e) = SSet.yonedaEquiv b
     rw [← yonedaEquiv_delta_comp (0 : Fin 2) e, ← boundary.ι_ι (0 : Fin 2), Category.assoc, he,
       SSet.yonedaEquiv_comp]
     change (if (stdSimplex.objEquiv (SSet.yonedaEquiv (boundary.ι.{v} (0 : Fin 2))).val).toOrderHom
-      0 = 0 then _ else _) = _
-    simpa only [hEnd, if_neg (show (0 : Fin 2).rev ≠ 0 by decide)] using heval b
+      0 = 0 then a.app (op ⦋0⦌) (stdSimplex.const.{v} 0 0 (op ⦋0⦌))
+      else b.app (op ⦋0⦌) (stdSimplex.const.{v} 0 0 (op ⦋0⦌))) = _
+    simpa only [hEnd, ite_eq_right (show (0 : Fin 2).rev ≠ 0 by decide)] using heval b
 
 /-! ### Section 4: The Nisnevich Vanishing Theorem -/
 
