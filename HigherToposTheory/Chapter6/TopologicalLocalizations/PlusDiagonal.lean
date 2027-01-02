@@ -90,19 +90,8 @@ theorem mappingSpaceDiagram_const_edge (a : A _⦋0⦌) {b₀ b₁ : A _⦋0⦌}
 private theorem uliftFunctor_map_lift {T B C : SSet.{v}} (a : T ⟶ B) (b : T ⟶ C) :
     (SSet.uliftFunctor.{v + 1, v}).map (lift a b) =
       lift ((SSet.uliftFunctor.{v + 1, v}).map a) ((SSet.uliftFunctor.{v + 1, v}).map b) ≫
-        Functor.LaxMonoidal.μ SSet.uliftFunctor.{v + 1, v} B C := by
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  intro s
-  apply ULift.ext
-  apply Prod.ext
-  · exact (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app
-      (Functor.Monoidal.μ_fst SSet.uliftFunctor.{v + 1, v} B C) d)
-        ⟨ULift.up (a.app d s.down), ULift.up (b.app d s.down)⟩)).symm
-  · exact (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app
-      (Functor.Monoidal.μ_snd SSet.uliftFunctor.{v + 1, v} B C) d)
-        ⟨ULift.up (a.app d s.down), ULift.up (b.app d s.down)⟩)).symm
+        Functor.LaxMonoidal.μ SSet.uliftFunctor.{v + 1, v} B C :=
+  (Functor.Monoidal.lift_μ SSet.uliftFunctor.{v + 1, v} a b).symm
 
 /-- `Map(f, z)` is postcomposition with the opposite edge in the mapping spaces of `Xᵒᵖ`. -/
 theorem representedEdge_eq {X : SSet.{v}} (z : X _⦋0⦌) {x y : X _⦋0⦌} (e : Edge x y) :

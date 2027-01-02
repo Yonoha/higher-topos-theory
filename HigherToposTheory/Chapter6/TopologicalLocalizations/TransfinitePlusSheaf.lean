@@ -79,19 +79,8 @@ theorem comp_mappingPair {S T : SSet.{v + 1}} (h : S ⟶ T)
 private theorem uliftFunctor_map_lift {T A B : SSet.{v}} (a : T ⟶ A) (b : T ⟶ B) :
     (SSet.uliftFunctor.{v + 1, v}).map (lift a b) =
       lift ((SSet.uliftFunctor.{v + 1, v}).map a) ((SSet.uliftFunctor.{v + 1, v}).map b) ≫
-        Functor.LaxMonoidal.μ SSet.uliftFunctor.{v + 1, v} A B := by
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  intro s
-  apply ULift.ext
-  apply Prod.ext
-  · exact (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app
-      (Functor.Monoidal.μ_fst SSet.uliftFunctor.{v + 1, v} A B) d)
-        ⟨ULift.up (a.app d s.down), ULift.up (b.app d s.down)⟩)).symm
-  · exact (congrArg ULift.down (ConcreteCategory.congr_hom (NatTrans.congr_app
-      (Functor.Monoidal.μ_snd SSet.uliftFunctor.{v + 1, v} A B) d)
-        ⟨ULift.up (a.app d s.down), ULift.up (b.app d s.down)⟩)).symm
+        Functor.LaxMonoidal.μ SSet.uliftFunctor.{v + 1, v} A B :=
+  (Functor.Monoidal.lift_μ SSet.uliftFunctor.{v + 1, v} a b).symm
 
 /-- The represented edge `Map(f, z)` is a value of `mappingPair`. -/
 theorem representedEdge_eq_mappingPair (z : X _⦋0⦌) (f : (Δ[1] : SSet.{v}) ⟶ X) :
