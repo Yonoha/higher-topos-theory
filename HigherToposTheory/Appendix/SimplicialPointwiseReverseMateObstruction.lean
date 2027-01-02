@@ -419,32 +419,16 @@ theorem not_subsingleton_pi1_of_homeomorph
     ¬ Subsingleton (π_ 1 X (e.symm y)) := by
   intro hsub
   apply h
-  constructor
-  intro a b
-  let ef : C(X, Y) := ⟨e, e.continuous⟩
-  let eg : C(Y, X) := ⟨e.symm, e.symm.continuous⟩
-  have hrec (z : π_ 1 Y y) :
-      homotopyGroupMap ef (e.symm y) 0 (homotopyGroupMap eg y 0 z) =
-        cast (congrArg (π_ 1 Y) (e.apply_symm_apply y).symm) z := by
-    induction z using Quotient.inductionOn with
-    | h p =>
-      have hcast :
-          ∀ {y₁ y₂ : Y} (hy : y₁ = y₂) (q : GenLoop (Fin 1) Y y₁),
-            (⟦⟨q.val, fun t ht ↦ (GenLoop.boundary q t ht).trans hy⟩⟧ : π_ 1 Y y₂) =
-              cast (congrArg (π_ 1 Y) hy) (⟦q⟧ : π_ 1 Y y₁) := by
-        rintro _ _ rfl q; rfl
-      rw [← hcast (e.apply_symm_apply y).symm p]
-      change (⟦postcomposeGenLoop ef (postcomposeGenLoop eg p)⟧ : π_ 1 Y (e (e.symm y))) = _
-      congr 1
-      apply GenLoop.ext
-      intro t
-      exact e.apply_symm_apply (p t)
-  have hcomp :
-      homotopyGroupMap ef (e.symm y) 0 (homotopyGroupMap eg y 0 a) =
-        homotopyGroupMap ef (e.symm y) 0 (homotopyGroupMap eg y 0 b) :=
-    congrArg (homotopyGroupMap ef (e.symm y) 0) (Subsingleton.elim _ _)
-  rw [hrec a, hrec b] at hcomp
-  exact (cast_inj _).1 hcomp
+  have hY : (e : C(X, Y)).comp e.symm = ContinuousMap.id Y :=
+    e.toContinuousMap_comp_symm
+  have hcomp : Function.Injective (homotopyGroupMap
+      ((e : C(X, Y)).comp e.symm) y 0) := by
+    rw [hY]
+    exact ((isWeakHomotopyEquivalence_id Y).2 y 0).injective
+  rw [homotopyGroupMap_comp] at hcomp
+  have hinj : Function.Injective (homotopyGroupMap (e.symm : C(Y, X)) y 0) :=
+    Function.Injective.of_comp (g := homotopyGroupMap (e.symm : C(Y, X)) y 0) hcomp
+  exact ⟨fun a b ↦ hinj (Subsingleton.elim _ _)⟩
 
 /-- The fundamental group `π₁(AddCircle (1 : ℝ), 0)` is nontrivial, witnessed by the winding
 numbers `0` and `1` of `AddCircle.zsmulLoop 1 0 0` and `AddCircle.zsmulLoop 1 0 1`. -/
