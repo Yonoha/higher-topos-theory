@@ -639,51 +639,33 @@ theorem isTruncatedMorphism_pairing_app_zero {C : SSet.{u}} [C.Quasicategory]
     change (π ≫ arrowEndpoint C 1).app (op ⦋0⦌) a₀ = e
     rw [hπ1, V.decalageTransformation_comp_arrowEndpoint_one]
     rfl
-  have hρt : (arrowEndpoint C 1).app (op ⦋0⦌) (ρ.app (op ⦋0⦌) a₀) = e := by
-    change (ρ ≫ arrowEndpoint C 1).app (op ⦋0⦌) a₀ = e
-    rw [hρ1, V.decalageToZero_comp_arrowEndpoint_one]
+  let atZero (q : augmentedSimplicialObjectIndex.{u} ⟶ C) : C _⦋0⦌ :=
+    q.app (op ⦋0⦌) a₀
+  have hShiftSource : atZero V.decalage = SSet.yonedaEquiv (V.forget.degree 1) := by
+    change V.app _ ((nerveMap augmentedShift).app _ a₀) = _
+    rw [nerveMap_augmentedShift_augmentedSimplexVertex]
+    rfl
+  have hZeroTarget :
+      atZero (SSet.const (V.decalage.app (op ⦋0⦌) augmentedEmptyVertex)) = e := by
+    dsimp only [atZero]
     simp only [SSet.const_app, Opposite.unop_op, SimplexCategory.const_eq_id, op_id,
       TypeCat.ofHom_apply, CategoryTheory.Functor.map_id_apply]
     change V.app _ ((nerveMap augmentedShift).app _ augmentedEmptyVertex) = _
     rw [nerveMap_augmentedShift_augmentedEmptyVertex]
     rfl
-  have hγs : (arrowEndpoint C 0).app (op ⦋0⦌) (γ.app (op ⦋0⦌) a₀) =
-      SSet.yonedaEquiv (V.forget.degree 1) := by
-    change (γ ≫ arrowEndpoint C 0).app (op ⦋0⦌) a₀ = _
-    rw [hγ0, V.decalageTransformation_comp_arrowEndpoint_zero]
-    change V.app _ ((nerveMap augmentedShift).app _ a₀) = _
-    rw [nerveMap_augmentedShift_augmentedSimplexVertex]
-    rfl
+  have hρt := (congrArg atZero (hρ1.trans V.decalageToZero_comp_arrowEndpoint_one)).trans hZeroTarget
+  have hγs := (congrArg atZero (hγ0.trans V.decalageTransformation_comp_arrowEndpoint_zero)).trans hShiftSource
   have hγt : (arrowEndpoint C 1).app (op ⦋0⦌) (γ.app (op ⦋0⦌) a₀) = x := by
     change (γ ≫ arrowEndpoint C 1).app (op ⦋0⦌) a₀ = x
     rw [hγ1]
     exact (hsrc hxa).symm
-  have hαs : (arrowEndpoint C 0).app (op ⦋0⦌) (V.decalageTransformation.app (op ⦋0⦌) a₀) =
-      SSet.yonedaEquiv (V.forget.degree 1) := by
-    change (V.decalageTransformation ≫ arrowEndpoint C 0).app (op ⦋0⦌) a₀ = _
-    rw [V.decalageTransformation_comp_arrowEndpoint_zero]
-    change V.app _ ((nerveMap augmentedShift).app _ a₀) = _
-    rw [nerveMap_augmentedShift_augmentedSimplexVertex]
-    rfl
+  have hαs := (congrArg atZero V.decalageTransformation_comp_arrowEndpoint_zero).trans hShiftSource
   have hαt : (arrowEndpoint C 1).app (op ⦋0⦌) (V.decalageTransformation.app (op ⦋0⦌) a₀) = e := by
-    change (V.decalageTransformation ≫ arrowEndpoint C 1).app (op ⦋0⦌) a₀ = _
+    change (V.decalageTransformation ≫ arrowEndpoint C 1).app (op ⦋0⦌) a₀ = e
     rw [V.decalageTransformation_comp_arrowEndpoint_one]
     rfl
-  have hβs : (arrowEndpoint C 0).app (op ⦋0⦌) (V.decalageToZero.app (op ⦋0⦌) a₀) =
-      SSet.yonedaEquiv (V.forget.degree 1) := by
-    change (V.decalageToZero ≫ arrowEndpoint C 0).app (op ⦋0⦌) a₀ = _
-    rw [V.decalageToZero_comp_arrowEndpoint_zero]
-    change V.app _ ((nerveMap augmentedShift).app _ a₀) = _
-    rw [nerveMap_augmentedShift_augmentedSimplexVertex]
-    rfl
-  have hβt : (arrowEndpoint C 1).app (op ⦋0⦌) (V.decalageToZero.app (op ⦋0⦌) a₀) = e := by
-    change (V.decalageToZero ≫ arrowEndpoint C 1).app (op ⦋0⦌) a₀ = _
-    rw [V.decalageToZero_comp_arrowEndpoint_one]
-    simp only [SSet.const_app, Opposite.unop_op, SimplexCategory.const_eq_id, op_id,
-      TypeCat.ofHom_apply, CategoryTheory.Functor.map_id_apply]
-    change V.app _ ((nerveMap augmentedShift).app _ augmentedEmptyVertex) = _
-    rw [nerveMap_augmentedShift_augmentedEmptyVertex]
-    rfl
+  have hβs := (congrArg atZero V.decalageToZero_comp_arrowEndpoint_zero).trans hShiftSource
+  have hβt := (congrArg atZero V.decalageToZero_comp_arrowEndpoint_one).trans hZeroTarget
   have hc : c = t := by
     rw [← hsq.corners.2.2.2]
     change ev.app (op ⦋0⦌) (S.app (op ⦋0⦌) (squareShapeVertex 1 1)) = t
