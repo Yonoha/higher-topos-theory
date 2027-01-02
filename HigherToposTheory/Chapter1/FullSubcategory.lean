@@ -77,10 +77,20 @@ theorem mem_fullSubcategory_obj_one {C : SSet.{u}} (P : ObjectProperty C.Homotop
   · intro h
     exact ⟨h (SimplexCategory.δ 1), h (SimplexCategory.δ 0)⟩
   · rintro ⟨h₀, h₁⟩ v
-    obtain ⟨i, rfl⟩ := SimplexCategory.exists_eq_const_of_zero v
-    fin_cases i
-    · rwa [← SimplexCategory.δ_one_eq_const]
-    · rwa [← SimplexCategory.δ_zero_eq_const]
+    obtain ⟨i, hi⟩ : ∃ i : Fin 2, v = SimplexCategory.const ⦋0⦌ ⦋1⦌ i :=
+      SimplexCategory.exists_eq_const_of_zero v
+    have hcases : i = 0 ∨ i = 1 := by omega
+    rcases hcases with h | h
+    · have hv : v = SimplexCategory.δ (1 : Fin 2) :=
+        hi.trans ((congrArg (SimplexCategory.const ⦋0⦌ ⦋1⦌) h).trans
+          SimplexCategory.δ_one_eq_const.symm)
+      exact Eq.mpr (congrArg
+        (fun w : ⦋0⦌ ⟶ ⦋1⦌ ↦ P (SSet.HomotopyCategory.mk (C.map w.op e))) hv) h₀
+    · have hv : v = SimplexCategory.δ (0 : Fin 2) :=
+        hi.trans ((congrArg (SimplexCategory.const ⦋0⦌ ⦋1⦌) h).trans
+          SimplexCategory.δ_zero_eq_const.symm)
+      exact Eq.mpr (congrArg
+        (fun w : ⦋0⦌ ⟶ ⦋1⦌ ↦ P (SSet.HomotopyCategory.mk (C.map w.op e))) hv) h₁
 
 /-- A map lands in a full subcomplex if its vertex map lands in that subcomplex. -/
 theorem range_le_fullSubcategory_of_vertices {K C : SSet.{u}}
