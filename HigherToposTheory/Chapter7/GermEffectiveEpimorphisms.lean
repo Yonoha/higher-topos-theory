@@ -89,59 +89,7 @@ theorem areHomotopic_transformationEdge_of_isColimitDiagram {K : SSet.{u + 1}}
     (h₀' : IsColimitDiagram (ι₀ ≫ Q')) (h₁' : IsColimitDiagram (ι₁ ≫ Q')) :
     AreHomotopic (transformationEdge Q (simplicialRightConeVertex K))
       (transformationEdge Q' (simplicialRightConeVertex K)) := by
-  have := mono_whiskerRight_rightConeDiagram K
-  obtain ⟨R, hR, hQR⟩ := exists_homotopic_extension
-    (simplicialRightConeDiagram.app K ▷ (Δ[1] : SSet.{u + 1})) Q h
-  refine (hQR.comp_left (lift (SSet.const (simplicialRightConeVertex K))
-    (𝟙 (Δ[1] : SSet.{u + 1})))).trans ?_
-  replace h₀ := (isColimitDiagram_iff_of_areHomotopic (hQR.comp_left _)).1 h₀
-  replace h₁ := (isColimitDiagram_iff_of_areHomotopic (hQR.comp_left _)).1 h₁
-  -- Both transformations are cones in the category of arrows.
-  let T (S : simplicialRightCone K ⊗ (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u}) :
-      simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u} :=
-    curry ((β_ Δ[1] (simplicialRightCone K)).hom ≫ S)
-  have hT (S : simplicialRightCone K ⊗ (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u})
-      (hS₀ : IsColimitDiagram (ι₀ ≫ S)) (hS₁ : IsColimitDiagram (ι₁ ≫ S)) :
-      IsColimitDiagram (T S) := by
-    refine (isColimitDiagram_functorSpaces_iff _).2 fun i ↦ ?_
-    obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective i
-    have h : T S ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm i) spaces.{u} =
-        lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ S := by
-      refine (comp_evalAtVertex _ _).trans ?_
-      rw [uncurry_curry, ← Category.assoc, lift_braiding_hom]
-    fin_cases i
-    · exact h ▸ hS₀
-    · exact h ▸ hS₁
-  have hbase :
-      simplicialRightConeDiagram.app K ≫ T R = simplicialRightConeDiagram.app K ≫ T Q' := by
-    refine (curry_natural_left _ _).symm.trans
-      (Eq.trans (congrArg curry ?_) (curry_natural_left _ _))
-    rw [BraidedCategory.braiding_naturality_right_assoc,
-      BraidedCategory.braiding_naturality_right_assoc]
-    exact congrArg (_ ≫ ·) hR
-  have hapex (S : simplicialRightCone K ⊗ (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u}) :
-      SSet.yonedaEquiv (simplicialRightConePoint.app K ≫ T S) = SSet.functionSpaceVertexEquiv _ _
-        (transformationEdge S (simplicialRightConeVertex K)) := by
-    apply SSet.yonedaEquiv.symm.injective
-    rw [Equiv.symm_apply_apply]
-    apply uncurry_injective
-    refine Eq.trans ?_ (uncurry_functionSpaceVertex _).symm
-    rw [uncurry_natural_left, uncurry_curry, transformationEdge, ← Category.assoc, ← Category.assoc]
-    refine congrArg (· ≫ S) (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_)
-    · rw [Category.assoc, braiding_hom_fst, whiskerLeft_snd, Category.assoc, lift_fst,
-        SSet.comp_const]
-      have h : simplicialRightConePoint.app K = SSet.const (simplicialRightConeVertex K) :=
-        SSet.yonedaEquiv.injective (SSet.yonedaEquiv_const _).symm
-      exact (congrArg (snd _ _ ≫ ·) h).trans (SSet.comp_const _ _)
-    · rw [Category.assoc, braiding_hom_snd, whiskerLeft_fst, Category.assoc, lift_snd,
-        Category.comp_id]
-  have : ((ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u}).Quasicategory :=
-    functorSimplicialSet_quasicategory _ _
-  obtain ⟨i⟩ := colimit_apices_iso hbase (hT R h₀ h₁) (hT Q' h₀' h₁')
-  rw [hapex, hapex] at i
-  rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
-    functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
-  exact ⟨i⟩
+  exact areHomotopic_rightConeTransformationEdges_of_isColimitDiagram h h₀ h₁ h₀' h₁'
 
 /-! ### Path components of filtered colimits -/
 

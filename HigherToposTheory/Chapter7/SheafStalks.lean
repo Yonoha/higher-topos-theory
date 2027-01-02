@@ -136,19 +136,21 @@ private theorem mono_whiskerRight_rightConeDiagram (K : SSet.{u}) :
 
 /-- **Maps of colimits are determined up to equivalence.** Let `Q` and `Q'` be transformations
 between colimit cones of spaces. If their restrictions to the bases of the cones are equivalent,
-then the edges at the cone points are equivalences at the same time. -/
-theorem isEquivalenceEdge_transformationEdge_iff_of_isColimitDiagram {K : SSet.{u + 1}}
+then so are the edges at the cone points, as objects of `Fun(Δ¹, spaces)`. This is the common
+argument for stalk and germ transformations. -/
+theorem areHomotopic_rightConeTransformationEdges_of_isColimitDiagram {K : SSet.{u + 1}}
     [FunctorToTypes.Small.{u} K] {Q Q' : simplicialRightCone K ⊗ (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u}}
     (h : AreHomotopic (simplicialRightConeDiagram.app K ▷ Δ[1] ≫ Q)
       (simplicialRightConeDiagram.app K ▷ Δ[1] ≫ Q'))
     (h₀ : IsColimitDiagram (ι₀ ≫ Q)) (h₁ : IsColimitDiagram (ι₁ ≫ Q))
     (h₀' : IsColimitDiagram (ι₀ ≫ Q')) (h₁' : IsColimitDiagram (ι₁ ≫ Q')) :
-    IsEquivalenceEdge (transformationEdge Q (simplicialRightConeVertex K)) ↔
-      IsEquivalenceEdge (transformationEdge Q' (simplicialRightConeVertex K)) := by
+    AreHomotopic (transformationEdge Q (simplicialRightConeVertex K))
+      (transformationEdge Q' (simplicialRightConeVertex K)) := by
   have := mono_whiskerRight_rightConeDiagram K
   obtain ⟨R, hR, hQR⟩ := exists_homotopic_extension
     (simplicialRightConeDiagram.app K ▷ (Δ[1] : SSet.{u + 1})) Q h
-  refine (isEquivalenceEdge_iff_of_areHomotopic (hQR.comp_left _)).trans ?_
+  refine (hQR.comp_left (lift (SSet.const (simplicialRightConeVertex K))
+    (𝟙 (Δ[1] : SSet.{u + 1})))).trans ?_
   replace h₀ := (isColimitDiagram_iff_of_areHomotopic (hQR.comp_left _)).1 h₀
   replace h₁ := (isColimitDiagram_iff_of_areHomotopic (hQR.comp_left _)).1 h₁
   -- Both transformations are cones in the category of arrows.
@@ -194,10 +196,23 @@ theorem isEquivalenceEdge_transformationEdge_iff_of_isColimitDiagram {K : SSet.{
     functorSimplicialSet_quasicategory _ _
   obtain ⟨i⟩ := colimit_apices_iso hbase (hT R h₀ h₁) (hT Q' h₀' h₁')
   rw [hapex, hapex] at i
-  refine isEquivalenceEdge_iff_of_areHomotopic ?_
   rw [AreHomotopic, functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
     functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
   exact ⟨i⟩
+
+/-- **Maps of colimits are determined up to equivalence.** Let `Q` and `Q'` be transformations
+between colimit cones of spaces. If their restrictions to the bases of the cones are equivalent,
+then the edges at the cone points are equivalences at the same time. -/
+theorem isEquivalenceEdge_transformationEdge_iff_of_isColimitDiagram {K : SSet.{u + 1}}
+    [FunctorToTypes.Small.{u} K] {Q Q' : simplicialRightCone K ⊗ (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u}}
+    (h : AreHomotopic (simplicialRightConeDiagram.app K ▷ Δ[1] ≫ Q)
+      (simplicialRightConeDiagram.app K ▷ Δ[1] ≫ Q'))
+    (h₀ : IsColimitDiagram (ι₀ ≫ Q)) (h₁ : IsColimitDiagram (ι₁ ≫ Q))
+    (h₀' : IsColimitDiagram (ι₀ ≫ Q')) (h₁' : IsColimitDiagram (ι₁ ≫ Q')) :
+    IsEquivalenceEdge (transformationEdge Q (simplicialRightConeVertex K)) ↔
+      IsEquivalenceEdge (transformationEdge Q' (simplicialRightConeVertex K)) := by
+  exact isEquivalenceEdge_iff_of_areHomotopic
+    (areHomotopic_rightConeTransformationEdges_of_isColimitDiagram h h₀ h₁ h₀' h₁')
 
 /-! ### Edges of functor categories -/
 
