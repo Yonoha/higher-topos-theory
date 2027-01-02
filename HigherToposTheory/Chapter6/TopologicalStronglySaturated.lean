@@ -653,35 +653,15 @@ private theorem rightMappingSpace_edge_homMk_eq {X : SSet.{u}} [X.Quasicategory]
     have hnat' : simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
         (simplicialJoinStdIso.{u} 1 0).hom =
         (simplicialJoinStdIso.{u} 0 0).hom ≫ stdSimplex.δ i.castSucc := by
-      apply stdSimplex_hom_ext
-      intro v
-      rcases simplicialJoin_vertex_mem_range (Δ[0] : SSet.{u}) Δ[0] v with ⟨k, rfl⟩ | ⟨w, rfl⟩
-      · rw [stdSimplex_zero_vertex_eq k]
-        change (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫
-          simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 Δ[0]) ≫
-          (simplicialJoinStdIso.{u} 1 0).hom).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
-          (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫
-          (simplicialJoinStdIso.{u} 0 0).hom ≫ stdSimplex.δ i.castSucc).app (op ⦋0⦌)
-            (stdSimplex.obj₀Equiv.symm 0)
-        rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc, simplicialJoinStdIso_inl,
-          ← Category.assoc, simplicialJoinStdIso_inl]
-        refine congrArg (fun f : (Δ[0] : SSet.{u}) ⟶ Δ[2] ↦ f.app (op ⦋0⦌) _) ?_
-        apply SSet.yonedaEquiv.injective
-        apply stdSimplex.ext
-        intro j; fin_cases i <;> fin_cases j <;> rfl
-      · rw [stdSimplex_zero_vertex_eq w]
-        change (simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫
-          simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 Δ[0]) ≫
-          (simplicialJoinStdIso.{u} 1 0).hom).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
-          (simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫
-          (simplicialJoinStdIso.{u} 0 0).hom ≫ stdSimplex.δ i.castSucc).app (op ⦋0⦌)
-            (stdSimplex.obj₀Equiv.symm 0)
-        rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp, simplicialJoinStdIso_inr,
-          ← Category.assoc, simplicialJoinStdIso_inr]
-        refine congrArg (fun f : (Δ[0] : SSet.{u}) ⟶ Δ[2] ↦ f.app (op ⦋0⦌) _) ?_
-        apply SSet.yonedaEquiv.injective
-        apply stdSimplex.ext
-        intro j; fin_cases i <;> fin_cases j <;> rfl
+      have hmap : stdSimplex.map (AugmentedSimplexCategory.tensorHomOf (SimplexCategory.δ i) (𝟙 ⦋0⦌)) =
+          (stdSimplex.δ i.castSucc : (Δ[1] : SSet.{u}) ⟶ Δ[2]) := by
+        rw [CosimplicialObject.δ]
+        congr 1
+        ext j : 3
+        fin_cases i <;> fin_cases j <;> rfl
+      have h := simplicialJoinStdIso_naturality.{u} (SimplexCategory.δ i) (𝟙 ⦋0⦌)
+      rw [CategoryTheory.Functor.map_id, hmap] at h
+      exact h
     have hjoin : stdSimplex.δ i.castSucc ≫ (simplicialJoinStdIso.{u} 1 0).inv =
         (simplicialJoinStdIso.{u} 0 0).inv ≫
           simplicialJoinBifunctor.map (stdSimplex.δ i ×ₘ 𝟙 (Δ[0] : SSet.{u})) := by
@@ -689,14 +669,10 @@ private theorem rightMappingSpace_edge_homMk_eq {X : SSet.{u}} [X.Quasicategory]
       rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc, hnat', Iso.inv_hom_id_assoc]
     rw [← Category.assoc, hjoin, Category.assoc, ← rightMappingSpaceHomEquiv_naturality, hp]
     exact (Equiv.symm_apply_apply SSet.yonedaEquiv _).symm
-  have hδ₁ : stdSimplex.δ (1 : Fin 2) ≫ SSet.yonedaEquiv.symm e.edge = SSet.yonedaEquiv.symm p₀ := by
-    apply SSet.yonedaEquiv.injective
-    rw [SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-    exact e.src_eq
-  have hδ₀ : stdSimplex.δ (0 : Fin 2) ≫ SSet.yonedaEquiv.symm e.edge = SSet.yonedaEquiv.symm p₁ := by
-    apply SSet.yonedaEquiv.injective
-    rw [SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-    exact e.tgt_eq
+  have hδ₁ : stdSimplex.δ (1 : Fin 2) ≫ SSet.yonedaEquiv.symm e.edge = SSet.yonedaEquiv.symm p₀ :=
+    e.δ_one_yonedaEquiv_symm
+  have hδ₀ : stdSimplex.δ (0 : Fin 2) ≫ SSet.yonedaEquiv.symm e.edge = SSet.yonedaEquiv.symm p₁ :=
+    e.δ_zero_yonedaEquiv_symm
   have hface₁ : stdSimplex.δ (1 : Fin 3) ≫ σ = SSet.yonedaEquiv.symm (rightMappingSpaceEdge p₀).edge :=
     hd_side 1 p₀ hδ₁
   have hface₀ : stdSimplex.δ (0 : Fin 3) ≫ σ = SSet.yonedaEquiv.symm (rightMappingSpaceEdge p₁).edge :=
