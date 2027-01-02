@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter5.FullFactorizationSystem
+import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
 import all HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
@@ -126,41 +127,21 @@ private def downLiftedEdge {X : SSet.{u}} {x y : X _⦋0⦌}
     (e : (Lift.{u, v}.obj X).Edge (ULift.up x) (ULift.up y)) : X.Edge x y :=
   SSet.Edge.mk e.edge.down (congrArg ULift.down e.src_eq) (congrArg ULift.down e.tgt_eq)
 
-private def downLiftedComp {X : SSet.{u}} {x y z : X _⦋0⦌}
-    {f : (Lift.{u, v}.obj X).Edge (ULift.up x) (ULift.up y)}
-    {g : (Lift.{u, v}.obj X).Edge (ULift.up y) (ULift.up z)}
-    {h : (Lift.{u, v}.obj X).Edge (ULift.up x) (ULift.up z)}
-    (σ : SSet.Edge.CompStruct f g h) :
-    SSet.Edge.CompStruct (downLiftedEdge f) (downLiftedEdge g) (downLiftedEdge h) :=
-  SSet.Edge.CompStruct.mk σ.simplex.down (congrArg ULift.down σ.d₂)
-    (congrArg ULift.down σ.d₀) (congrArg ULift.down σ.d₁)
-
-private theorem downLiftedEdge_id {X : SSet.{u}} (x : X _⦋0⦌) :
-    downLiftedEdge (SSet.Edge.id (X := Lift.{u, v}.obj X) (ULift.up x)) = SSet.Edge.id x :=
-  SSet.Edge.ext rfl
-
 private theorem isIso_homMk_downLiftedEdge {X : SSet.{u}} [(Lift.{u, v}.obj X).Quasicategory]
     {x y : X _⦋0⦌} (e : (Lift.{u, v}.obj X).Edge (ULift.up x) (ULift.up y))
     (he : IsIso (SSet.HomotopyCategory.homMk e)) :
     IsIso (SSet.HomotopyCategory.homMk (downLiftedEdge e)) := by
-  obtain ⟨i⟩ := (isIso_homMk_iff_nonempty_invStruct e).1 he
-  refine ⟨⟨SSet.HomotopyCategory.homMk (downLiftedEdge i.inv), ?_, ?_⟩⟩
-  · rw [SSet.HomotopyCategory.homMk_comp_homMk (downLiftedComp i.homInvId),
-      downLiftedEdge_id, SSet.HomotopyCategory.homMk_id]
-  · rw [SSet.HomotopyCategory.homMk_comp_homMk (downLiftedComp i.invHomId),
-      downLiftedEdge_id, SSet.HomotopyCategory.homMk_id]
+  letI : IsIso (SSet.HomotopyCategory.homMk e) := he
+  have h := Functor.map_isIso (homotopyCategoryULiftDown.{v} X)
+    (SSet.HomotopyCategory.homMk e)
+  rw [homotopyCategoryULiftDown_map] at h
+  exact h
 
 private theorem homotopyIso_of_lifted {X : SSet.{u}} [X.Quasicategory]
     {x y : X _⦋0⦌} (i : SSet.HomotopyCategory.mk (X := Lift.{u, v}.obj X) (ULift.up x) ≅
       SSet.HomotopyCategory.mk (ULift.up y)) :
-    Nonempty (SSet.HomotopyCategory.mk x ≅ SSet.HomotopyCategory.mk y) := by
-  let : (Lift.{u, v}.obj X).Quasicategory := (quasicategory_ulift_iff X).2 inferInstance
-  obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom i.hom
-  have he' : IsIso (SSet.HomotopyCategory.homMk e) := by
-    rw [he]
-    exact ⟨⟨i.inv, i.hom_inv_id, i.inv_hom_id⟩⟩
-  let := isIso_homMk_downLiftedEdge e he'
-  exact ⟨asIso (SSet.HomotopyCategory.homMk (downLiftedEdge e))⟩
+    Nonempty (SSet.HomotopyCategory.mk x ≅ SSet.HomotopyCategory.mk y) :=
+  ⟨(homotopyCategoryULiftDown.{v} X).mapIso i⟩
 
 /-- Transport an edge class by the bijection on actual standard edge maps. -/
 @[expose] def uliftEdgeClass {C : SSet.{u}} (S : Set ((Δ[1] : SSet.{u}) ⟶ C)) :
