@@ -1720,20 +1720,42 @@ omit [DenselyOrdered M] [NoMinOrder M] [NoMaxOrder M] [Nonempty M] in
 private theorem continuousOn_of_strictAntiOn_image_Ioo [TopologicalSpace M] [OrderTopology M]
     {c d p q : M} {f : M → M} (hAnti : StrictAntiOn f (Ioo c d))
     (hImg : f '' Ioo c d = Ioo p q) : ContinuousOn f (Ioo c d) := by
-  rw [continuousOn_iff_continuous_domRestrict]
-  -- Reverse only the codomain order, keeping its topology.
-  let g : Ioo c d → Mᵒᵈ := OrderDual.toDual ∘ (Ioo c d).domRestrict f
-  have hm : StrictMono g := fun x y hxy ↦ hAnti x.2 y.2 hxy
-  have hc : Set.OrdConnected (Set.range ((Ioo c d).domRestrict f)) := by
-    rw [Set.range_domRestrict, hImg]
-    infer_instance
-  have hcg : Set.OrdConnected (Set.range g) := by
-    change Set.OrdConnected (OrderDual.ofDual ⁻¹' Set.range ((Ioo c d).domRestrict f))
-    exact hc.dual
-  change Continuous (fun x : Ioo c d ↦ f x.1)
-  simpa only [g, Function.comp_def, OrderDual.ofDual_toDual] using
-    ((continuous_ofDual : Continuous (OrderDual.ofDual : Mᵒᵈ → M)).comp
-      (hm.isEmbedding_of_ordConnected hcg).continuous)
+  intro x hx
+  rw [ContinuousWithinAt, tendsto_order]
+  have hfx : f x ∈ Ioo p q := hImg ▸ ⟨x, hx, rfl⟩
+  constructor
+  · intro y hy
+    by_cases hyp : p < y
+    · obtain ⟨v, hv, hfv⟩ : ∃ v ∈ Ioo c d, f v = y := by
+        rw [← mem_image, hImg]; exact ⟨hyp, hy.trans hfx.2⟩
+      have hxv : x < v := by
+        by_contra hle; push Not at hle
+        rcases eq_or_lt_of_le hle with rfl | hvx
+        · exact ne_of_lt hy hfv.symm
+        · exact not_lt_of_gt (hAnti hv hx hvx) (hfv.symm ▸ hy)
+      refine Filter.mem_of_superset (mem_nhdsWithin.2 ⟨Ioo c v, isOpen_Ioo, ⟨hx.1, hxv⟩, Subset.rfl⟩) ?_
+      rintro t ⟨⟨_, htv⟩, htcd⟩
+      exact hfv ▸ hAnti htcd hv htv
+    · push Not at hyp
+      refine Filter.mem_of_superset self_mem_nhdsWithin fun t ht ↦ ?_
+      have hft : f t ∈ Ioo p q := hImg ▸ ⟨t, ht, rfl⟩
+      exact lt_of_le_of_lt hyp hft.1
+  · intro y hy
+    by_cases hyq : y < q
+    · obtain ⟨u, hu, hfu⟩ : ∃ u ∈ Ioo c d, f u = y := by
+        rw [← mem_image, hImg]; exact ⟨hfx.1.trans hy, hyq⟩
+      have hux : u < x := by
+        by_contra hle; push Not at hle
+        rcases eq_or_lt_of_le hle with rfl | hxu
+        · exact ne_of_lt hy hfu
+        · exact not_lt_of_gt (hAnti hx hu hxu) (hfu.symm ▸ hy)
+      refine Filter.mem_of_superset (mem_nhdsWithin.2 ⟨Ioo u d, isOpen_Ioo, ⟨hux, hx.2⟩, Subset.rfl⟩) ?_
+      rintro t ⟨⟨hut, _⟩, htcd⟩
+      exact hfu ▸ hAnti hu htcd hut
+    · push Not at hyq
+      refine Filter.mem_of_superset self_mem_nhdsWithin fun t ht ↦ ?_
+      have hft : f t ∈ Ioo p q := hImg ▸ ⟨t, ht, rfl⟩
+      exact lt_of_lt_of_le hft.2 hyq
 
 /-- **Lemma 3 (Strictly monotone implies continuous on a subinterval).** -/
 theorem exists_subinterval_continuous_of_strictMono [TopologicalSpace M] [OrderTopology M]
