@@ -475,13 +475,17 @@ private theorem apex_assoc (K : SSet.{u}) :
   rw [← simplicialJoinMapInr_comp_associator Point K Point, ← Category.assoc,
     LeanFormalizations.Quasicategories.simplicialJoinInr_naturality, Category.id_comp]
 
-/-- In the literal undercategory of `c`, a colimit of a degreewise `w`-small
-diagram of arrows in a strongly saturated class is again an arrow in that class.
-The conclusion concerns the apex of the supplied cocone. Only the existence of
-an initial object of the ambient quasicategory is needed. -/
-theorem IsStronglySaturated.undercategory_colimit {C K : SSet.{u}} [C.Quasicategory]
-    {S : Set ((Δ[1] : SSet.{u}) ⟶ C)} (hS : IsStronglySaturated.{u,w} S)
-    (hInit : HasInitialObject C) {c : C _⦋0⦌}
+/-- The shared undercategory-colimit argument of HTT Lemmas 5.5.4.12 and 5.5.5.11:
+closure of a class of arrows under small colimits in the arrow category, together with
+membership of the identity of the base object, gives closure under small colimits of
+the corresponding arrows in the point undercategory. -/
+theorem undercategory_colimit_of_identity_and_colimit {C K : SSet.{u}} [C.Quasicategory]
+    {S : Set ((Δ[1] : SSet.{u}) ⟶ C)}
+    (hColimit : ∀ {K : SSet.{u}} {q : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u})).obj C},
+      FunctorToTypes.Small.{w} K → IsColimitDiagram q →
+      (∀ x : K _⦋0⦌, edgeOfArrowVertex ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) x) ∈ S) →
+      edgeOfArrowVertex (q.app (op ⦋0⦌) (simplicialRightConeVertex K)) ∈ S)
+    {c : C _⦋0⦌} (hIdentity : (SSet.const c : (Δ[1] : SSet.{u}) ⟶ C) ∈ S)
     (hK : FunctorToTypes.Small.{w} K)
     (q : simplicialRightCone K ⟶ simplicialUndercategory (SSet.const (X := Δ[0]) c))
     (hq : IsColimitDiagram q)
@@ -517,7 +521,7 @@ theorem IsStronglySaturated.undercategory_colimit {C K : SSet.{u}} [C.Quasicateg
       change undercategoryEdge ((joinInl Point K ≫
         (joinMap (𝟙 Point ×ₘ simplicialRightConeDiagram.app K) ≫ addIdentity q)).app (op ⦋0⦌) point) ∈ S
       rw [hl, addIdentity_left]
-      exact identity_mem hS hInit c
+      exact hIdentity
     · have hr : joinInr Point K ≫
           (joinMap (𝟙 Point ×ₘ simplicialRightConeDiagram.app K) ≫ addIdentity q) =
           simplicialRightConeDiagram.app K ≫ q := by
@@ -526,7 +530,7 @@ theorem IsStronglySaturated.undercategory_colimit {C K : SSet.{u}} [C.Quasicateg
         (joinMap (𝟙 Point ×ₘ simplicialRightConeDiagram.app K) ≫ addIdentity q)).app (op ⦋0⦌) y) ∈ S
       rw [hr]
       exact hVert y
-  have h := hS.colimit (K := L) (q := q' ≫ underToArrows c) (smallLeftCone hK)
+  have h := hColimit (K := L) (q := q' ≫ underToArrows c) (smallLeftCone hK)
     (arrowColimit_of_sliceColimit hL hq') (fun x ↦ by
       rw [← Category.assoc, NatTrans.comp_app, comp_apply, underToArrows_edge]
       exact hStage x)
@@ -540,6 +544,22 @@ theorem IsStronglySaturated.undercategory_colimit {C K : SSet.{u}} [C.Quasicateg
     rw [← Category.assoc, show simplicialRightConePoint.app L ≫ a = _ from apex_assoc K,
       Category.assoc, addIdentity_right]
   rwa [ha] at h
+
+/-- In the literal undercategory of `c`, a colimit of a degreewise `w`-small
+diagram of arrows in a strongly saturated class is again an arrow in that class.
+The conclusion concerns the apex of the supplied cocone. Only the existence of
+an initial object of the ambient quasicategory is needed. -/
+theorem IsStronglySaturated.undercategory_colimit {C K : SSet.{u}} [C.Quasicategory]
+    {S : Set ((Δ[1] : SSet.{u}) ⟶ C)} (hS : IsStronglySaturated.{u,w} S)
+    (hInit : HasInitialObject C) {c : C _⦋0⦌}
+    (hK : FunctorToTypes.Small.{w} K)
+    (q : simplicialRightCone K ⟶ simplicialUndercategory (SSet.const (X := Δ[0]) c))
+    (hq : IsColimitDiagram q)
+    (hVert : ∀ x : K _⦋0⦌,
+      undercategoryEdge ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) x) ∈ S) :
+    undercategoryEdge (q.app (op ⦋0⦌) (simplicialRightConeVertex K)) ∈ S := by
+  exact undercategory_colimit_of_identity_and_colimit (S := S) (c := c)
+    hS.colimit (identity_mem hS hInit c) hK q hq hVert
 
 /-- HTT Lemma 5.5.4.12. The full subcategory of `C_{c/}` spanned by edges
 belonging to `S` contains the apex of every supplied small ambient colimit

@@ -3,6 +3,7 @@ module
 import HigherToposTheory
 
 example : List Lean.Name := [
+  ``HigherToposTheory.LocalEquivalences.undercategory_colimit_of_identity_and_colimit,
   ``HigherToposTheory.undercategoryEdgeProp,
   ``HigherToposTheory.undercategoryFullSubcategory,
   ``HigherToposTheory.mem_undercategoryFullSubcategory_vertex,
