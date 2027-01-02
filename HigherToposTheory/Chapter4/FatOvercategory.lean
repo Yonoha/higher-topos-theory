@@ -1214,34 +1214,25 @@ private def opPullbackIso {A B C A' B' C' : SSet.{u}}
       simp only [Category.assoc, hf, hg, Iso.inv_hom_id_assoc, s.condition]
     let l : SSet.opFunctor.obj s.pt ⟶ P := pullback.lift s1 s2 hs
     let l' : s.pt ⟶ SSet.opFunctor.obj P := (opOpIso s.pt).inv ≫ SSet.opFunctor.map l
-    refine ⟨l', ?_, ?_, ?_⟩
-    · change l' ≫ SSet.opFunctor.map (pullback.fst f g) ≫ eA.hom = s.fst
+    have hl1 : l' ≫ SSet.opFunctor.map (pullback.fst f g) ≫ eA.hom = s.fst := by
       dsimp only [l', l]
       rw [Category.assoc, ← SSet.opFunctor.map_comp_assoc, pullback.lift_fst, hs1]
       simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-    · change l' ≫ SSet.opFunctor.map (pullback.snd f g) ≫ eC.hom = s.snd
+    have hl2 : l' ≫ SSet.opFunctor.map (pullback.snd f g) ≫ eC.hom = s.snd := by
       dsimp only [l', l]
       rw [Category.assoc, ← SSet.opFunctor.map_comp_assoc, pullback.lift_snd, hs2]
       simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-    · intro m hm1 hm2
-      let m' : s.pt ⟶ SSet.opFunctor.obj P := m
-      have hm1' : m' ≫ SSet.opFunctor.map (pullback.fst f g) ≫ eA.hom = s.fst := hm1
-      have hm2' : m' ≫ SSet.opFunctor.map (pullback.snd f g) ≫ eC.hom = s.snd := hm2
-      change m' = l'
-      apply opFunctor_map_injective
-      apply (cancel_mono (opOpIso P).hom).1
-      dsimp only [l']
-      rw [SSet.opFunctor.map_comp (opOpIso s.pt).inv (SSet.opFunctor.map l),
-        opFunctor_map_opOpIso_inv, Category.assoc, opOpIso_hom_naturality, Iso.inv_hom_id_assoc]
-      apply pullback.hom_ext
-      · rw [pullback.lift_fst]
-        dsimp only [s1]
-        rw [Category.assoc, ← opOpIso_hom_naturality, ← SSet.opFunctor.map_comp_assoc,
-          ← hm1', Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-      · rw [pullback.lift_snd]
-        dsimp only [s2]
-        rw [Category.assoc, ← opOpIso_hom_naturality, ← SSet.opFunctor.map_comp_assoc,
-          ← hm2', Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    refine ⟨l', hl1, hl2, ?_⟩
+    intro m hm1 hm2
+    change m ≫ SSet.opFunctor.map (pullback.fst f g) ≫ eA.hom = s.fst at hm1
+    change m ≫ SSet.opFunctor.map (pullback.snd f g) ≫ eC.hom = s.snd at hm2
+    let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
+    have hPb := SSet.opEquivalence.{u}.functor.map_isPullback (IsPullback.of_hasPullback f g)
+    apply hPb.hom_ext
+    · apply (cancel_mono eA.hom).1
+      simpa only [Category.assoc] using hm1.trans hl1.symm
+    · apply (cancel_mono eC.hom).1
+      simpa only [Category.assoc] using hm2.trans hl2.symm
   exact hCone.conePointUniqueUpToIso (limit.isLimit _)
 
 @[reassoc]
@@ -1396,18 +1387,9 @@ theorem isRightFibration_fatOvercategoryRelativeComparison {K₀ K X S : SSet.{u
       simpa [e3] using fatOvercategoryOpIso_change_eq p (𝟙 K) q (by simp) rfl h3
         (SSet.opFunctor.map_id K) rfl (by simp)
   rw [isRightFibration_iff_op_isLeftFibration, isLeftFibration_iff_leftFibrations]
-  have hEq : SSet.opFunctor.map (fatOvercategoryRelativeComparison i p q) =
-      (fatOvercategoryOpIso p).hom ≫
-        fatUndercategoryRelativeComparison
-          (SSet.opFunctor.map i) (SSet.opFunctor.map p) (SSet.opFunctor.map q) ≫ eRel.inv := by
-    rw [← Category.assoc, Iso.eq_comp_inv]
-    exact hSq
-  rw [hEq]
-  exact LeanFormalizations.Quasicategories.leftFibrations.comp_mem _ _
-    (LeanFormalizations.Quasicategories.leftFibrations.of_isIso _)
-    (LeanFormalizations.Quasicategories.leftFibrations.comp_mem _ _
+  exact (LeanFormalizations.Quasicategories.leftFibrations.arrow_mk_iso_iff
+    (Arrow.isoMk' _ _ (fatOvercategoryOpIso p) eRel hSq.symm)).2
       ((isLeftFibration_iff_leftFibrations _).1 hLeft)
-      (LeanFormalizations.Quasicategories.leftFibrations.of_isIso _))
 
 /-- Dual of HTT Proposition 4.2.1.6 with the printed hypothesis: `q` has the right lifting
 property against every monomorphism that is a categorical equivalence in the sense of HTT
