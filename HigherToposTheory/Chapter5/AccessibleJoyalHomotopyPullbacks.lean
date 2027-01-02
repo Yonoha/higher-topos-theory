@@ -1256,45 +1256,11 @@ private theorem isPullback_pointOvercategory_fullSubcategory {C : SSet.{v}}
       (simplicialOvercategoryProjection p)
       (simplicialOvercategoryProjection (p ≫ (fullSubcategory C P).ι))
       (fullSubcategory C P).ι := by
-  let D := fullSubcategory C P
-  let ψ := simplicialOvercategoryPostcomp p D.ι
-  have w : ψ ≫ simplicialOvercategoryProjection (p ≫ D.ι) =
-      simplicialOvercategoryProjection p ≫ D.ι := overcategoryPostcomp_projection p D.ι
-  let ext (s : PullbackCone (simplicialOvercategoryProjection (p ≫ D.ι)) D.ι) :=
-    simplicialOvercategoryHomEquiv (p ≫ D.ι) s.pt s.fst
-  have hr (s : PullbackCone (simplicialOvercategoryProjection (p ≫ D.ι)) D.ι) :
-      SSet.Subcomplex.range (ext s).val ≤ D := by
-    refine simplicialJoin_range_le_fullSubcategory P _ ?_ ?_
-    · rw [← simplicialOvercategoryProjection_homEquiv, s.condition]
-      rintro d _ ⟨x, rfl⟩
-      exact (s.snd.app d x).property
-    · rw [(ext s).property]
-      rintro d _ ⟨x, rfl⟩
-      exact (p.app d x).property
-  have hl (s : PullbackCone (simplicialOvercategoryProjection (p ≫ D.ι)) D.ι) :
-      simplicialJoinInr s.pt (Δ[0] : SSet.{v}) ≫ SSet.Subcomplex.lift (ext s).val (hr s) = p := by
-    apply (cancel_mono D.ι).1
-    rw [Category.assoc, SSet.Subcomplex.lift_ι]
-    exact (ext s).property
-  let lift (s : PullbackCone (simplicialOvercategoryProjection (p ≫ D.ι)) D.ι) :
-      s.pt ⟶ simplicialOvercategory p := (simplicialOvercategoryHomEquiv p s.pt).symm ⟨_, hl s⟩
-  have hlift (s : PullbackCone (simplicialOvercategoryProjection (p ≫ D.ι)) D.ι) :
-      (simplicialOvercategoryHomEquiv p s.pt (lift s)).val ≫ D.ι = (ext s).val := by
-    simp only [lift, Equiv.apply_symm_apply, SSet.Subcomplex.lift_ι]
-  have fst (s : PullbackCone (simplicialOvercategoryProjection (p ≫ D.ι)) D.ι) :
-      lift s ≫ ψ = s.fst := by
-    apply (simplicialOvercategoryHomEquiv (p ≫ D.ι) s.pt).injective
-    apply Subtype.ext
-    rw [simplicialOvercategoryHomEquiv_postcomp, hlift]
-  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk w lift fst ?_ ?_)
-  · intro s
-    apply (cancel_mono D.ι).1
-    rw [Category.assoc, ← w, ← Category.assoc, fst, s.condition]
-  · intro s m hm _
-    apply (simplicialOvercategoryHomEquiv p s.pt).injective
-    apply Subtype.ext
-    apply (cancel_mono D.ι).1
-    rw [hlift, ← simplicialOvercategoryHomEquiv_postcomp, hm]
+  exact IsPullback.of_iso_pullback
+    ⟨overcategoryPostcomp_projection p (fullSubcategory C P).ι⟩
+    (PointwiseKanExtension.fullSubcategoryLinkIso P p)
+    (PointwiseKanExtension.fullSubcategoryLinkIso_hom_fst P p)
+    (PointwiseKanExtension.fullSubcategoryLinkIso_hom_projection P p)
 
 private theorem essentiallySmall_of_smallRepresentativeVertices {C : SSet.{v}} [C.Quasicategory]
     (hC : ∀ x y : C _⦋0⦌, IsEssentiallySmallSpace.{u} (rightMappingSpace x y))
