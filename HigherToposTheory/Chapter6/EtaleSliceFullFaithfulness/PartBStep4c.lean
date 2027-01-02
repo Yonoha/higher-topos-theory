@@ -1022,45 +1022,30 @@ private theorem exists_mD_over_base_with_HD {S : SSet.{u + 2}} (p : S ⟶ (large
   have hPb_rD1 : IsPullback (pullback.fst (simplicialOvercategoryProjection q_D) pAmb) r_D1_S
       r_D1 (pullback.fst (simplicialOvercategoryProjection
         (coherentUnstraighteningNervePoint (coefficientObject qcArrow.{u}))) pAmb) := by
-    refine ⟨⟨(pullback.lift_fst _ _ _).symm⟩, ⟨PullbackCone.IsLimit.mk _
-      (fun s ↦ pullback.lift s.fst (s.snd ≫ pP1) (by
-        have hProj : r_D1 ≫ simplicialOvercategoryProjection
-            (coherentUnstraighteningNervePoint (coefficientObject qcArrow.{u})) =
-            simplicialOvercategoryProjection q_D :=
-          simplicialOvercategoryRestrict_projection (stdSimplex.δ (1 : Fin 2))
-            (edgePosetDiagram_δ_one δ₀)
-        rw [← hProj, ← Category.assoc, s.condition, Category.assoc, pullback.condition,
-          Category.assoc]))
-      (fun s ↦ pullback.lift_fst _ _ _)
-      (fun s ↦ by
-        apply pullback.hom_ext
-        · dsimp only [r_D1_S]; rw [Category.assoc, pullback.lift_fst, ← Category.assoc, pullback.lift_fst, s.condition]
-        · dsimp only [r_D1_S]; rw [Category.assoc, pullback.lift_snd, pullback.lift_snd])
-      (fun s m hm1 hm2 ↦ by
-        apply pullback.hom_ext
-        · rw [pullback.lift_fst]; exact hm1
-        · rw [pullback.lift_snd, ← hm2, Category.assoc]; dsimp only [r_D1_S]
-          exact congrArg (m ≫ ·) (pullback.lift_snd _ _ _).symm)⟩⟩
+    have hProj : r_D1 ≫ simplicialOvercategoryProjection
+        (coherentUnstraighteningNervePoint (coefficientObject qcArrow.{u})) =
+        simplicialOvercategoryProjection q_D :=
+      simplicialOvercategoryRestrict_projection (stdSimplex.δ (1 : Fin 2))
+        (edgePosetDiagram_δ_one δ₀)
+    have hSnd : r_D1_S ≫ pP1 = pPD := pullback.lift_snd _ _ _
+    refine IsPullback.of_bot ?_ (pullback.lift_fst _ _ _).symm
+      (IsPullback.of_hasPullback (simplicialOvercategoryProjection
+        (coherentUnstraighteningNervePoint (coefficientObject qcArrow.{u}))) pAmb)
+    rw [hSnd, hProj]
+    exact IsPullback.of_hasPullback _ _
   have hrD1_S_triv : trivialKanFibrations r_D1_S := by
     rw [trivialKanFibrations_eq_rlp_monomorphisms] at hrD1_triv ⊢
     exact (monomorphisms SSet.{u + 2}).rlp.of_isPullback hPb_rD1 hrD1_triv
   have hrD1_fib_triv : trivialKanFibrations (vertexFiberMap pPD pP1 r_D1_S rD1_over.w b) := by
     have hPbFib : IsPullback (pullback.fst pPD b) (vertexFiberMap pPD pP1 r_D1_S rD1_over.w b)
         r_D1_S (pullback.fst pP1 b) := by
-      refine ⟨⟨(pullback.lift_fst _ _ _).symm⟩, ⟨PullbackCone.IsLimit.mk _
-        (fun s ↦ pullback.lift s.fst (s.snd ≫ pullback.snd pP1 b) (by
-          have hrw : r_D1_S ≫ pP1 = pPD := pullback.lift_snd _ _ _
-          rw [← hrw, ← Category.assoc, s.condition, Category.assoc, pullback.condition,
-            Category.assoc]))
-        (fun s ↦ pullback.lift_fst _ _ _)
-        (fun s ↦ by
-          apply pullback.hom_ext
-          · dsimp only [vertexFiberMap]; rw [Category.assoc, pullback.lift_fst, ← Category.assoc, pullback.lift_fst, s.condition]
-          · exact stdSimplex.isTerminalObj₀.hom_ext _ _)
-        (fun s m hm1 hm2 ↦ by
-          apply pullback.hom_ext
-          · rw [pullback.lift_fst]; exact hm1
-          · exact stdSimplex.isTerminalObj₀.hom_ext _ _)⟩⟩
+      have hrw : r_D1_S ≫ pP1 = pPD := pullback.lift_snd _ _ _
+      have hSnd : vertexFiberMap pPD pP1 r_D1_S rD1_over.w b ≫ pullback.snd pP1 b =
+          pullback.snd pPD b := stdSimplex.isTerminalObj₀.hom_ext _ _
+      refine IsPullback.of_bot ?_ (pullback.lift_fst _ _ _).symm
+        (IsPullback.of_hasPullback pP1 b)
+      rw [hSnd, hrw]
+      exact IsPullback.of_hasPullback pPD b
     rw [trivialKanFibrations_eq_rlp_monomorphisms] at hrD1_S_triv ⊢
     exact (monomorphisms SSet.{u + 2}).rlp.of_isPullback hPbFib hrD1_S_triv
   have hHI_rD1 : HasSimplicialHomotopyInverse (vertexFiberMap pPD pP1 r_D1_S rD1_over.w b) :=
