@@ -548,43 +548,27 @@ theorem isIso_unitComparison (hη : η.IsUnit) (K : spaces.{u} _⦋0⦌) :
   let Sp := spaces.{u}
   let T := smallestNeighborhoods X
   let B := nerve (Opens X)ᵒᵖ
-  let Pp := posetObjProp (· ∈ T)
-  let A := FiniteAlexandrovSheafShape.smallestSubcategory X
-  let iA := (fullSubcategory B Pp).ι
-  let r := (pre iA).app Sp
-  let i' : smallestShape X ⟶ A := Subcomplex.lift (smallestInclusion X)
-    (range_le_fullSubcategory_of_vertices _ _ fun x ↦ (x.obj 0).unop.2.2)
-  have hi : smallestInclusion X = i' ≫ iA := (Subcomplex.lift_ι _ _).symm
-  let : ((ihom A).obj Sp).Quasicategory := functorSimplicialSet_quasicategory _ _
+  let r := (pre (smallestInclusion X)).app Sp
+  let : ((ihom (smallestShape X)).obj Sp).Quasicategory := functorSimplicialSet_quasicategory _ _
   let : ((ihom B).obj Sp).Quasicategory := functorSimplicialSet_quasicategory _ _
   suffices h : IsIso ((mapHomotopyCategory ((pre (smallestInclusion X)).app Sp)).map
       (unitDiagramMap η K)) by
     rw [unitComparison]
     infer_instance
-  have hr : IsIso ((mapHomotopyCategory r).map (unitDiagramMap η K)) := by
-    rw [LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_iff]
-    intro w
-    change IsIso ((mapHomotopyCategory r ⋙ mapHomotopyCategory (evalAtVertex w Sp)).map
-      (unitDiagramMap η K))
-    rw [← NatIso.isIso_map_iff
-      (IntervalCorrespondence.mapHomotopyCategoryCompIso r (evalAtVertex w Sp)),
-      show r ≫ evalAtVertex w Sp = evalAtVertex (iA.app (op ⦋0⦌) w) Sp from
-        pre_app_comp_evalAtVertex _ _ _]
-    have hw := vertex_eq_posetOpVertex (iA.app (op ⦋0⦌) w)
-    have hV : ((iA.app (op ⦋0⦌) w).obj 0).unop ∈ T := by
-      have := (mem_fullSubcategory_obj _ _).1 w.2 (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0)
-      exact this
-    rw [hw]
-    exact isIso_evalAtVertex_map_unitDiagramMap η hFin hη K hV
-  have e : (pre (smallestInclusion X)).app Sp = r ≫ (pre i').app Sp := by
-    rw [hi, pre_map]
-    rfl
-  rw [e]
-  rw [NatIso.isIso_map_iff
-    (IntervalCorrespondence.mapHomotopyCategoryCompIso r ((pre i').app Sp))]
-  change IsIso ((mapHomotopyCategory ((pre i').app Sp)).map
-    ((mapHomotopyCategory r).map (unitDiagramMap η K)))
-  infer_instance
+  change IsIso ((mapHomotopyCategory r).map (unitDiagramMap η K))
+  rw [LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_iff]
+  intro w
+  change IsIso ((mapHomotopyCategory r ⋙ mapHomotopyCategory (evalAtVertex w Sp)).map
+    (unitDiagramMap η K))
+  rw [← NatIso.isIso_map_iff
+    (IntervalCorrespondence.mapHomotopyCategoryCompIso r (evalAtVertex w Sp)),
+    show r ≫ evalAtVertex w Sp = evalAtVertex ((smallestInclusion X).app (op ⦋0⦌) w) Sp from
+      pre_app_comp_evalAtVertex _ _ _]
+  have hw := vertex_eq_posetOpVertex ((smallestInclusion X).app (op ⦋0⦌) w)
+  have hV : (((smallestInclusion X).app (op ⦋0⦌) w).obj 0).unop ∈ T :=
+    (w.obj 0).unop.2.2
+  rw [hw]
+  exact isIso_evalAtVertex_map_unitDiagramMap η hFin hη K hV
 
 end Comparison
 
