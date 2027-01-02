@@ -56,14 +56,6 @@ private theorem precompose_point {A : Type u} [EnrichedCategory H.{u} A] {a b c 
   rw [leftUnitor_inv_naturality_assoc, ← tensorHom_def'_assoc]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem postcompose_point {A : Type u} [EnrichedCategory H.{u} A] {a b c : A}
-    (k : 𝟙_ H ⟶ (a ⟶[H] b)) (p : 𝟙_ H ⟶ (b ⟶[H] c)) :
-    k ≫ homotopyHomPostcompose a p =
-      (λ_ (𝟙_ H)).inv ≫ (k ⊗ₘ p) ≫ eComp H a b c := by
-  change k ≫ (ρ_ (a ⟶[H] b)).inv ≫ (_ ◁ p) ≫ eComp H a b c = _
-  rw [rightUnitor_inv_naturality_assoc, ← tensorHom_def_assoc, unitors_inv_equal]
-
-set_option backward.isDefEq.respectTransparency false in
 private theorem ordinaryHomequiv_apply {A B : Type u} [EnrichedCategory H.{u} A]
     [EnrichedCategory H.{u} B] {F : EnrichedFunctor H.{u} A B} {G : EnrichedFunctor H.{u} B A}
     (w : HomotopyEnrichedAdjunction F G) (a : ForgetEnrichment H.{u} A)
@@ -88,24 +80,21 @@ private def ordinaryAdjunction {A B : Type u} [EnrichedCategory H.{u} A]
         apply (ordinaryHomequiv w a b).injective
         rw [Equiv.apply_symm_apply]
         let v := (ordinaryHomequiv w a' b).symm g
-        have hv : g = ForgetEnrichment.homOf _ (w.unit a') ≫ G.forget.map v :=
-          ((ordinaryHomequiv w a' b).apply_symm_apply g).symm.trans (ordinaryHomequiv_apply w a' b v)
+        have hv : ordinaryHomequiv w a' b v = g := (ordinaryHomequiv w a' b).apply_symm_apply g
         change f ≫ g = ordinaryHomequiv w a b (F.forget.map f ≫ v)
-        rw [hv, ordinaryHomequiv_apply, Functor.map_comp, ← Category.assoc, ← Category.assoc]
-        congr 1
+        rw [← hv]
         apply homTo_injective
-        rw [ForgetEnrichment.homTo_comp, ForgetEnrichment.homTo_comp, ForgetEnrichment.homTo_homOf,
-          ForgetEnrichment.homTo_homOf]
-        let k := ForgetEnrichment.homTo H f
         let a₀ := ForgetEnrichment.to H a
         let a₁ := ForgetEnrichment.to H a'
-        let k' := (k ≫ F.map a₀ a₁) ≫ G.map (F.obj a₀) (F.obj a₁)
-        have hn : k ≫ homotopyHomPostcompose a₀ (w.unit a₁) =
-            k' ≫ homotopyHomPrecompose (w.unit a₀) (G.obj (F.obj a₁)) := by
-          simpa only [k', Category.assoc] using congrArg (k ≫ ·) (w.naturality a₀ a₁)
-        rw [postcompose_point, precompose_point] at hn
-        rw [Category.assoc, Category.assoc]
-        exact hn
+        let b₀ := ForgetEnrichment.to H b
+        let k := ForgetEnrichment.homTo H f
+        let l := ForgetEnrichment.homTo H v
+        change ((λ_ (𝟙_ H)).inv ≫ (k ⊗ₘ (l ≫ (w.homIso a₁ b₀).hom))) ≫
+            eComp H a₀ a₁ (G.obj b₀) =
+          (((λ_ (𝟙_ H)).inv ≫ ((k ≫ F.map a₀ a₁) ⊗ₘ l)) ≫
+            eComp H (F.obj a₀) (F.obj a₁) b₀) ≫ (w.homIso a₀ b₀).hom
+        simp only [Category.assoc, ← tensorHom_comp_whiskerLeft_assoc,
+          ← tensorHom_comp_whiskerRight_assoc, w.homIso_naturality_source]
       homEquiv_naturality_right := by
         intro a b b' f g
         change ordinaryHomequiv w a b' (f ≫ g) =
@@ -134,14 +123,8 @@ theorem HomotopyEnrichedAdjunction.isIso_map_unit_of_fullyFaithful {A B : Type u
   let ff := EnrichedEquivalence.forgetFullyFaithful G hG
   let : G.forget.Full := ff.full
   let : G.forget.Faithful := ff.faithful
-  let adj := ordinaryAdjunction w
-  let : IsIso adj.counit := Adjunction.counit_isIso_of_R_fully_faithful adj
-  have hc : IsIso (F.forget.map (adj.unit.app a) ≫ adj.counit.app (F.forget.obj a)) := by
-    exact (adj.left_triangle_components a).symm ▸
-      (inferInstance : IsIso (𝟙 (F.forget.obj a)))
-  have hu := IsIso.of_isIso_comp_right (F.forget.map (adj.unit.app a)) (adj.counit.app (F.forget.obj a))
-  change IsIso (F.forget.map ((ordinaryAdjunction w).unit.app a)) at hu
-  rwa [ordinaryAdjunction_unit] at hu
+  have hu : IsIso (F.forget.map ((ordinaryAdjunction w).unit.app a)) := inferInstance
+  simpa only [ordinaryAdjunction_unit] using hu
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem homOf_transport {A : Type u} [EnrichedCategory H.{u} A]
@@ -232,12 +215,12 @@ private theorem enriched_terminal_preserved {A B : Type u}
   let r := t.from (G.forget.obj z)
   have her : e ≫ r = 𝟙 a' := t.hom_ext _ _
   have cancel : Function.Injective (fun g : G.forget.obj z ⟶ G.forget.obj z ↦ e ≫ g) := by
-    intro g g' hg
-    have compEq (f : G.forget.obj z ⟶ G.forget.obj z) :
-        (adj.homEquiv a' z) (ff.preimage f) = e ≫ f :=
-      (adj.homEquiv_unit a' z (ff.preimage f)).trans (congrArg (e ≫ ·) (ff.map_preimage f))
-    have h := (adj.homEquiv a' z).injective ((compEq g).trans (hg.trans (compEq g').symm))
-    exact (ff.map_preimage g).symm.trans ((congrArg G.forget.map h).trans (ff.map_preimage g'))
+    let E := (ff.homEquiv (X := z) (Y := z)).symm.trans (adj.homEquiv a' z)
+    have hE : (fun g : G.forget.obj z ⟶ G.forget.obj z ↦ e ≫ g) = E :=
+      funext fun g ↦ ((adj.homEquiv_unit a' z (ff.preimage g)).trans
+        (congrArg (e ≫ ·) (ff.map_preimage g))).symm
+    rw [hE]
+    exact E.injective
   have hre : r ≫ e = 𝟙 (G.forget.obj z) := cancel (by
     change e ≫ r ≫ e = e ≫ 𝟙 (G.forget.obj z)
     exact (Category.assoc _ _ _).symm.trans

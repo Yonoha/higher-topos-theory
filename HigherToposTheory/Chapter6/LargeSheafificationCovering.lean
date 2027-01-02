@@ -410,21 +410,14 @@ private theorem exists_degreeVertex_eq (k : (simplexCategoryNerve.{u}).op _⦋0�
 private theorem forget_app_degreeVertex {C : SSet.{u}} (W : AugmentedSimplicialObjectIn C)
     (n : ℕ) : W.forget.app _ (CechTruncation.degreeVertex.{u} n) =
       W.app _ (augmentedSimplexVertex n) := by
-  have h : ∀ v, simplicialObjectAugmentationInclusion.{u}.app (op ⦋0⦌) v =
-      (nerveMap (AsSmall.down ⋙ AugmentedSimplexCategory.inclusion ⋙ AsSmall.up).op).app (op ⦋0⦌)
-        ((nerveOpIso (AsSmall.{u} SimplexCategory)).inv.app (op ⦋0⦌) v) := fun v ↦ by
-    rw [simplicialObjectAugmentationInclusion_eq]
-    rfl
-  have h2 : (nerveOpIso (AsSmall.{u} SimplexCategory)).inv.app (op ⦋0⦌)
-      (CechTruncation.degreeVertex.{u} n) =
-      nerveVertex (op ⟨⦋n⦌⟩ : (AsSmall.{u} SimplexCategory)ᵒᵖ) :=
-    ConcreteCategory.congr_hom (NatTrans.congr_app
-      (nerveOpIso (AsSmall.{u} SimplexCategory)).hom_inv_id (op ⦋0⦌)) _
-  rw [AugmentedSimplicialObjectIn.forget_eq]
-  change W.app _ (simplicialObjectAugmentationInclusion.{u}.app (op ⦋0⦌)
-    (CechTruncation.degreeVertex n)) = _
-  rw [h, h2]
-  rfl
+  have h := congrArg SSet.yonedaEquiv (W.forget_degree n)
+  rw [SimplicialObjectIn.yonedaEquiv_degree, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at h
+  have hn : CechTruncation.degreeVertex.{u} n =
+      SSet.opObjEquiv.symm (nerveVertex (AsSmall.up.obj ⦋n⦌)) := by
+    apply SSet.opObjEquiv.injective
+    exact ComposableArrows.ext₀ (nerveOpIso_hom_app_obj _ _ 0)
+  rw [hn]
+  exact h
 
 /-- **Small values descend along effective epimorphisms with small fibers.** Let `X` be an
 ∞-topos and let `r : Q ⟶ P` be an effective epimorphism of `Shv_{Ŝ}(X)` such that `Q` has
@@ -715,11 +708,7 @@ theorem isIso_of_forall_comp_unit [X.Quasicategory] (hX : IsInfinityTopos.{u, u 
     have hsw : IsPullbackSquare ((β_ _ _).hom ≫ s ≫ L) := (isPullbackSquare_swap _).2 hsL
     have hu : IsIso (homMk (ue.map L)) := by
       rw [← SSet.mapHomotopyCategory_map_homMk, hue]
-      have ht := adj.left_triangle_components (HomotopyCategory.mk G)
-      exact ⟨⟨adj.counit.app (HomotopyCategory.mk (L.app _ G)), ht, by
-        rw [← cancel_mono (adj.counit.app (HomotopyCategory.mk (L.app _ G))), Category.assoc]
-        exact (congrArg (adj.counit.app (HomotopyCategory.mk (L.app _ G)) ≫ ·) ht).trans
-          ((Category.comp_id _).trans (Category.id_comp _).symm)⟩⟩
+      infer_instance
     have hτL := SliceClassification.isIso_top_of_isPullbackSquare (hsq.comp L).swap hsw hu
     rw [← SSet.mapHomotopyCategory_map_homMk] at hτL
     change IsIso ((adj.homEquiv (HomotopyCategory.mk T) (HomotopyCategory.mk Y)).symm (homMk τ))
