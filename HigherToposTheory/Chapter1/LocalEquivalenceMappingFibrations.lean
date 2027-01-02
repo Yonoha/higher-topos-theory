@@ -549,13 +549,23 @@ private theorem mappingFiberPost_weak_of_trivialFibration
         pullback.condition]
     · simp only [Category.assoc, hp₂, ha₂, mappingFiberPost, strictFiberMap_fst]
   have sq : IsPullback (pullback.fst (preₘ i X) t) (mappingFiberPost i p hz) P.π a := by
-    have hbot : IsPullback a (pullback.snd (preₘ i Y) z) P.fst t := by
-      refine IsPullback.of_right ?_ ha₁ P.isPullback.flip
-      rw [ha₂, hz]
-      exact IsPullback.of_hasPullback _ _
-    refine IsPullback.of_bot ?_ w hbot
-    rw [hp₁, mappingFiberPost, strictFiberMap_snd]
-    exact IsPullback.of_hasPullback _ _
+    refine ⟨⟨w⟩, ⟨PullbackCone.isLimitAux' (PullbackCone.mk _ _ w) (fun c ↦ ?_)⟩⟩
+    have c₁ := congrArg (· ≫ P.fst) c.condition
+    have c₂ := congrArg (· ≫ P.snd) c.condition
+    simp only [Category.assoc, hp₁, ha₁] at c₁
+    simp only [Category.assoc, hp₂, ha₂] at c₂
+    let m := pullback.lift c.fst (c.snd ≫ pullback.snd _ _) (by
+      rw [Category.assoc, c₁])
+    refine ⟨m, pullback.lift_fst _ _ _, ?_, ?_⟩
+    · apply pullback.hom_ext
+      · simp only [PullbackCone.mk_snd, Category.assoc, mappingFiberPost, strictFiberMap_fst,
+          m, pullback.lift_fst_assoc, c₂]
+      · simp [mappingFiberPost, m]
+    · intro l hl₁ hl₂
+      simp only [PullbackCone.mk_fst, PullbackCone.mk_snd] at hl₁ hl₂
+      apply pullback.hom_ext (f := preₘ i X) (g := t)
+      · simpa [m] using hl₁
+      · simpa [m, Category.assoc, mappingFiberPost] using congrArg (· ≫ pullback.snd _ _) hl₂
   exact weakOfRlp ((monomorphisms SSet.{s}).rlp.of_isPullback sq
     (mappingComparison_trivial T hT i p (Or.inr inferInstance)))
 
