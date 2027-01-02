@@ -12,6 +12,7 @@ import all HigherToposTheory.Chapter2.CoherentStraighteningChangeOfBase
 import all HigherToposTheory.Chapter1.DiscreteSimplicialCategory
 import HigherToposTheory.Chapter1.OrdinalThickeningEquivalence
 import HigherToposTheory.Chapter2.OrdinalStraightening
+import LeanFormalizations.Quasicategories.EnrichedJoinExtension
 
 /-!
 # Simplicial bimodule collages, splitting over `[1]`, and coherent realization of fibers
@@ -531,6 +532,12 @@ def fiberZeroIso :
     pullback.lift (simplicialNerveFunctor.map (inl P)) (stdSimplex.isTerminalObj₀.from _)
       (inl_nerveProj P)
   have hf : IsIso f := by
+    have hobj : Function.Injective (inl P).obj := by
+      intro x y h
+      exact Sum.inl.inj h
+    have hfull (x y : A) : IsIso ((inl P).map x y) := by
+      change IsIso (𝟙 (x ⟶[SSet.{u}] y))
+      infer_instance
     refine (NatTrans.isIso_iff_isIso_app f).2 fun d ↦ (isIso_iff_bijective _).2 ⟨?_, ?_⟩
     · rcases d with ⟨d⟩
       intro σ₁ σ₂ h
@@ -543,18 +550,8 @@ def fiberZeroIso :
           (sset_comp_app_eq (pullback.lift_fst _ _ _) σ₂).trans
             (simplicialNerveFunctor_map_app (inl P) σ₂)
         exact hf1.symm.trans (h'.trans hf2)
-      have hObj : σ₁.obj = σ₂.obj :=
-        funext fun x ↦ Sum.inl.inj (congrArg (fun F ↦ F.obj x) h1)
-      cases σ₁ with | mk o₁ m₁ i₁ c₁ =>
-      cases σ₂ with | mk o₂ m₂ i₂ c₂ =>
-      dsimp only at hObj
-      subst hObj
-      refine EnrichedFunctor.ext _ (fun _ ↦ rfl) (fun x y ↦ ?_)
-      have hm := eq_of_heq (EnrichedFunctor.mk.inj h1).2
-      have hxy := congrFun (congrFun hm x) y
-      change m₁ x y ≫ 𝟙 _ = m₂ x y ≫ 𝟙 _ at hxy
-      rw [eqToHom_refl, Category.comp_id]
-      simpa only [Category.comp_id] using hxy
+      exact (existsUnique_enrichedFactor (inl P) hobj hfull (σ₁ ≫ inl P)
+        (fun x ↦ ⟨σ₁.obj x, rfl⟩)).unique (y₁ := σ₁) (y₂ := σ₂) rfl h1.symm
     · rcases d with ⟨d⟩
       intro z
       let σ : cosimplicialThickening.obj d ⟶ cat P := fst₀.app (op d) z
@@ -563,23 +560,12 @@ def fiberZeroIso :
           (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u}) ⟶ Δ[1]).app (op d) pt :=
         pullback_app_eq z
       have h0 : ∀ x, ((proj P).obj (σ.obj x)).down = 0 := (nerveProj_app_eq_const_iff P σ 0 pt).1 hz
-      have hInl : ∀ x, ∃ a : A, σ.obj x = Sum.inl a := fun x ↦ by
+      have hInl : ∀ x, ∃ a : A, (inl P).obj a = σ.obj x := fun x ↦ by
         rcases hσ : σ.obj x with a | b
         · exact ⟨a, rfl⟩
         · have := h0 x; rw [hσ] at this; exact absurd this (by simp [proj])
-      choose aObj haObj using hInl
-      let τ : cosimplicialThickening.obj d ⟶ A :=
-        { obj := aObj
-          map := fun x y ↦ σ.map x y ≫
-            eqToHom (congrArg₂ (fun u v : cat P ↦ (u ⟶[SSet.{u}] v)) (haObj x) (haObj y))
-          map_id := fun x ↦ by
-            rw [← Category.assoc, σ.map_id]
-            exact transport_id_eq (C := cat P) (haObj x)
-          map_comp := fun x y z' ↦ by
-            rw [← Category.assoc, σ.map_comp, Category.assoc]
-            rw [transport_comp_eq (C := cat P) (haObj x) (haObj y) (haObj z'),
-              ← tensorHom_comp_tensorHom_assoc]
-            rfl }
+      obtain ⟨τ, hτ, _⟩ :=
+        existsUnique_enrichedFactor (inl P) hobj hfull σ hInl
       refine ⟨τ, ?_⟩
       apply SSet.yonedaEquiv.symm.injective
       apply pullback.hom_ext
@@ -588,10 +574,7 @@ def fiberZeroIso :
           Equiv.apply_symm_apply]
         change (f ≫ fst₀).app (op d) τ = σ
         rw [pullback.lift_fst]
-        refine EnrichedFunctor.ext _ (fun x ↦ (haObj x).symm) (fun x y ↦ ?_)
-        change ((σ.map x y ≫ eqToHom _) ≫ 𝟙 _) ≫ eqToHom _ = σ.map x y
-        rw [Category.comp_id]
-        exact cancel_eqToHom_eq _ _ _
+        exact (simplicialNerveFunctor_map_app (inl P) τ).trans hτ
       · exact stdSimplex.isTerminalObj₀.hom_ext _ _
   exact asIso f
 
@@ -611,6 +594,12 @@ def fiberOneIso :
     pullback.lift (simplicialNerveFunctor.map (inr P)) (stdSimplex.isTerminalObj₀.from _)
       (inr_nerveProj P)
   have hf : IsIso f := by
+    have hobj : Function.Injective (inr P).obj := by
+      intro x y h
+      exact Sum.inr.inj h
+    have hfull (x y : B) : IsIso ((inr P).map x y) := by
+      change IsIso (𝟙 (x ⟶[SSet.{u}] y))
+      infer_instance
     refine (NatTrans.isIso_iff_isIso_app f).2 fun d ↦ (isIso_iff_bijective _).2 ⟨?_, ?_⟩
     · rcases d with ⟨d⟩
       intro σ₁ σ₂ h
@@ -623,18 +612,8 @@ def fiberOneIso :
           (sset_comp_app_eq (pullback.lift_fst _ _ _) σ₂).trans
             (simplicialNerveFunctor_map_app (inr P) σ₂)
         exact hf1.symm.trans (h'.trans hf2)
-      have hObj : σ₁.obj = σ₂.obj :=
-        funext fun x ↦ Sum.inr.inj (congrArg (fun F ↦ F.obj x) h1)
-      cases σ₁ with | mk o₁ m₁ i₁ c₁ =>
-      cases σ₂ with | mk o₂ m₂ i₂ c₂ =>
-      dsimp only at hObj
-      subst hObj
-      refine EnrichedFunctor.ext _ (fun _ ↦ rfl) (fun x y ↦ ?_)
-      have hm := eq_of_heq (EnrichedFunctor.mk.inj h1).2
-      have hxy := congrFun (congrFun hm x) y
-      change m₁ x y ≫ 𝟙 _ = m₂ x y ≫ 𝟙 _ at hxy
-      rw [eqToHom_refl, Category.comp_id]
-      simpa only [Category.comp_id] using hxy
+      exact (existsUnique_enrichedFactor (inr P) hobj hfull (σ₁ ≫ inr P)
+        (fun x ↦ ⟨σ₁.obj x, rfl⟩)).unique (y₁ := σ₁) (y₂ := σ₂) rfl h1.symm
     · rcases d with ⟨d⟩
       intro z
       let σ : cosimplicialThickening.obj d ⟶ cat P := fst₁.app (op d) z
@@ -643,23 +622,12 @@ def fiberOneIso :
           (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[0] : SSet.{u}) ⟶ Δ[1]).app (op d) pt :=
         pullback_app_eq z
       have h1 : ∀ x, ((proj P).obj (σ.obj x)).down = 1 := (nerveProj_app_eq_const_iff P σ 1 pt).1 hz
-      have hInr : ∀ x, ∃ b : B, σ.obj x = Sum.inr b := fun x ↦ by
+      have hInr : ∀ x, ∃ b : B, (inr P).obj b = σ.obj x := fun x ↦ by
         rcases hσ : σ.obj x with a | b
         · have := h1 x; rw [hσ] at this; exact absurd this (by simp [proj])
         · exact ⟨b, rfl⟩
-      choose bObj hbObj using hInr
-      let τ : cosimplicialThickening.obj d ⟶ B :=
-        { obj := bObj
-          map := fun x y ↦ σ.map x y ≫
-            eqToHom (congrArg₂ (fun u v : cat P ↦ (u ⟶[SSet.{u}] v)) (hbObj x) (hbObj y))
-          map_id := fun x ↦ by
-            rw [← Category.assoc, σ.map_id]
-            exact transport_id_eq (C := cat P) (hbObj x)
-          map_comp := fun x y z' ↦ by
-            rw [← Category.assoc, σ.map_comp, Category.assoc]
-            rw [transport_comp_eq (C := cat P) (hbObj x) (hbObj y) (hbObj z'),
-              ← tensorHom_comp_tensorHom_assoc]
-            rfl }
+      obtain ⟨τ, hτ, _⟩ :=
+        existsUnique_enrichedFactor (inr P) hobj hfull σ hInr
       refine ⟨τ, ?_⟩
       apply SSet.yonedaEquiv.symm.injective
       apply pullback.hom_ext
@@ -668,10 +636,7 @@ def fiberOneIso :
           Equiv.apply_symm_apply]
         change (f ≫ fst₁).app (op d) τ = σ
         rw [pullback.lift_fst]
-        refine EnrichedFunctor.ext _ (fun x ↦ (hbObj x).symm) (fun x y ↦ ?_)
-        change ((σ.map x y ≫ eqToHom _) ≫ 𝟙 _) ≫ eqToHom _ = σ.map x y
-        rw [Category.comp_id]
-        exact cancel_eqToHom_eq _ _ _
+        exact (simplicialNerveFunctor_map_app (inr P) τ).trans hτ
       · exact stdSimplex.isTerminalObj₀.hom_ext _ _
   exact asIso f
 
