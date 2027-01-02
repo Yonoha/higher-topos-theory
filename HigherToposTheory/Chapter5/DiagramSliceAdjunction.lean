@@ -808,13 +808,9 @@ private theorem mixedBaseFace_last : mixedBaseFace 0 =
     stdSimplex.δ_zero_eq_const, SSet.comp_const, SSet.comp_const]
 
 private theorem isPullback_product_point (A B : SSet.{u}) :
-    IsPullback (fst A B) (snd A B) (SliceAdjunction.pointMap A) (SliceAdjunction.pointMap B) := by
-  let w := stdSimplex.isTerminalObj₀.hom_ext
-    (fst A B ≫ SliceAdjunction.pointMap A) (snd A B ≫ SliceAdjunction.pointMap B)
-  refine ⟨⟨w⟩, ⟨PullbackCone.IsLimit.mk w (fun s ↦ lift s.fst s.snd)
-    (fun _ ↦ lift_fst ..) (fun _ ↦ lift_snd ..) (fun _ _ h₁ h₂ ↦ ?_)⟩⟩
-  exact CartesianMonoidalCategory.hom_ext _ _ (h₁.trans (lift_fst ..).symm)
-    (h₂.trans (lift_snd ..).symm)
+    IsPullback (fst A B) (snd A B) (SliceAdjunction.pointMap A) (SliceAdjunction.pointMap B) :=
+  IsPullback.of_isLimit_binaryFan_of_isTerminal
+    (tensorProductIsBinaryProduct A B) stdSimplex.isTerminalObj₀
 
 /-- The original mixed triangle as a diagram over its full triangular base. -/
 def MixedDiagram.triangleParameter :
@@ -1602,27 +1598,22 @@ private def finalFaceOver (K : SSet.{u}) : constantProbe K 1 ⟶ Over.mk (snd K 
     rw [Category.comp_id, lift_snd])
 
 private theorem epi_coloredMap_finalFaceOver (K : SSet.{u}) : Epi (coloredMap (finalFaceOver K)) := by
-  refine ⟨fun a b h ↦ ?_⟩
-  apply SSet.hom_ext
+  refine (NatTrans.epi_iff_epi_app _).2 ?_
   rintro ⟨⟨n⟩⟩
   let N : SimplexCategoryᵒᵖ := Opposite.op ⦋n⦌
-  apply ConcreteCategory.hom_ext
+  apply (CategoryTheory.epi_iff_surjective _).2
   intro x
   have hx := x.property
   change x.val.2 ∈ (final : (Δ[1] : SSet.{u}).Subcomplex).obj N at hx
   let y : (colored (constantProbe K 1) : SSet.{u}).obj N :=
     ⟨x.val.1, by rw [CartesianIntervalCorrespondence.colored_one]; trivial⟩
-  have he : (coloredMap (finalFaceOver K)).app N y = x := by
-    apply Subtype.ext
-    change (x.val.1, (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : K ⟶ Δ[1]).app N x.val.1) = x.val
-    refine Prod.ext (x := (x.val.1, _)) (y := x.val) rfl ?_
-    apply stdSimplex.ext
-    intro k
-    exact (Finset.mem_singleton.1 ((stdSimplex.mem_face_iff _ _).1 hx k)).symm
-  have hh := congrArg (fun t ↦ t.app N y) h
-  change a.app N ((coloredMap (finalFaceOver K)).app N y) =
-    b.app N ((coloredMap (finalFaceOver K)).app N y) at hh
-  exact he ▸ hh
+  refine ⟨y, ?_⟩
+  apply Subtype.ext
+  change (x.val.1, (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : K ⟶ Δ[1]).app N x.val.1) = x.val
+  refine Prod.ext (x := (x.val.1, _)) (y := x.val) rfl ?_
+  apply stdSimplex.ext
+  intro k
+  exact (Finset.mem_singleton.1 ((stdSimplex.mem_face_iff _ _).1 hx k)).symm
 
 private theorem eq_labeledCylinder {K C D : SSet.{u}} (g : D ⟶ C)
     (U : K ⊗ Δ[1] ⟶ (correspondence g).total) (hU : U ≫ (correspondence g).projection = snd K Δ[1])

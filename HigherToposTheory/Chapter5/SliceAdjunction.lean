@@ -166,12 +166,7 @@ private def arrowProbeEquiv {C : SSet.{u}} (c : P ⟶ C) (T : SSet.{u}) :
     have hk (i : Fin 2) :
         IntervalCorrespondence.intervalFace (T ⊗ P) i ≫ k =
           fst T P ≫ ((f ≫ pullback.fst _ _) ≫ arrowEndpoint C i) := by
-      rw [← Category.assoc]
-      have hFace : IntervalCorrespondence.intervalFace (T ⊗ P) i ≫ (fst T P ▷ I) =
-          fst T P ≫ IntervalCorrespondence.intervalFace T i := by
-        apply CartesianMonoidalCategory.hom_ext <;>
-          simp [IntervalCorrespondence.intervalFace]
-      rw [hFace, Category.assoc, arrowCylinder_endpoint]
+      rw [← Category.assoc, intervalFace_natural, Category.assoc, arrowCylinder_endpoint]
     refine ⟨fatJoin.desc ((f ≫ pullback.fst _ _) ≫ arrowEndpoint C 0) k c (hk 0) ?_, ?_⟩
     · change IntervalCorrespondence.intervalFace (T ⊗ P) 1 ≫ k = _
       simp only [hk, Category.assoc, pullback.condition]
@@ -1509,17 +1504,14 @@ private theorem coloredRightRow (T : SSet.{u}) :
   let A := pathOver (snd T I)
   have h : (colored B).ι ≫ fst T I ≫ IntervalCorrespondence.intervalFace T 1 =
       (colored B).ι := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp [IntervalCorrespondence.intervalFace]
-    · apply SSet.hom_ext
-      rintro ⟨⟨m⟩⟩
-      apply ConcreteCategory.hom_ext
-      intro x
-      have hx := x.property
-      change x.val.2 ∈ (CartesianIntervalCorrespondence.final : I.Subcomplex).obj (Opposite.op ⦋m⦌) at hx
-      apply stdSimplex.ext
-      intro i
-      exact (Finset.mem_singleton.1 ((stdSimplex.mem_face_iff _ _).1 hx i)).symm
+    have hlast (i : Fin 2) : SSet.yonedaEquiv (𝟙 (I : SSet.{u})) i = 1 →
+        i = Fin.last 1 := by
+      intro hi
+      rw [show (𝟙 (I : SSet.{u})) = SSet.stdSimplex.map (𝟙 ⦋1⦌) from
+        (CategoryTheory.Functor.map_id SSet.stdSimplex.{u} ⦋1⦌).symm, SSet.yonedaEquiv_map] at hi
+      exact hi
+    simpa only [Category.comp_id, upperFace, IntervalCorrespondence.intervalFace] using
+      colored_upperFace T 1 (𝟙 I) hlast
   apply (cancel_epi (coloredPathIso (snd T I)).inv).1
   rw [← Category.assoc, ← Category.assoc, coloredPathIso_inv_ι, ← comp_whiskerRight,
     ← comp_whiskerRight, Category.assoc, h]
