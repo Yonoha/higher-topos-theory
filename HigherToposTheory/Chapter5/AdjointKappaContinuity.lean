@@ -242,101 +242,18 @@ private theorem covariantPresheaf_zigzag {C : SSet.{v}} [C.Quasicategory] (x : C
       have h := (IsPullback.of_hasPullback Q.hom t).paste_horiz
         (IsPullback.of_hasPullback pointedSpacesProjection (printedYonedaPresheaf y))
       simpa only [Q, Over.mk_hom, t, w₀, SSet.const_comp] using h
-    let evP := pointSectionEvaluation (printedYonedaStrictProjection y)
-        (printedYonedaStrictProjection z) (printedYonedaStrictIdentity z) ≫
-      eqToHom (congrArg (fun a : (Δ[0] : SSet.{v + 1}) ⟶ Lift.obj C.op.op ↦
-        pullback (printedYonedaStrictProjection y) a) (printedYonedaStrictIdentity_projection z))
-    let evQ := pointSectionEvaluation pointedSpacesProjection
-        (printedYonedaStrictProjection z ≫ printedYonedaPresheaf y)
-        (printedYonedaStrictIdentity z) ≫
-      eqToHom (congrArg (fun a : (Δ[0] : SSet.{v + 1}) ⟶ spaces.{v} ↦
-        pullback pointedSpacesProjection a) (printedYonedaStrictIdentity_target z y))
-    have hComm : evP ≫ k ≫ H.isoPullback.hom =
-        printedYonedaStrictSectionsToClassifier z y ≫ evQ := by
+    have hComparison : k ≫ H.isoPullback.hom = printedYonedaStrictTargetFiberComparison z y := by
       apply pullback.hom_ext
-      · rw [Category.assoc, Category.assoc, Category.assoc k, H.isoPullback_hom_fst]
+      · rw [Category.assoc, H.isoPullback_hom_fst]
         have hkFst : k ≫ pullback.fst Q.hom t =
             pullback.fst (printedYonedaStrictProjection y) t ≫ printedYonedaStrictToPullback y :=
           pullback.lift_fst _ _ _
-        rw [← Category.assoc k, hkFst]
-        have hLHS1 : evP ≫ pullback.fst (printedYonedaStrictProjection y) t =
-            pointSectionEvaluation (printedYonedaStrictProjection y)
-              (printedYonedaStrictProjection z) (printedYonedaStrictIdentity z) ≫
-              pullback.fst (printedYonedaStrictProjection y)
-                (printedYonedaStrictIdentity z ≫ printedYonedaStrictProjection z) := by
-          dsimp only [evP]
-          rw [Category.assoc, pullback_fst_after_point_cast _
-            (printedYonedaStrictIdentity_projection z)]
-        have hLHS3 : evP ≫ (pullback.fst (printedYonedaStrictProjection y) t ≫
-              printedYonedaStrictToPullback y) ≫
-              pullback.fst pointedSpacesProjection (printedYonedaPresheaf y) =
-            (evP ≫ pullback.fst (printedYonedaStrictProjection y) t) ≫
-              printedYonedaStrictToPullback y ≫
-              pullback.fst pointedSpacesProjection (printedYonedaPresheaf y) := by
-          simp only [Category.assoc]
-        have hLHS0 : pointSectionEvaluation (printedYonedaStrictProjection y)
-              (printedYonedaStrictProjection z) (printedYonedaStrictIdentity z) ≫
-              eqToHom (congrArg (fun a : (Δ[0] : SSet.{v + 1}) ⟶ Lift.obj C.op.op ↦
-                pullback (printedYonedaStrictProjection y) a)
-                (printedYonedaStrictIdentity_projection z)) ≫
-              (pullback.fst (printedYonedaStrictProjection y) t ≫ printedYonedaStrictToPullback y) ≫
-              pullback.fst pointedSpacesProjection (printedYonedaPresheaf y) =
-            evP ≫ (pullback.fst (printedYonedaStrictProjection y) t ≫
-                printedYonedaStrictToPullback y) ≫
-              pullback.fst pointedSpacesProjection (printedYonedaPresheaf y) := by
-          simp only [evP, Category.assoc]
-        rw [hLHS0, hLHS3, hLHS1]
-        have hLHS := pointSectionEvaluation_fst_eq_family (printedYonedaStrictProjection y)
-          (printedYonedaStrictProjection z) (printedYonedaStrictIdentity z) (𝟙 _)
-        rw [Category.id_comp] at hLHS
-        rw [hLHS]
-        have hRHS : (printedYonedaStrictSectionsToClassifier z y ≫ evQ) ≫
-            pullback.fst pointedSpacesProjection w₀ =
-            (printedYonedaStrictSectionsToClassifier z y ≫
-              pointSectionEvaluation pointedSpacesProjection
-                (printedYonedaStrictProjection z ≫ printedYonedaPresheaf y)
-                (printedYonedaStrictIdentity z)) ≫
-              pullback.fst pointedSpacesProjection
-                (printedYonedaStrictIdentity z ≫
-                  printedYonedaStrictProjection z ≫ printedYonedaPresheaf y) := by
-          dsimp only [evQ]
-          rw [Category.assoc, Category.assoc, Category.assoc,
-            pullback_fst_after_point_cast _ (printedYonedaStrictIdentity_target z y)]
-        rw [hRHS, Category.assoc (printedYonedaStrictSectionsToClassifier z y),
-          pointSectionEvaluation_fst_eq_family]
-        have hFam := printedYonedaStrictSectionsToClassifier_family z y (𝟙 _)
-        rw [Category.id_comp] at hFam
-        rw [hFam]
-        simp only [Category.assoc]
+        rw [← Category.assoc k, hkFst, Category.assoc]
+        exact (printedYonedaStrictTargetFiberComparison_fst z y).symm
       · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-    have hevP : simplicialGeometricWeakEquivalences evP :=
-      simplicialGeometricWeakEquivalences_of_homotopyInverse
-        (hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
-          ((MorphismProperty.monomorphisms SSet.{v + 1}).rlp.comp_mem _ _
-            (rlp_monomorphisms_pointSectionEvaluation_of_leftAnodyne _ hp _ _
-              (printedYonedaStrictIdentity_leftAnodyne z))
-            (MorphismProperty.rlp_of_isIso _ _)))
-    have hevQ : simplicialGeometricWeakEquivalences evQ :=
-      simplicialGeometricWeakEquivalences_of_homotopyInverse
-        (hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
-          ((MorphismProperty.monomorphisms SSet.{v + 1}).rlp.comp_mem _ _
-            (rlp_monomorphisms_pointSectionEvaluation_of_leftAnodyne _
-              leftFibrations_pointedSpacesProjection _ _
-              (printedYonedaStrictIdentity_leftAnodyne z))
-            (MorphismProperty.rlp_of_isIso _ _)))
-    have hComp : simplicialGeometricWeakEquivalences (evP ≫ k ≫ H.isoPullback.hom) := by
-      rw [hComm]
-      exact simplicialGeometricWeakEquivalences.comp_mem _ _
-        (printedYonedaStrictSectionsToClassifier_geometric z y) hevQ
-    rw [← simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso k H.isoPullback.hom]
-    apply (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).2
-    have hIsoP : IsIso (toKanHomotopyCategory.map evP) :=
-      (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1 hevP
-    have hIsoC : IsIso (toKanHomotopyCategory.map evP ≫
-        toKanHomotopyCategory.map (k ≫ H.isoPullback.hom)) := by
-      rw [← Functor.map_comp]
-      exact (simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map _).1 hComp
-    exact IsIso.of_isIso_comp_left (toKanHomotopyCategory.map evP) _
+    rw [← simplicialGeometricWeakEquivalences.cancel_right_of_respectsIso k H.isoPullback.hom,
+      hComparison]
+    exact printedYonedaStrictTargetFiberComparison_geometric z y
   have hPB : LeftFibrationCovariantZigzag ((Over.pullback α).obj P) ((Over.pullback α).obj Q) :=
     pullback_zigzag hStrict α
   have hRpb : IsPullback

@@ -69,6 +69,14 @@ def printedYonedaStrictTargetFiberComparison :
       (printedYonedaStrictToPullback y), printedYonedaStrictToPullback_projection,
       ← Category.assoc, pullback.condition, Category.assoc, SSet.const_comp])
 
+/-- The first projection of the strict target fibre comparison is the actual
+classifier map followed by the original pointed projection. -/
+theorem printedYonedaStrictTargetFiberComparison_fst :
+    printedYonedaStrictTargetFiberComparison x y ≫ pullback.fst _ _ =
+      pullback.fst (printedYonedaStrictProjection y) (SSet.const (X := Δ[0]) v(x)) ≫
+        printedYonedaStrictToPullback y ≫ pullback.fst p (printedYonedaPresheaf y) :=
+  pullback.lift_fst _ _ _
+
 /-- Identity evaluation on the original strict representable has
 all-monomorphism lifting. -/
 theorem rlp_monomorphisms_printedYonedaSectionIdentityEvaluation [A.Quasicategory] :
@@ -487,10 +495,7 @@ theorem printedYonedaStrictSectionEvaluation_comparison :
     have h := printedYonedaStrictSectionsToClassifier_family x y (𝟙 _)
     simp only [Category.id_comp] at h
     rw [h]
-    have ht : printedYonedaStrictTargetFiberComparison x y ≫ pullback.fst _ _ =
-        pullback.fst (printedYonedaStrictProjection y) (SSet.const (X := Δ[0]) v(x)) ≫
-          printedYonedaStrictToPullback y ≫ pullback.fst p (printedYonedaPresheaf y) :=
-      pullback.lift_fst _ _ _
+    have ht := printedYonedaStrictTargetFiberComparison_fst x y
     rw [Category.assoc (printedYonedaStrictSectionEvaluation x y), ht, printedYonedaStrictSectionEvaluation]
     simp only [Category.assoc]
     rw [reassoc_of% (pullback_fst_after_point_cast (printedYonedaStrictProjection y)
