@@ -74,12 +74,6 @@ covering family of morphisms. -/
     ∃ (n : ℕ) (Y : Fin n → C) (f : ∀ k : Fin n, Y k ⟶ X),
       Sieve.ofArrows Y f ∈ J X ∧ ∀ k : Fin n, R (f k)
 
-private lemma eqToHom_comp_family {C : Type u} [Category.{v} C] {β : Type*}
-    {F : β → C} {Z : C} (φ : ∀ b, F b ⟶ Z) {a b : β} (h : b = a) :
-    eqToHom (congrArg F h).symm ≫ φ b = φ a := by
-  subst h
-  simp
-
 /-- Every covering sieve of the coherent topology on a precoherent category contains a finite
 covering family. -/
 theorem hasFiniteCovers_coherentTopology {C : Type u} [Category.{v} C] [Precoherent C] :
@@ -93,37 +87,8 @@ theorem hasFiniteCovers_coherentTopology {C : Type u} [Category.{v} C] [Precoher
   apply coherentTopology.mem_sieves_of_hasEffectiveEpiFamily
   refine ⟨Fin n, inferInstance, Y ∘ e.symm, fun k ↦ π (e.symm k), ?_,
     fun k ↦ Sieve.ofArrows_mk _ _ k⟩
-  have : EffectiveEpiFamily Y π := hπ
-  have hcomp_eq : ∀ a : α, eqToHom (congrArg Y (e.symm_apply_apply a)).symm ≫ π (e.symm (e a)) =
-      π a := fun a ↦ eqToHom_comp_family π (e.symm_apply_apply a)
-  have hdesc_compat : ∀ {Z : C} (g : ∀ k : Fin n, (Y ∘ e.symm) k ⟶ Z)
-      (_ : ∀ {W : C} (k₁ k₂ : Fin n) (f₁ : W ⟶ (Y ∘ e.symm) k₁) (f₂ : W ⟶ (Y ∘ e.symm) k₂),
-        f₁ ≫ π (e.symm k₁) = f₂ ≫ π (e.symm k₂) → f₁ ≫ g k₁ = f₂ ≫ g k₂)
-      {W : C} (a₁ a₂ : α) (f₁ : W ⟶ Y a₁) (f₂ : W ⟶ Y a₂),
-      f₁ ≫ π a₁ = f₂ ≫ π a₂ →
-      f₁ ≫ eqToHom (congrArg Y (e.symm_apply_apply a₁)).symm ≫ g (e a₁) =
-        f₂ ≫ eqToHom (congrArg Y (e.symm_apply_apply a₂)).symm ≫ g (e a₂) := by
-    intro Z g hg W a₁ a₂ f₁ f₂ h
-    have h' := hg (e a₁) (e a₂)
-      (f₁ ≫ eqToHom (congrArg Y (e.symm_apply_apply a₁)).symm)
-      (f₂ ≫ eqToHom (congrArg Y (e.symm_apply_apply a₂)).symm)
-      (by rw [Category.assoc, Category.assoc, hcomp_eq, hcomp_eq]; exact h)
-    simpa [Category.assoc] using h'
-  refine ⟨⟨fun {Z} g hg ↦
-      EffectiveEpiFamily.desc Y π
-        (fun a ↦ eqToHom (congrArg Y (e.symm_apply_apply a)).symm ≫ g (e a))
-        (hdesc_compat g hg),
-    fun {Z} g hg k ↦ ?_,
-    fun {Z} g hg m hm ↦ ?_⟩⟩
-  · have hfac := EffectiveEpiFamily.fac Y π
-      (fun a ↦ eqToHom (congrArg Y (e.symm_apply_apply a)).symm ≫ g (e a))
-      (hdesc_compat g hg) (e.symm k)
-    exact hfac.trans (eqToHom_comp_family g (e.apply_symm_apply k))
-  · apply EffectiveEpiFamily.uniq Y π
-      (fun a ↦ eqToHom (congrArg Y (e.symm_apply_apply a)).symm ≫ g (e a))
-      (hdesc_compat g hg)
-    intro a
-    rw [← hcomp_eq a, Category.assoc, hm (e a)]
+  refine EffectiveEpiFamily.reindex (Y ∘ e.symm) (fun k ↦ π (e.symm k)) e ?_
+  simpa only [Function.comp_apply, Equiv.symm_apply_apply] using hπ
 
 /-! ### Directed inverse systems with a non-covering root invariant -/
 
@@ -459,35 +424,11 @@ private lemma sublist_of_subset_pairwise_gt {α : Type*} [LinearOrder α]
     (hp₁ : l₁.Pairwise (fun x y ↦ y.1 < x.1))
     (hp₂ : l₂.Pairwise (fun x y ↦ y.1 < x.1))
     (hsub : ∀ x ∈ l₁, x ∈ l₂) : List.Sublist l₁ l₂ := by
-  induction l₂ generalizing l₁ with
-  | nil =>
-    cases l₁ with
-    | nil => exact .slnil
-    | cons x _ => exact (List.not_mem_nil (hsub x List.mem_cons_self)).elim
-  | cons b t₂ ih =>
-    cases l₁ with
-    | nil => exact List.nil_sublist _
-    | cons a t₁ =>
-      have ha_mem : a ∈ b :: t₂ := hsub a List.mem_cons_self
-      rcases List.mem_cons.1 ha_mem with hab | ha_t₂
-      · subst hab
-        refine .cons_cons a (ih (List.pairwise_cons.1 hp₁).2 (List.pairwise_cons.1 hp₂).2 ?_)
-        intro x hx
-        rcases List.mem_cons.1 (hsub x (List.mem_cons_of_mem a hx)) with rfl | hx_t₂
-        · exact ((lt_irrefl x.1) ((List.pairwise_cons.1 hp₁).1 x hx)).elim
-        · exact hx_t₂
-      · refine .cons b (ih hp₁ (List.pairwise_cons.1 hp₂).2 ?_)
-        intro x hx
-        rcases List.mem_cons.1 (hsub x hx) with hxb | hx_t₂
-        · subst hxb
-          rcases List.mem_cons.1 hx with hxa | hx_t₁
-          · subst hxa
-            exact ha_t₂
-          · exfalso
-            have h1 : x.1 < a.1 := (List.pairwise_cons.1 hp₁).1 x hx_t₁
-            have h2 : a.1 < x.1 := (List.pairwise_cons.1 hp₂).1 a ha_t₂
-            exact lt_asymm h1 h2
-        · exact hx_t₂
+  letI : Std.Irrefl (fun x y : (Σ a : α, P a) ↦ y.1 < x.1) :=
+    ⟨fun x ↦ lt_irrefl x.1⟩
+  letI : Std.Antisymm (fun x y : (Σ a : α, P a) ↦ y.1 < x.1) :=
+    ⟨fun _ _ hxy hyx ↦ (lt_asymm hxy hyx).elim⟩
+  exact List.sublist_of_subperm_of_pairwise (hp₁.nodup.subperm hsub) hp₁ hp₂
 
 /-- Given a finite subset `s : Finset D` and a choice function on `s`, form the strictly decreasing
 list of `DemandStep`s. -/
