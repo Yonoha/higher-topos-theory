@@ -116,8 +116,7 @@ theorem functorMap_eq_of_eq {I C : Type*} [Category* I] [Category* C]
     {G H : I ⥤ C} (e : G = H) {i j : I} (f : i ⟶ j) :
     G.map f = eqToHom (congrArg (fun T ↦ T.obj i) e) ≫ H.map f ≫
       eqToHom (congrArg (fun T ↦ T.obj j) e).symm := by
-  subst H
-  simp
+  exact Functor.congr_hom e f
 
 end HigherToposTheory.ReedyStage
 

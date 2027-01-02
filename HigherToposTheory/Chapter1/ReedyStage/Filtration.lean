@@ -308,18 +308,10 @@ theorem chain_eq_of_comp_eq {A B : Type*} [Category* A] [Category* B] {n : ℕ}
     (G : A ⥤ B) [G.Faithful] {σ τ : ComposableArrows A n}
     (h : ∀ i, σ.obj i = τ.obj i) (e : σ ⋙ G = τ ⋙ G) : σ = τ := by
   refine ComposableArrows.ext h (fun i hi ↦ G.map_injective ?_)
-  have transport (S T : ComposableArrows B n) (e : S = T)
-      {a b : Fin (n + 1)} (k : a ⟶ b) :
-      S.map k = eqToHom (congrArg (fun U ↦ U.obj a) e) ≫
-        T.map k ≫ eqToHom (congrArg (fun U ↦ U.obj b) e).symm := by
-    subst T
-    simp
   have he {a b : Fin (n + 1)} (k : a ⟶ b) :
       G.map (σ.map k) = eqToHom (congrArg G.obj (h a)) ≫
-        G.map (τ.map k) ≫ eqToHom (congrArg G.obj (h b)).symm := by
-    have h' : ∀ a, (σ ⋙ G).obj a = (τ ⋙ G).obj a := fun a ↦ congrArg G.obj (h a)
-    suffices (σ ⋙ G).map k = eqToHom (h' a) ≫ (τ ⋙ G).map k ≫ eqToHom (h' b).symm from this
-    exact transport (σ ⋙ G) (τ ⋙ G) e k
+        G.map (τ.map k) ≫ eqToHom (congrArg G.obj (h b)).symm :=
+    Functor.congr_hom e k
   simpa only [Functor.map_comp, eqToHom_map] using
     he (homOfLE (Fin.castSucc_le_succ (⟨i, hi⟩ : Fin n)))
 
@@ -556,13 +548,7 @@ theorem chain_map_eq_of_comp_eq {A B : Type*} [Category* A] [Category* B]
     {i j : Fin (n + 1)} (k : i ⟶ j) :
     G.map (σ.map k) = eqToHom (congrArg (fun S ↦ S.obj i) h) ≫ G.map (τ.map k) ≫
       eqToHom (congrArg (fun S ↦ S.obj j) h).symm := by
-  let P (S T : ComposableArrows B n) (e : S = T) :=
-    S.map k = eqToHom (congrArg (fun U ↦ U.obj i) e) ≫ T.map k ≫
-      eqToHom (congrArg (fun U ↦ U.obj j) e).symm
-  have he (S T : ComposableArrows B n) (e : S = T) : P S T e := by
-    subst T
-    simp [P]
-  exact he _ _ h
+  exact Functor.congr_hom h k
 
 end HigherToposTheory.ReedyStage
 
