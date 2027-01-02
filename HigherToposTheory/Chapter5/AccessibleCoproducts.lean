@@ -512,75 +512,28 @@ theorem exists_factor_sigma_ι_of_isKappaFiltered {K : SSet.{max u v}} {κ : Car
 /-- A small coproduct of quasicategories is a quasicategory. -/
 instance quasicategory_sigmaObj [∀ α : A, (C α).Quasicategory] : (∐ C).Quasicategory where
   hornFilling' n i f h0 hn := by
-    have h0ne : (0 : Fin (n + 3)) ≠ i := ne_of_lt h0
-    have hlastNe : Fin.last (n + 2) ≠ i := ne_of_gt hn
-    have h0neLast : (0 : Fin (n + 3)) ≠ Fin.last (n + 2) := ne_of_lt (lt_trans h0 hn)
-    have hmemPt (j : Fin (n + 3)) :
-        stdSimplex.obj₀Equiv.symm j ∈ (Λ[n + 2, i] : (Δ[n + 2] : SSet.{max u v}).Subcomplex).obj (op ⦋0⦌) := by
-      rw [SSet.mem_horn_iff_notMem_range]
-      by_cases hj : j = 0
-      · refine ⟨Fin.last (n + 2), hlastNe, ?_⟩
-        rintro ⟨t, ht⟩
-        have hjt : j = Fin.last (n + 2) := by
-          simpa [stdSimplex.obj₀Equiv, stdSimplex.const] using ht
-        exact h0neLast (hj.symm.trans hjt)
-      · refine ⟨0, h0ne, ?_⟩
-        rintro ⟨t, ht⟩
-        have hjt : j = 0 := by
-          simpa [stdSimplex.obj₀Equiv, stdSimplex.const] using ht
-        exact hj hjt
-    let vi : (Λ[n + 2, i] : SSet.{max u v}) _⦋0⦌ := ⟨stdSimplex.obj₀Equiv.symm i, hmemPt i⟩
-    let α := sigmaComp C (op ⦋0⦌) (f.app (op ⦋0⦌) vi)
-    have hEdgeMem (a b : Fin (n + 3)) (hab : a ≤ b) (j : Fin (n + 3))
-        (hji : j ≠ i) (hja : a ≠ j) (hjb : b ≠ j) :
-        let e : (Δ[n + 2] : SSet.{max u v}) _⦋1⦌ :=
-          stdSimplex.objEquiv.symm (SimplexCategory.mkHom
-            ⟨fun t ↦ if t = 0 then a else b, fun t₁ t₂ ht ↦ by
-              fin_cases t₁ <;> fin_cases t₂ <;> simp_all⟩)
-        e ∈ (Λ[n + 2, i] : (Δ[n + 2] : SSet.{max u v}).Subcomplex).obj (op ⦋1⦌) := by
-      rw [SSet.mem_horn_iff_notMem_range]
-      refine ⟨j, hji, ?_⟩
-      rintro ⟨t, ht⟩
-      change (if t = 0 then a else b) = j at ht
-      fin_cases t
-      · exact hja (by simpa using ht)
-      · exact hjb (by simpa using ht)
+    let vertex (j : Fin (n + 3)) : (Λ[n + 2, i] : SSet.{max u v}) _⦋0⦌ :=
+      ⟨stdSimplex.obj₀Equiv.symm j, by simp⟩
+    let label (j : Fin (n + 3)) := sigmaComp C (op ⦋0⦌) (f.app (op ⦋0⦌) (vertex j))
+    have hStep (j : Fin (n + 2)) : label j.castSucc = label j.succ := by
+      let edge : (Λ[n + 2, i] : SSet.{max u v}).Edge (vertex j.castSucc) (vertex j.succ) :=
+        Edge.mk (SSet.horn.primitiveEdge h0 hn j)
+          (Subtype.ext (by apply stdSimplex.objEquiv.injective; ext t; fin_cases t; rfl))
+          (Subtype.ext (by apply stdSimplex.objEquiv.injective; ext t; fin_cases t; rfl))
+      exact sigmaComp_eq_of_map_edge C f edge
+    have hLabel (j : Fin (n + 3)) : label j = label 0 := by
+      refine Fin.induction ?_ ?_ j
+      · rfl
+      · intro j ih
+        exact (hStep j).symm.trans ih
+    let α := label i
     have hConst (v : (Λ[n + 2, i] : SSet.{max u v}) _⦋0⦌) :
         sigmaComp C (op ⦋0⦌) (f.app (op ⦋0⦌) v) = α := by
       let k : Fin (n + 3) := stdSimplex.obj₀Equiv v.1
-      have hvEq : v = ⟨stdSimplex.obj₀Equiv.symm k, hmemPt k⟩ :=
+      have hvEq : v = vertex k :=
         Subtype.ext (stdSimplex.obj₀Equiv.symm_apply_apply v.1).symm
       rw [hvEq]
-      by_cases hk0 : k = 0
-      · rw [hk0]
-        let eVal : (Δ[n + 2] : SSet.{max u v}) _⦋1⦌ :=
-          stdSimplex.objEquiv.symm (SimplexCategory.mkHom
-            ⟨fun t ↦ if t = 0 then (0 : Fin (n + 3)) else i, fun t₁ t₂ ht ↦ by
-              fin_cases t₁ <;> fin_cases t₂ <;> simp_all⟩)
-        let edge : (Λ[n + 2, i] : SSet.{max u v}).Edge ⟨stdSimplex.obj₀Equiv.symm 0, hmemPt 0⟩ vi :=
-          Edge.mk ⟨eVal, hEdgeMem 0 i (Fin.zero_le i) (Fin.last (n + 2)) hlastNe h0neLast hlastNe.symm⟩
-            (Subtype.ext (by apply stdSimplex.objEquiv.injective; ext t; fin_cases t; rfl))
-            (Subtype.ext (by apply stdSimplex.objEquiv.injective; ext t; fin_cases t; rfl))
-        exact sigmaComp_eq_of_map_edge C f edge
-      · rcases le_total k i with hki | hik
-        · let eVal : (Δ[n + 2] : SSet.{max u v}) _⦋1⦌ :=
-            stdSimplex.objEquiv.symm (SimplexCategory.mkHom
-              ⟨fun t ↦ if t = 0 then k else i, fun t₁ t₂ ht ↦ by
-                fin_cases t₁ <;> fin_cases t₂ <;> simp_all⟩)
-          let edge : (Λ[n + 2, i] : SSet.{max u v}).Edge ⟨stdSimplex.obj₀Equiv.symm k, hmemPt k⟩ vi :=
-            Edge.mk ⟨eVal, hEdgeMem k i hki 0 h0ne hk0 h0ne.symm⟩
-              (Subtype.ext (by apply stdSimplex.objEquiv.injective; ext t; fin_cases t; rfl))
-              (Subtype.ext (by apply stdSimplex.objEquiv.injective; ext t; fin_cases t; rfl))
-          exact sigmaComp_eq_of_map_edge C f edge
-        · let eVal : (Δ[n + 2] : SSet.{max u v}) _⦋1⦌ :=
-            stdSimplex.objEquiv.symm (SimplexCategory.mkHom
-              ⟨fun t ↦ if t = 0 then i else k, fun t₁ t₂ ht ↦ by
-                fin_cases t₁ <;> fin_cases t₂ <;> simp_all⟩)
-          let edge : (Λ[n + 2, i] : SSet.{max u v}).Edge vi ⟨stdSimplex.obj₀Equiv.symm k, hmemPt k⟩ :=
-            Edge.mk ⟨eVal, hEdgeMem i k hik 0 h0ne h0ne.symm hk0⟩
-              (Subtype.ext (by apply stdSimplex.objEquiv.injective; ext t; fin_cases t; rfl))
-              (Subtype.ext (by apply stdSimplex.objEquiv.injective; ext t; fin_cases t; rfl))
-          exact (sigmaComp_eq_of_map_edge C f edge).symm
+      exact (hLabel k).trans (hLabel i).symm
     obtain ⟨f₀, hf₀, _⟩ := existsUnique_factor_sigma_ι C f α hConst
     obtain ⟨g₀, hg₀⟩ := SSet.Quasicategory.hornFilling (S := C α) h0 hn f₀
     exact ⟨g₀ ≫ Sigma.ι C α, by rw [← Category.assoc, ← hg₀, hf₀]⟩
