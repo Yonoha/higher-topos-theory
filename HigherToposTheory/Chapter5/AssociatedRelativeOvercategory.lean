@@ -512,26 +512,9 @@ private def markedIntervalFamily {M T : SSet.{u}} {q : M ⟶ I}
       · exact (lift_snd _ _).symm
     change IsCartesianEdge q ((e : I ⟶ T ⊗ I) ≫ f)
     rw [he']
-    rcases stdSimplex_one_edge_cases t with hs | ht
-    · let v := SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ t)
-      have hv : t = SSet.const v := by
-        rw [stdSimplex_edge_eq_of_apply_eq t hs]
-        have hVertex : stdSimplex.δ (0 : Fin 2) ≫ t = SSet.const v := by
-          rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
-        rw [hVertex, SSet.comp_const]
-      rw [hv]
-      let w : (T ⊗ I) _⦋0⦌ := (x, v)
-      have hc : lift (SSet.const x : I ⟶ T) (SSet.const v : I ⟶ I) = SSet.const w := by
-        apply CartesianMonoidalCategory.hom_ext
-        · rw [lift_fst, SSet.const_comp]
-          rfl
-        · rw [lift_snd, SSet.const_comp]
-          rfl
-      have hComp := (congrArg (fun a : I ⟶ T ⊗ I ↦ a ≫ f) hc).trans
-        (SSet.const_comp w f)
-      exact hComp.symm ▸ hq.isCartesianEdge_const _
-    · rw [ht]
-      exact hf x
+    have h := (isPointwiseCartesian_iff q f).1
+      (isPointwiseCartesian_of_interval hq f hf) x t
+    simpa only [← Category.assoc, comp_lift, SSet.comp_const, Category.comp_id] using h
 
 private def sectionsOfFamily {M T : SSet.{u}} {q : M ⟶ I}
     (hq : IsCartesianFibration q) (f : T ⊗ I ⟶ M) (hOver : f ≫ q = snd T I)
