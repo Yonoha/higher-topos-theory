@@ -2142,14 +2142,12 @@ private def liftChainComplex (C : ChainComplex AddCommGrpCat.{u} ℕ)
         map_add' := map_add (C.d i j).hom
         map_smul' := fun r x ↦ by
           simp only [RingHom.id_apply]
-          induction r using MonoidAlgebra.induction_on with
-          | of g =>
-            rw [moduleOfGroupAction_of_smul, moduleOfGroupAction_of_smul]
-            exact congrArg (fun f : C.X i ⟶ C.X j ↦ f x) ((act g).comm i j)
-          | add r₁ r₂ ih₁ ih₂ =>
-            rw [add_smul, map_add, ih₁, ih₂, add_smul]
-          | smul a r ih =>
-            rw [moduleOfGroupAction_smul_int, moduleOfGroupAction_smul_int, map_zsmul, ih] }
+          exact (MonoidAlgebra.equivariantOfLinearOfComm (R := ℤ) (M := G)
+            (C.d i j).hom.toIntLinearMap (fun g y ↦ by
+              change (C.d i j).hom ((MonoidAlgebra.of ℤ G g) • y) =
+                (MonoidAlgebra.of ℤ G g) • (C.d i j).hom y
+              rw [moduleOfGroupAction_of_smul, moduleOfGroupAction_of_smul]
+              exact congrArg (fun f : C.X i ⟶ C.X j ↦ f y) ((act g).comm i j))).map_smul r x }
   shape i j hij := by
     apply ConcreteCategory.hom_ext
     intro x
@@ -2178,15 +2176,13 @@ private def liftChainMap {C D : ChainComplex AddCommGrpCat.{u} ℕ}
         map_add' := map_add (φ.f n).hom
         map_smul' := fun r x ↦ by
           simp only [RingHom.id_apply]
-          induction r using MonoidAlgebra.induction_on with
-          | of g =>
-            rw [moduleOfGroupAction_of_smul, moduleOfGroupAction_of_smul]
-            exact congrArg (fun f : C.X n ⟶ D.X n ↦ f x)
-              (congrArg (fun ψ : C ⟶ D ↦ ψ.f n) (hφ g))
-          | add r₁ r₂ ih₁ ih₂ =>
-            rw [add_smul, map_add, ih₁, ih₂, add_smul]
-          | smul a r ih =>
-            rw [moduleOfGroupAction_smul_int, moduleOfGroupAction_smul_int, map_zsmul, ih] }
+          exact (MonoidAlgebra.equivariantOfLinearOfComm (R := ℤ) (M := G)
+            (φ.f n).hom.toIntLinearMap (fun g y ↦ by
+              change (φ.f n).hom ((MonoidAlgebra.of ℤ G g) • y) =
+                (MonoidAlgebra.of ℤ G g) • (φ.f n).hom y
+              rw [moduleOfGroupAction_of_smul, moduleOfGroupAction_of_smul]
+              exact congrArg (fun f : C.X n ⟶ D.X n ↦ f y)
+                (congrArg (fun ψ : C ⟶ D ↦ ψ.f n) (hφ g)))).map_smul r x }
   comm' i j hij := by
     apply ConcreteCategory.hom_ext
     intro x
@@ -2296,14 +2292,12 @@ private def liftChainHomotopyComponent {C D : ChainComplex AddCommGrpCat.{u} ℕ
       map_add' := map_add k.hom
       map_smul' := fun r x ↦ by
         simp only [RingHom.id_apply]
-        induction r using MonoidAlgebra.induction_on with
-        | of g =>
-          rw [moduleOfGroupAction_of_smul, moduleOfGroupAction_of_smul]
-          exact congrArg (fun f : C.X i ⟶ D.X j ↦ f x) (hk g)
-        | add r₁ r₂ ih₁ ih₂ =>
-          rw [add_smul, map_add, ih₁, ih₂, add_smul]
-        | smul a r ih =>
-          rw [moduleOfGroupAction_smul_int, moduleOfGroupAction_smul_int, map_zsmul, ih] }
+        exact (MonoidAlgebra.equivariantOfLinearOfComm (R := ℤ) (M := G)
+          k.hom.toIntLinearMap (fun g y ↦ by
+            change k.hom ((MonoidAlgebra.of ℤ G g) • y) =
+              (MonoidAlgebra.of ℤ G g) • k.hom y
+            rw [moduleOfGroupAction_of_smul, moduleOfGroupAction_of_smul]
+            exact congrArg (fun f : C.X i ⟶ D.X j ↦ f y) (hk g))).map_smul r x }
 
 open AlgebraicTopology AlgebraicTopology.DoldKan CategoryTheory.Preadditive in
 /-- The finite-step Dold–Kan homotopy commutes degree by degree with simplicial maps. -/
@@ -2490,11 +2484,8 @@ private def coverNormalizedChainComplex_degreeEquivData {S : SSet.{u}}
         rw [hfs, map_zsmul, map_zsmul toF.hom, ih]
   let toF' : (coverNormalizedChainComplex α).X n →+ (S.nonDegenerate n →₀ MonoidAlgebra ℤ G) :=
     toF.hom
-  have hsmul : ∀ (r : MonoidAlgebra ℤ G) (x : (coverNormalizedChainComplex α).X n),
-      toF' (r • x) = r • toF' x := by
-    intro r x
-    induction r using MonoidAlgebra.induction_on with
-    | of g =>
+  have hgen_equiv (g : G) (x : (coverNormalizedChainComplex α).X n) :
+      toF' ((MonoidAlgebra.of ℤ G g) • x) = (MonoidAlgebra.of ℤ G g) • toF' x := by
       let smulHom : (S.nonDegenerate n →₀ MonoidAlgebra ℤ G) →+
           (S.nonDegenerate n →₀ MonoidAlgebra ℤ G) :=
         { toFun := fun y ↦ MonoidAlgebra.of ℤ G g • y
@@ -2536,22 +2527,14 @@ private def coverNormalizedChainComplex_degreeEquivData {S : SSet.{u}}
           g x
       rw [hact]
       exact congrArg (fun f : M ⟶ F ↦ f x) hgen
-    | add r₁ r₂ ih₁ ih₂ =>
-      rw [add_smul, map_add toF', ih₁, ih₂, add_smul]
-    | smul a r ih =>
-      have hsm : (a • r) • x = a • (r • x) :=
-        moduleOfGroupAction_smul_int M
-          (fun g ↦ (SSet.normalizedChainComplexMap (simplicialCover.mulLeft α g) coeffInt.{u}).f n)
-          (by
-            rw [simplicialCover.mulLeft_one]
-            exact congrArg (fun φ : (simplicialCover α).normalizedChainComplex coeffInt.{u} ⟶ _ ↦ φ.f n)
-              ((SSet.normalizedChainComplexFunctorObj coeffInt.{u}).map_id _))
-          (fun g h ↦ by
-            rw [simplicialCover.mulLeft_mul]
-            exact congrArg (fun φ : (simplicialCover α).normalizedChainComplex coeffInt.{u} ⟶ _ ↦ φ.f n)
-              ((SSet.normalizedChainComplexFunctorObj coeffInt.{u}).map_comp _ _))
-          a r x
-      rw [hsm, map_zsmul toF', ih, smul_assoc]
+  let toFLinear : (coverNormalizedChainComplex α).X n →ₗ[MonoidAlgebra ℤ G]
+      (S.nonDegenerate n →₀ MonoidAlgebra ℤ G) :=
+    MonoidAlgebra.equivariantOfLinearOfComm (R := ℤ) (M := G)
+      toF'.toIntLinearMap (fun g x ↦ by
+        simpa only [MonoidAlgebra.of_apply] using hgen_equiv g x)
+  have hsmul : ∀ (r : MonoidAlgebra ℤ G) (x : (coverNormalizedChainComplex α).X n),
+      toF' (r • x) = r • toF' x :=
+    toFLinear.map_smul
   exact ⟨
     { toFun := toF'
       invFun := fromF
