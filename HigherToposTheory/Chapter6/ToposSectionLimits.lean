@@ -1301,33 +1301,112 @@ private theorem exists_relative_lift_of_trivialCofibration {L E A B X Y : SSet.{
       _ = P.inl ≫ top := by rw [l.fac_left]
       _ = gA := P.isPushout.inl_desc _ _ _
 
-/-- **Joyal tower homotopy equalizer theorem.** For a tower `Y : ℕᵒᵖ ⥤ SSet.{u + 1}`
+/-! ### The Joyal tower homotopy equalizer with independent index universe -/
+
+/-! The two existing tower equalizer constructions use different universes for
+the lifted natural numbers indexing the product. The proof uses only the
+existence of that very product, not any relation between the index and ambient
+universes. Retain both original constructions here and in `AmbientTower`;
+specialize this common proof to their original products. -/
+namespace TowerHomotopyEqualizerAt
+
+universe i
+
+/-- The product `∏_{n : ℕ} Y_n` in an independently chosen universe of indices. -/
+abbrev towerProduct (Y : ℕᵒᵖ ⥤ SSet.{v})
+    [hP : HasProduct (fun n : ULift.{i} ℕ ↦ Y.obj (op n.down))] : SSet.{v} :=
+  ∏ᶜ (fun n : ULift.{i} ℕ ↦ Y.obj (op n.down))
+
+/-- The shift endomorphism on `towerProduct Y` sending coordinate `n` to the
+transition map `Y_{n + 1} ⟶ Y_n`. -/
+@[expose] def towerShift (Y : ℕᵒᵖ ⥤ SSet.{v})
+    [hP : HasProduct (fun n : ULift.{i} ℕ ↦ Y.obj (op n.down))] :
+    towerProduct (hP := hP) Y ⟶ towerProduct (hP := hP) Y :=
+  Pi.lift fun n : ULift.{i} ℕ ↦
+    Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n.down + 1⟩ ≫
+      Y.map (homOfLE (Nat.le_succ n.down)).op
+
+/-- The diagonal-shift map `⟨𝟙, shift⟩ : P ⟶ P ⊗ P`. -/
+@[expose] def towerDiagShift (Y : ℕᵒᵖ ⥤ SSet.{v})
+    [hP : HasProduct (fun n : ULift.{i} ℕ ↦ Y.obj (op n.down))] :
+    towerProduct (hP := hP) Y ⟶ towerProduct (hP := hP) Y ⊗ towerProduct (hP := hP) Y :=
+  lift (𝟙 (towerProduct (hP := hP) Y)) (towerShift (hP := hP) Y)
+
+/-- The endpoint evaluation map `(ev_{x₀}, ev_{x₁}) : Fun(J, P) ⟶ P ⊗ P`,
+where `J = SSet.coherentIso.{v}`. -/
+@[expose] def towerCoherentEval (Y : ℕᵒᵖ ⥤ SSet.{v})
+    [hP : HasProduct (fun n : ULift.{i} ℕ ↦ Y.obj (op n.down))] :
+    (ihom SSet.coherentIso.{v}).obj (towerProduct (hP := hP) Y) ⟶
+      towerProduct (hP := hP) Y ⊗ towerProduct (hP := hP) Y :=
+  lift (evalAtVertex SSet.coherentIso.x₀ (towerProduct (hP := hP) Y))
+    (evalAtVertex SSet.coherentIso.x₁ (towerProduct (hP := hP) Y))
+
+/-- The Joyal homotopy equalizer of `𝟙` and `towerShift Y`. -/
+abbrev towerHomotopyEqualizer (Y : ℕᵒᵖ ⥤ SSet.{v})
+    [hP : HasProduct (fun n : ULift.{i} ℕ ↦ Y.obj (op n.down))] : SSet.{v} :=
+  pullback (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y)
+
+/-- The canonical comparison map from the strict tower limit `limit Y` into
+`towerHomotopyEqualizer Y`. -/
+@[expose] def towerToHomotopyEqualizer (Y : ℕᵒᵖ ⥤ SSet.{v})
+    [hP : HasProduct (fun n : ULift.{i} ℕ ↦ Y.obj (op n.down))] :
+    limit Y ⟶ towerHomotopyEqualizer (hP := hP) Y :=
+  pullback.lift
+    (Pi.lift fun n : ULift.{i} ℕ ↦ limit.π Y (op n.down))
+    ((Pi.lift fun n : ULift.{i} ℕ ↦ limit.π Y (op n.down)) ≫
+      curry (snd SSet.coherentIso.{v} (towerProduct (hP := hP) Y)))
+    (by
+      apply CartesianMonoidalCategory.hom_ext
+      · rw [Category.assoc, Category.assoc, towerDiagShift, towerCoherentEval,
+          lift_fst, lift_fst, Category.comp_id, comp_evalAtVertex,
+          uncurry_natural_left, uncurry_curry, whiskerLeft_snd, lift_snd_assoc, Category.id_comp]
+      · rw [Category.assoc, Category.assoc, towerDiagShift, towerCoherentEval,
+          lift_snd, lift_snd, comp_evalAtVertex, uncurry_natural_left, uncurry_curry,
+          whiskerLeft_snd, lift_snd_assoc, Category.id_comp]
+        apply Limits.Pi.hom_ext; intro ⟨n⟩
+        rw [Category.assoc, towerShift, Pi.lift_comp_π, Pi.lift_comp_π_assoc, Pi.lift_comp_π]
+        exact limit.w Y (homOfLE (Nat.le_succ n)).op)
+
+/-- The endpoint evaluation `Fun(J, P) ⟶ P ⊗ P` of a tower of quasicategories is a categorical
+fibration. -/
+private theorem categoricalFibrations_towerCoherentEval (Y : ℕᵒᵖ ⥤ SSet.{v})
+    [hP : HasProduct (fun n : ULift.{i} ℕ ↦ Y.obj (op n.down))]
+    [∀ n, (Y.obj (op n)).Quasicategory] :
+    categoricalFibrations (towerCoherentEval (hP := hP) Y) := by
+  have : (towerProduct (hP := hP) Y).Quasicategory :=
+    quasicategory_pi_of_factors_poly (fun _ ↦ inferInstance)
+  exact categoricalFibrations_coherentEval
+
+/-- **Joyal tower homotopy equalizer theorem.** For a tower `Y : ℕᵒᵖ ⥤ SSet.{v}`
 of quasicategories whose transition maps `Y_{n + 1} ⟶ Y_n` are categorical fibrations,
 the canonical map `limit Y ⟶ towerHomotopyEqualizer Y` is a categorical equivalence. -/
 theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
-    (Y : ℕᵒᵖ ⥤ SSet.{u + 1}) [∀ n, (Y.obj (op n)).Quasicategory]
+    (Y : ℕᵒᵖ ⥤ SSet.{v})
+    [hP : HasProduct (fun n : ULift.{i} ℕ ↦ Y.obj (op n.down))]
+    [∀ n, (Y.obj (op n)).Quasicategory]
     (hf : ∀ n, categoricalFibrations (Y.map (homOfLE (Nat.le_succ n)).op)) :
-    categoricalEquivalences (towerToHomotopyEqualizer Y) := by
-  let J := SSet.coherentIso.{u + 1}
+    categoricalEquivalences (towerToHomotopyEqualizer (hP := hP) Y) := by
+  let J := SSet.coherentIso.{v}
   let L := limit Y
-  let P := towerProduct Y
-  let E := towerHomotopyEqualizer Y
-  let u : L ⟶ E := towerToHomotopyEqualizer Y
+  let P := towerProduct (hP := hP) Y
+  let E := towerHomotopyEqualizer (hP := hP) Y
+  let u : L ⟶ E := towerToHomotopyEqualizer (hP := hP) Y
   let f (n : ℕ) : Y.obj (op (n + 1)) ⟶ Y.obj (op n) := Y.map (homOfLE (Nat.le_succ n)).op
   let x (n : ℕ) : E ⟶ Y.obj (op n) :=
-    pullback.fst (towerDiagShift Y) (towerCoherentEval Y) ≫
-      Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩
+    pullback.fst (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) ≫
+      Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩
   let e (n : ℕ) : E ⊗ J ⟶ Y.obj (op n) :=
-    (β_ E J).hom ≫ uncurry (pullback.snd (towerDiagShift Y) (towerCoherentEval Y) ≫
-      (ihom J).map (Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩))
+    (β_ E J).hom ≫ uncurry
+      (pullback.snd (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) ≫
+      (ihom J).map (Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩))
   have hMono_u : Mono u := by
-    have hfst : u ≫ pullback.fst (towerDiagShift Y) (towerCoherentEval Y) =
-        Pi.lift fun n : ULift.{u} ℕ ↦ limit.π Y (op n.down) := pullback.lift_fst _ _ _
-    have : Mono (Pi.lift fun n : ULift.{u} ℕ ↦ limit.π Y (op n.down)) := by
+    have hfst : u ≫ pullback.fst (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) =
+        Pi.lift fun n : ULift.{i} ℕ ↦ limit.π Y (op n.down) := pullback.lift_fst _ _ _
+    have : Mono (Pi.lift fun n : ULift.{i} ℕ ↦ limit.π Y (op n.down)) := by
       constructor
       intro Z a b hab
       apply limit.hom_ext; intro ⟨n⟩
-      have hπ := congrArg (· ≫ Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩) hab
+      have hπ := congrArg (· ≫ Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩) hab
       simpa only [Category.assoc, Pi.lift_comp_π] using hπ
     exact mono_of_mono_fac hfst
   have hu_x (n : ℕ) : u ≫ x n = limit.π Y (op n) := by
@@ -1338,39 +1417,45 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
       apply CartesianMonoidalCategory.hom_ext <;> simp [J]
     rw [show e n = (β_ E J).hom ≫ _ from rfl, ← Category.assoc, h1, ← comp_evalAtVertex,
       Category.assoc, ihom_map_comp_evalAtVertex]
-    calc pullback.snd (towerDiagShift Y) (towerCoherentEval Y) ≫
-            evalAtVertex SSet.coherentIso.x₀ (towerProduct Y) ≫
-              Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩
-        = pullback.snd (towerDiagShift Y) (towerCoherentEval Y) ≫
-            towerCoherentEval Y ≫ fst (towerProduct Y) (towerProduct Y) ≫
-              Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ := by
+    calc pullback.snd (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) ≫
+            evalAtVertex SSet.coherentIso.x₀ (towerProduct (hP := hP) Y) ≫
+              Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩
+        = pullback.snd (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) ≫
+            towerCoherentEval (hP := hP) Y ≫
+              fst (towerProduct (hP := hP) Y) (towerProduct (hP := hP) Y) ≫
+              Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ := by
             rw [towerCoherentEval, lift_fst_assoc]
-      _ = pullback.fst (towerDiagShift Y) (towerCoherentEval Y) ≫
-            towerDiagShift Y ≫ fst (towerProduct Y) (towerProduct Y) ≫
-              Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ := by
+      _ = pullback.fst (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) ≫
+            towerDiagShift (hP := hP) Y ≫
+              fst (towerProduct (hP := hP) Y) (towerProduct (hP := hP) Y) ≫
+              Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ := by
             rw [← pullback.condition_assoc]
       _ = x n := by
             dsimp only [x]
-            rw [show towerDiagShift Y ≫ fst (towerProduct Y) (towerProduct Y) ≫
-                Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ =
-              Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ from
-              (lift_fst_assoc (𝟙 (towerProduct Y)) (towerShift Y) _).trans (Category.id_comp _)]
+            rw [show towerDiagShift (hP := hP) Y ≫
+              fst (towerProduct (hP := hP) Y) (towerProduct (hP := hP) Y) ≫
+                Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ =
+              Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ from
+              (lift_fst_assoc (𝟙 (towerProduct (hP := hP) Y))
+                (towerShift (hP := hP) Y) _).trans (Category.id_comp _)]
   have he_1 (n : ℕ) : lift (𝟙 E) (SSet.const SSet.coherentIso.x₁) ≫ e n = x (n + 1) ≫ f n := by
     have h1 : lift (𝟙 E) (SSet.const SSet.coherentIso.x₁) ≫ (β_ E J).hom =
         lift (SSet.const SSet.coherentIso.x₁) (𝟙 E) := by
       apply CartesianMonoidalCategory.hom_ext <;> simp [J]
     rw [show e n = (β_ E J).hom ≫ _ from rfl, ← Category.assoc, h1, ← comp_evalAtVertex,
       Category.assoc, ihom_map_comp_evalAtVertex]
-    calc pullback.snd (towerDiagShift Y) (towerCoherentEval Y) ≫
-            evalAtVertex SSet.coherentIso.x₁ (towerProduct Y) ≫
-              Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩
-        = pullback.snd (towerDiagShift Y) (towerCoherentEval Y) ≫
-            towerCoherentEval Y ≫ snd (towerProduct Y) (towerProduct Y) ≫
-              Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ := by
+    calc pullback.snd (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) ≫
+            evalAtVertex SSet.coherentIso.x₁ (towerProduct (hP := hP) Y) ≫
+              Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩
+        = pullback.snd (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) ≫
+            towerCoherentEval (hP := hP) Y ≫
+              snd (towerProduct (hP := hP) Y) (towerProduct (hP := hP) Y) ≫
+              Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ := by
             rw [towerCoherentEval, lift_snd_assoc]
-      _ = pullback.fst (towerDiagShift Y) (towerCoherentEval Y) ≫
-            towerDiagShift Y ≫ snd (towerProduct Y) (towerProduct Y) ≫
-              Pi.π (fun m : ULift.{u} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ := by
+      _ = pullback.fst (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) ≫
+            towerDiagShift (hP := hP) Y ≫
+              snd (towerProduct (hP := hP) Y) (towerProduct (hP := hP) Y) ≫
+              Pi.π (fun m : ULift.{i} ℕ ↦ Y.obj (op m.down)) ⟨n⟩ := by
             rw [← pullback.condition_assoc]
       _ = x (n + 1) ≫ f n := by
             dsimp only [x, f]; rw [Category.assoc]; congr 1
@@ -1380,8 +1465,8 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
       apply CartesianMonoidalCategory.hom_ext <;> simp
     rw [show e n = (β_ E J).hom ≫ _ from rfl, ← Category.assoc, hswap, Category.assoc,
       ← uncurry_natural_left, ← Category.assoc]
-    have hsnd : u ≫ pullback.snd (towerDiagShift Y) (towerCoherentEval Y) =
-        (Pi.lift fun m : ULift.{u} ℕ ↦ limit.π Y (op m.down)) ≫ curry (snd J P) :=
+    have hsnd : u ≫ pullback.snd (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) =
+        (Pi.lift fun m : ULift.{i} ℕ ↦ limit.π Y (op m.down)) ≫ curry (snd J P) :=
       pullback.lift_snd _ _ _
     rw [hsnd, Category.assoc, uncurry_natural_left, uncurry_natural_right, uncurry_curry]
     dsimp only [J, P]
@@ -1396,7 +1481,7 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
     Subcomplex.range (lift (𝟙 J) (SSet.const SSet.coherentIso.x₀)) ⊔
     Subcomplex.range (lift (SSet.const SSet.coherentIso.x₁) (𝟙 J))
   have hA_eq : categoricalEquivalences A.ι := categoricalEquivalences_coherentSquareCup
-  have hneq : SSet.coherentIso.x₀.{u + 1} ≠ SSet.coherentIso.x₁.{u + 1} := by
+  have hneq : SSet.coherentIso.x₀.{v} ≠ SSet.coherentIso.x₁.{v} := by
     intro h
     exact Bool.false_ne_true (congrArg (fun v : J _⦋0⦌ ↦ WalkingIso.equivBool (v.obj 0)) h)
   -- For any `StepData n`, construct `G : E ⊗ (J ⊗ J) ⟶ Y.obj (op n)` and `StepData (n + 1)`.
@@ -1418,41 +1503,41 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
       rw [show rn = _ from rfl, ← Category.assoc, h1, Category.assoc, hknL, lift_fst_assoc,
         Category.id_comp]
     -- Build the map `gA : E ⊗ A ⟶ Y.obj (op n)` by gluing the three faces on `A`.
-    let in_s0 : J ⟶ (A : SSet.{u + 1}) :=
+    let in_s0 : J ⟶ (A : SSet.{v}) :=
       Subcomplex.lift (lift (SSet.const SSet.coherentIso.x₀) (𝟙 J))
         (le_sup_left.trans le_sup_left)
-    let in_t0 : J ⟶ (A : SSet.{u + 1}) :=
+    let in_t0 : J ⟶ (A : SSet.{v}) :=
       Subcomplex.lift (lift (𝟙 J) (SSet.const SSet.coherentIso.x₀))
         (le_sup_right.trans le_sup_left)
-    let in_s1 : J ⟶ (A : SSet.{u + 1}) :=
+    let in_s1 : J ⟶ (A : SSet.{v}) :=
       Subcomplex.lift (lift (SSet.const SSet.coherentIso.x₁) (𝟙 J))
         le_sup_right
     classical
     let c0 (d : SimplexCategoryᵒᵖ) : J.obj d :=
-      (SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{u + 1}) ⟶ J).app d
+      (SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{v}) ⟶ J).app d
         (stdSimplex.objEquiv.symm (SimplexCategory.const d.unop ⦋0⦌ 0))
     let c1 (d : SimplexCategoryᵒᵖ) : J.obj d :=
-      (SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{u + 1}) ⟶ J).app d
+      (SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{v}) ⟶ J).app d
         (stdSimplex.objEquiv.symm (SimplexCategory.const d.unop ⦋0⦌ 0))
     have hc0_map {d₁ d₂ : SimplexCategoryᵒᵖ} (φ : d₁ ⟶ d₂) : J.map φ (c0 d₁) = c0 d₂ := by
       have hnat := ConcreteCategory.congr_hom
-        ((SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{u + 1}) ⟶ J).naturality φ)
+        ((SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{v}) ⟶ J).naturality φ)
         (stdSimplex.objEquiv.symm (SimplexCategory.const d₁.unop ⦋0⦌ 0))
       have h1 : J.map φ (c0 d₁) =
-          (SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{u + 1}) ⟶ J).app d₂
-            ((Δ[0] : SSet.{u + 1}).map φ (stdSimplex.objEquiv.symm (SimplexCategory.const d₁.unop ⦋0⦌ 0))) := by
+          (SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{v}) ⟶ J).app d₂
+            ((Δ[0] : SSet.{v}).map φ (stdSimplex.objEquiv.symm (SimplexCategory.const d₁.unop ⦋0⦌ 0))) := by
         simpa only [ConcreteCategory.comp_apply, c0] using hnat.symm
       rw [h1]; congr 1
     have hc1_map {d₁ d₂ : SimplexCategoryᵒᵖ} (φ : d₁ ⟶ d₂) : J.map φ (c1 d₁) = c1 d₂ := by
       have hnat := ConcreteCategory.congr_hom
-        ((SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{u + 1}) ⟶ J).naturality φ)
+        ((SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{v}) ⟶ J).naturality φ)
         (stdSimplex.objEquiv.symm (SimplexCategory.const d₁.unop ⦋0⦌ 0))
       have h1 : J.map φ (c1 d₁) =
-          (SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{u + 1}) ⟶ J).app d₂
-            ((Δ[0] : SSet.{u + 1}).map φ (stdSimplex.objEquiv.symm (SimplexCategory.const d₁.unop ⦋0⦌ 0))) := by
+          (SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{v}) ⟶ J).app d₂
+            ((Δ[0] : SSet.{v}).map φ (stdSimplex.objEquiv.symm (SimplexCategory.const d₁.unop ⦋0⦌ 0))) := by
         simpa only [ConcreteCategory.comp_apply, c1] using hnat.symm
       rw [h1]; congr 1
-    have hmemA (d : SimplexCategoryᵒᵖ) (q : (A : SSet.{u + 1}).obj d) :
+    have hmemA (d : SimplexCategoryᵒᵖ) (q : (A : SSet.{v}).obj d) :
         q.val.1 = c0 d ∨ q.val.2 = c0 d ∨ q.val.1 = c1 d := by
       rcases q.property with (⟨t, ht⟩ | ⟨s, hs⟩) | ⟨t, ht⟩
       · left; exact (congrArg Prod.fst ht).symm
@@ -1476,7 +1561,7 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
     have he_c0 (d : SimplexCategoryᵒᵖ) (z : E.obj d) :
         (e n).app d ((z, c0 d) : (E ⊗ J).obj d) = (x n).app d z :=
       ConcreteCategory.congr_hom (congr_app (he_0 n) d) z
-    let gA : E ⊗ (A : SSet.{u + 1}) ⟶ Y.obj (op n) :=
+    let gA : E ⊗ (A : SSet.{v}) ⟶ Y.obj (op n) :=
       { app := fun d ↦ TypeCat.ofHom fun p ↦
           if p.2.val.1 = c0 d then rn.app d p.1
           else if p.2.val.2 = c0 d then kn.app d ((p.1, p.2.val.1) : (E ⊗ J).obj d)
@@ -1484,7 +1569,7 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
         naturality := fun d₁ d₂ φ ↦ by
           apply ConcreteCategory.hom_ext; intro p
           obtain ⟨z, q⟩ := p
-          have hval (z' : E.obj d₁) (q' : (A : SSet.{u + 1}).obj d₁) :
+          have hval (z' : E.obj d₁) (q' : (A : SSet.{v}).obj d₁) :
               (if (A.toSSet.map φ q').val.1 = c0 d₂ then rn.app d₂ (E.map φ z')
                else if (A.toSSet.map φ q').val.2 = c0 d₂ then
                  kn.app d₂ ((E.map φ z', (A.toSSet.map φ q').val.1) : (E ⊗ J).obj d₂)
@@ -1548,7 +1633,7 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
       · simp only [hne, ht, ↓reduceIte]
         rw [hkn_c1, he_c0]
       · simp only [hne, ht, ↓reduceIte]
-    have hAgree1 : (L ◁ A.ι) ≫ (fst L (J ⊗ J) ≫ limit.π Y (op n)) = (u ▷ (A : SSet.{u + 1})) ≫ gA := by
+    have hAgree1 : (L ◁ A.ι) ≫ (fst L (J ⊗ J) ≫ limit.π Y (op n)) = (u ▷ (A : SSet.{v})) ≫ gA := by
       ext d ⟨l, q⟩
       change (limit.π Y (op n)).app d l =
         if q.val.1 = c0 d then rn.app d (u.app d l)
@@ -1565,8 +1650,8 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
       · exact (h2 _).symm
       · exact (h3 _).symm
     have hTermFib : categoricalFibrations (terminal.from (Y.obj (op n))) := by
-      let := joyalModelCategory.{u + 1}
-      rw [← joyalModelCategory_classes.{u + 1}.2.2]
+      let := joyalModelCategory.{v}
+      rw [← joyalModelCategory_classes.{v}.2.2]
       exact (joyalModelCategory_isFibrant_iff (Y.obj (op n))).2 inferInstance |>.mem
     obtain ⟨Gn, _, hGnL, hGnA⟩ := exists_relative_lift_of_trivialCofibration (u := u) (j := A.ι) hA_eq
       hTermFib (fst L (J ⊗ J) ≫ limit.π Y (op n)) gA hAgree1 (terminal.from (E ⊗ (J ⊗ J)))
@@ -1581,7 +1666,7 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
       have hfac : lift (SSet.const SSet.coherentIso.x₁) (𝟙 J) = in_s1 ≫ A.ι := (Subcomplex.lift_ι _ _).symm
       rw [hfac, whiskerLeft_comp, Category.assoc, hGnA, hgA_s1]
     -- Step 2: Lift `Gn|_{t = x₁}` along `f n : Y_{n + 1} ⟶ Y_n` relative to `u □ ({x₁} ↪ J)`.
-    let j1 : (Δ[0] : SSet.{u + 1}) ⟶ J := SSet.const SSet.coherentIso.x₁
+    let j1 : (Δ[0] : SSet.{v}) ⟶ J := SSet.const SSet.coherentIso.x₁
     have hj1_mono : Mono j1 :=
       mono_of_mono_fac (stdSimplex.isTerminalObj₀.hom_ext _ _ : _ ≫ stdSimplex.isTerminalObj₀.from _ = 𝟙 _)
     have hj1_eq : categoricalEquivalences j1 := by
@@ -1592,28 +1677,28 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
       exact categoricalEquivalences.of_isIso _
     let base2 : E ⊗ J ⟶ Y.obj (op n) := (E ◁ lift (𝟙 J) (SSet.const SSet.coherentIso.x₁)) ≫ Gn
     have hAgree2 : (L ◁ j1) ≫ (fst L J ≫ limit.π Y (op (n + 1))) =
-        (u ▷ (Δ[0] : SSet.{u + 1})) ≫ (fst E (Δ[0] : SSet.{u + 1}) ≫ x (n + 1)) := by
+        (u ▷ (Δ[0] : SSet.{v})) ≫ (fst E (Δ[0] : SSet.{v}) ≫ x (n + 1)) := by
       rw [whiskerLeft_fst_assoc, whiskerRight_fst_assoc, hu_x (n + 1)]
     have hBaseL2 : (u ▷ J) ≫ base2 = (fst L J ≫ limit.π Y (op (n + 1))) ≫ f n := by
       dsimp only [base2]
       rw [← Category.assoc, ← whisker_exchange, Category.assoc, hGnL, whiskerLeft_fst_assoc,
         Category.assoc]
       exact congrArg (fst L J ≫ ·) (limit.w Y (homOfLE (Nat.le_succ n)).op).symm
-    have hBaseA2 : (E ◁ j1) ≫ base2 = (fst E (Δ[0] : SSet.{u + 1}) ≫ x (n + 1)) ≫ f n := by
+    have hBaseA2 : (E ◁ j1) ≫ base2 = (fst E (Δ[0] : SSet.{v}) ≫ x (n + 1)) ≫ f n := by
       dsimp only [base2]
       have hcomm : j1 ≫ lift (𝟙 J) (SSet.const SSet.coherentIso.x₁) =
-          (SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{u + 1}) ⟶ J) ≫
+          (SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{v}) ⟶ J) ≫
             lift (SSet.const SSet.coherentIso.x₁) (𝟙 J) := by
         apply CartesianMonoidalCategory.hom_ext <;> simp [j1, J, SSet.comp_const]
       rw [← Category.assoc, ← whiskerLeft_comp, hcomm, whiskerLeft_comp, Category.assoc, hGn_s1]
-      have hpt : (E ◁ (SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{u + 1}) ⟶ J)) =
-          fst E (Δ[0] : SSet.{u + 1}) ≫ lift (𝟙 E) (SSet.const SSet.coherentIso.x₁) := by
+      have hpt : (E ◁ (SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{v}) ⟶ J)) =
+          fst E (Δ[0] : SSet.{v}) ≫ lift (𝟙 E) (SSet.const SSet.coherentIso.x₁) := by
         apply CartesianMonoidalCategory.hom_ext <;> simp [J, SSet.comp_const]
       rw [hpt, Category.assoc, he_1 n]
       simp only [x, Category.assoc]
     obtain ⟨kn1, hkn1_f, hkn1_L, hkn1_A⟩ := exists_relative_lift_of_trivialCofibration (u := u)
       (j := j1) hj1_eq (hf n) (fst L J ≫ limit.π Y (op (n + 1)))
-      (fst E (Δ[0] : SSet.{u + 1}) ≫ x (n + 1)) hAgree2 base2 hBaseL2 hBaseA2
+      (fst E (Δ[0] : SSet.{v}) ≫ x (n + 1)) hAgree2 base2 hBaseL2 hBaseA2
     have hkn1_1 : lift (𝟙 E) (SSet.const SSet.coherentIso.x₁) ≫ kn1 = x (n + 1) := by
       have hfac : lift (𝟙 E) (SSet.const SSet.coherentIso.x₁) =
           lift (𝟙 E) (stdSimplex.isTerminalObj₀.from E) ≫ (E ◁ j1) := by
@@ -1680,11 +1765,11 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
     rw [show rCoord n = _ from rfl, ← Category.assoc, h1, Category.assoc, hk_L n,
       lift_fst_assoc, Category.id_comp]
   -- Coherent homotopy `H : E ⊗ J ⟶ E` from `r ≫ u` to `𝟙 E`.
-  let H1 : E ⊗ J ⟶ P := Pi.lift fun n : ULift.{u} ℕ ↦ k n.down
+  let H1 : E ⊗ J ⟶ P := Pi.lift fun n : ULift.{i} ℕ ↦ k n.down
   let twist : J ⊗ (E ⊗ J) ⟶ E ⊗ (J ⊗ J) :=
     lift (snd J (E ⊗ J) ≫ fst E J) (lift (snd J (E ⊗ J) ≫ snd E J) (fst J (E ⊗ J)))
   let H2 : E ⊗ J ⟶ (ihom J).obj P :=
-    curry (Pi.lift fun n : ULift.{u} ℕ ↦ twist ≫ G n.down)
+    curry (Pi.lift fun n : ULift.{i} ℕ ↦ twist ≫ G n.down)
   let H : E ⊗ J ⟶ E := pullback.lift H1 H2 (by
     apply CartesianMonoidalCategory.hom_ext
     · rw [Category.assoc, Category.assoc, towerDiagShift, towerCoherentEval,
@@ -1720,8 +1805,8 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
       apply Limits.Pi.hom_ext; intro ⟨n⟩
       rw [uncurry_natural_left, uncurry_curry, Category.assoc, Pi.lift_comp_π,
         uncurry_natural_left,
-        show u ≫ pullback.snd (towerDiagShift Y) (towerCoherentEval Y) =
-          (Pi.lift fun m : ULift.{u} ℕ ↦ limit.π Y (op m.down)) ≫
+        show u ≫ pullback.snd (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y) =
+          (Pi.lift fun m : ULift.{i} ℕ ↦ limit.π Y (op m.down)) ≫
             curry (snd J P) from pullback.lift_snd _ _ _,
         uncurry_natural_left, uncurry_curry, Category.assoc, Category.assoc,
         whiskerLeft_snd_assoc, Pi.lift_comp_π, ← Category.assoc, ← Category.assoc]
@@ -1755,23 +1840,41 @@ theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
   have hJP_Q : ((ihom J).obj P).Quasicategory := functorSimplicialSet_quasicategory J P
   have hPP_Q : (P ⊗ P).Quasicategory := SSet.quasicategory_of_innerFibration (snd P P)
   have hE_Q : E.Quasicategory := by
-    have hpb_fib : categoricalFibrations (pullback.fst (towerDiagShift Y) (towerCoherentEval Y)) :=
+    have hpb_fib : categoricalFibrations
+        (pullback.fst (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y)) :=
       categoricalFibrations.of_isPullback (IsPullback.of_hasPullback _ _).flip
-        (categoricalFibrations_towerCoherentEval Y)
-    have : InnerFibration (pullback.fst (towerDiagShift Y) (towerCoherentEval Y)) :=
+        (categoricalFibrations_towerCoherentEval (hP := hP) Y)
+    have : InnerFibration
+        (pullback.fst (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y)) :=
       ((SSet.categoricalFibrations_iff_innerFibration_and_liftsEquivalenceEdges _).1 hpb_fib).1
-    exact SSet.quasicategory_of_innerFibration (pullback.fst (towerDiagShift Y) (towerCoherentEval Y))
+    exact SSet.quasicategory_of_innerFibration
+      (pullback.fst (towerDiagShift (hP := hP) Y) (towerCoherentEval (hP := hP) Y))
   have hL_Q : L.Quasicategory := by
     refine ⟨fun n i σ hi0 hin ↦ ?_⟩
     obtain ⟨τ, hτ⟩ := hE_Q.hornFilling hi0 hin (σ ≫ u)
     exact ⟨τ ≫ r, by rw [← Category.assoc, ← hτ, Category.assoc, hur, Category.comp_id]⟩
-  have : (SSet.coherentIso.{u + 1}).KanComplex := coherentIso_kanComplex
+  have : (SSet.coherentIso.{v}).KanComplex := coherentIso_kanComplex
   have hru_hom : AreHomotopic (r ≫ u) (𝟙 E) :=
     (areHomotopic_iff_exists_contractibleKanCylinder_hom coherentIso_isWeaklyContractible
       coherentIso_x₀_ne_x₁ (r ≫ u) (𝟙 E)).2 ⟨H, hH_0, hH_1⟩
   exact (categoricalEquivalences_iff_exists_inverse u).2 ⟨r,
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 (hur.symm ▸ AreHomotopic.refl _),
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 hru_hom⟩
+
+end TowerHomotopyEqualizerAt
+
+/-- **Joyal tower homotopy equalizer theorem.** For a tower `Y : ℕᵒᵖ ⥤ SSet.{u + 1}`
+of quasicategories whose transition maps `Y_{n + 1} ⟶ Y_n` are categorical fibrations,
+the canonical map `limit Y ⟶ towerHomotopyEqualizer Y` is a categorical equivalence. -/
+theorem exists_categoricalEquivalence_towerLimit_homotopyEqualizer
+    (Y : ℕᵒᵖ ⥤ SSet.{u + 1}) [∀ n, (Y.obj (op n)).Quasicategory]
+    (hf : ∀ n, categoricalFibrations (Y.map (homOfLE (Nat.le_succ n)).op)) :
+    categoricalEquivalences (towerToHomotopyEqualizer Y) := by
+  let hP : HasProduct (fun n : ULift.{u} ℕ ↦ Y.obj (op n.down)) := inferInstance
+  change categoricalEquivalences
+    (TowerHomotopyEqualizerAt.towerToHomotopyEqualizer (hP := hP) Y)
+  exact TowerHomotopyEqualizerAt.exists_categoricalEquivalence_towerLimit_homotopyEqualizer
+    (hP := hP) Y hf
 
 end
 

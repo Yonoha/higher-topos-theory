@@ -13,4 +13,11 @@ example : List Lean.Name := [
   ``HigherToposTheory.isLTopMorphism_sectionSpaceRestriction,
   ``HigherToposTheory.categoricalFibrations_sectionSpaceRestriction,
   ``HigherToposTheory.trivialKanFibrations_sectionSpaceRestriction_innerHorn,
-  ``HigherToposTheory.exists_categoricalEquivalence_towerLimit_homotopyEqualizer]
+  ``HigherToposTheory.exists_categoricalEquivalence_towerLimit_homotopyEqualizer,
+  ``HigherToposTheory.TowerHomotopyEqualizerAt.towerProduct,
+  ``HigherToposTheory.TowerHomotopyEqualizerAt.towerShift,
+  ``HigherToposTheory.TowerHomotopyEqualizerAt.towerDiagShift,
+  ``HigherToposTheory.TowerHomotopyEqualizerAt.towerCoherentEval,
+  ``HigherToposTheory.TowerHomotopyEqualizerAt.towerHomotopyEqualizer,
+  ``HigherToposTheory.TowerHomotopyEqualizerAt.towerToHomotopyEqualizer,
+  ``HigherToposTheory.TowerHomotopyEqualizerAt.exists_categoricalEquivalence_towerLimit_homotopyEqualizer]
