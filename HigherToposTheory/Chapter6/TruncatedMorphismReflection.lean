@@ -90,30 +90,7 @@ theorem isTruncatedMorphism_iff_isTruncatedObject_strictFiberVertex {X : SSet.{u
     IsTruncatedMorphism k (arrowVertexEdge w) ↔
       IsTruncatedObject k (strictFiberVertex (arrowEndpoint X 1) w hw) := by
   subst hw
-  let p := arrowEndpoint X 1
-  let dw := p.app (op ⦋0⦌) w
-  rw [isTruncatedMorphism_iff_isTruncatedObject_overcategory k (arrowVertexEdge w)]
-  have : (simplicialOvercategory (SSet.const dw : (Δ[0] : SSet.{u}) ⟶ X)).Quasicategory :=
-    quasicategory_simplicialOvercategory _
-  have : (fatOvercategory (SSet.const dw : (Δ[0] : SSet.{u}) ⟶ X)).Quasicategory :=
-    quasicategory_fatOvercategory _
-  have : (pullback p (SSet.const dw : (Δ[0] : SSet.{u}) ⟶ X)).Quasicategory :=
-    quasicategory_of_iso (arrowTargetFiberIsoFatOvercategory dw)
-  have hcmpEq : SSet.categoricalEquivalences
-      (fatOvercategoryComparison (SSet.const dw : (Δ[0] : SSet.{u}) ⟶ X)) :=
-    categoricalEquivalences_fatOvercategoryComparison _
-  have hIsoEq : SSet.categoricalEquivalences (arrowTargetFiberIsoFatOvercategory dw).hom :=
-    SSet.categoricalEquivalences.of_isIso _
-  have hA := isTruncatedObject_iff_of_categoricalEquivalence (k := k) hcmpEq
-    (overcategoryVertex (arrowVertexEdge w))
-  have hB := isTruncatedObject_iff_of_categoricalEquivalence (k := k) hIsoEq
-    (strictFiberVertex p w rfl)
-  have hVtx := fatOvercategoryComparison_overcategoryVertex (v := w) (d := dw) rfl
-  have hEqEdge : SSet.Edge.mk (arrowVertexEdge w).edge (arrowVertexEdge w).src_eq
-      ((arrowVertexEdge w).tgt_eq.trans rfl) = arrowVertexEdge w := SSet.Edge.ext rfl
-  rw [hEqEdge] at hVtx
-  rw [hVtx] at hA
-  exact hA.symm.trans hB
+  exact isTruncatedMorphism_arrowVertexEdge_iff k w
 
 /-- **HTT Remark 5.5.6.10 on the strict target fiber.** A vertex `x` of the strict fiber
 `Fun(Δ¹, X) ×_X {d}` of target evaluation is a `k`-truncated object of the fiber if and only if

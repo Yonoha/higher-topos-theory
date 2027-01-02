@@ -78,27 +78,7 @@ private theorem isTruncatedObject_arrowTargetFiber_iff (k : ℤ) {d : C _⦋0⦌
     IsTruncatedObject k (strictFiberVertex (arrowEndpoint C 1) w hw) ↔
       IsTruncatedMorphism k (arrowVertexEdge w) := by
   subst hw
-  let p := arrowEndpoint C 1
-  let dw := p.app (op ⦋0⦌) w
-  rw [isTruncatedMorphism_iff_isTruncatedObject_overcategory k (arrowVertexEdge w)]
-  have : (simplicialOvercategory (SSet.const dw : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
-    quasicategory_simplicialOvercategory _
-  have : (fatOvercategory (SSet.const dw : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
-    quasicategory_fatOvercategory _
-  have : (pullback p (SSet.const dw : (Δ[0] : SSet.{u}) ⟶ C)).Quasicategory :=
-    quasicategory_of_iso (arrowTargetFiberIsoFatOvercategory dw)
-  have hA := isTruncatedObject_iff_of_categoricalEquivalence (k := k)
-    (categoricalEquivalences_fatOvercategoryComparison
-      (SSet.const dw : (Δ[0] : SSet.{u}) ⟶ C)) (overcategoryVertex (arrowVertexEdge w))
-  have hB := isTruncatedObject_iff_of_categoricalEquivalence (k := k)
-    (SSet.categoricalEquivalences.of_isIso (arrowTargetFiberIsoFatOvercategory dw).hom)
-    (strictFiberVertex p w rfl)
-  have hVtx := fatOvercategoryComparison_overcategoryVertex (v := w) (d := dw) rfl
-  have hEqEdge : SSet.Edge.mk (arrowVertexEdge w).edge (arrowVertexEdge w).src_eq
-      ((arrowVertexEdge w).tgt_eq.trans rfl) = arrowVertexEdge w := SSet.Edge.ext rfl
-  rw [hEqEdge] at hVtx
-  rw [hVtx] at hA
-  exact (hA.symm.trans hB).symm
+  exact (isTruncatedMorphism_arrowVertexEdge_iff k w).symm
 
 omit [C.Quasicategory] in
 /-- A vertex of a strict fiber over a point lies over that point. -/
