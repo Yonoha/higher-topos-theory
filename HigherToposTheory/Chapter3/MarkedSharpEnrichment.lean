@@ -339,22 +339,10 @@ theorem sharpEnrichedTensors_coefficientMap {X Y : MarkedSSet.{u}} (f : X ⟶ Y)
   rw [sharpMapHomEquiv_symm_incl, sharpMapHomEquiv_symm_incl]
   apply uncurry_injective
   rw [MonoidalClosed.uncurry_natural_right, uncurry_curry]
-  change _ = (f ▷ sharp.obj K).hom
-  rw [MonoidalClosed.uncurry_eq]
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  rintro ⟨x, k⟩
-  change ((ihom.ev X.obj).app (Y.obj ⊗ K)).app d
-      ⟨x, ((MonoidalClosed.pre f.hom).app (Y.obj ⊗ K)).app d ((curry (𝟙 (Y.obj ⊗ K))).app d k)⟩ =
-    (f.hom.app d x, k)
-  have hpre : (MonoidalClosed.pre f.hom).app (Y.obj ⊗ K) =
-      curry ((f.hom ▷ _) ≫ (ihom.ev Y.obj).app (Y.obj ⊗ K)) := rfl
-  rw [hpre, eval_curry]
-  change ((ihom.ev Y.obj).app (Y.obj ⊗ K)).app d
-      ⟨f.hom.app d x, (curry (𝟙 (Y.obj ⊗ K))).app d k⟩ = (f.hom.app d x, k)
-  rw [eval_curry]
-  rfl
+  change uncurry (curry (𝟙 (Y.obj ⊗ K)) ≫ (MonoidalClosed.pre f.hom).app (Y.obj ⊗ K)) =
+    (f ▷ sharp.obj K).hom
+  rw [MonoidalClosed.uncurry_pre_app, uncurry_curry, Category.comp_id,
+    MarkedSSet.whiskerRight_hom]
 
 theorem sharpEnrichedTensors_tensorParameter_map (X : MarkedSSet.{u})
     {K L : SSet.{u}} (k : K ⟶ L) :
@@ -473,8 +461,6 @@ theorem sharpEnrichedTensors_isModelCompatible
       · exact Or.inr h)
     have hcar : weakEquivalences MarkedSSet.{u} Q₀.ι.left := by
       rw [hW]
-      obtain ⟨M₀, _, _, hW₀, _, _⟩ := exists_cartesianModelCategory (Δ[0] : SSet.{u})
-      let : ModelCategory (MarkedSSetOver (Δ[0] : SSet.{u})) := M₀
       let Z₁ : MarkedSSetOver (Δ[0] : SSet.{u}) := Q₀.pt
       let Z₂ : MarkedSSetOver (Δ[0] : SSet.{u}) :=
         ((sharpTensorBifunctor (Δ[0] : SSet.{u})).obj L).obj (overPointFunctor.obj Y)
@@ -489,11 +475,11 @@ theorem sharpEnrichedTensors_isModelCompatible
       let : IsIso ε₁.hom := ε₁.isIso_hom
       let : IsIso ε₂.inv := ε₂.isIso_inv
       change cartesianEquivalences (Δ[0] : SSet.{u}) (overPointFunctor.map Q₀.ι.left)
-      rw [← hW₀, hfac']
-      exact (weakEquivalences (MarkedSSetOver (Δ[0] : SSet.{u}))).comp_mem _ _
-        ((weakEquivalences _).of_isIso ε₁.hom)
-        ((weakEquivalences _).comp_mem _ _ (hW₀.symm ▸ hw)
-          ((weakEquivalences _).of_isIso ε₂.inv))
+      rw [hfac']
+      exact (cartesianEquivalences (Δ[0] : SSet.{u})).comp_mem _ _
+        (isCartesianEquivalence_of_isIso ε₁.hom)
+        ((cartesianEquivalences _).comp_mem _ _ hw
+          (isCartesianEquivalence_of_isIso ε₂.inv))
     rw [hfac]
     exact (weakEquivalences MarkedSSet.{u}).comp_mem _ _
       ((weakEquivalences MarkedSSet.{u}).of_isIso ptIso.hom)

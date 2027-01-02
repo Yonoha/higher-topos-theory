@@ -194,13 +194,10 @@ theorem absoluteCartesianEquivalence_of_isPushout_of_trivialCofibration
     (sq : IsPushout f g inl inr)
     (hc : MarkedSSet.cofibrations f) (hw : MarkedSSet.absoluteCartesianEquivalences f) :
     MarkedSSet.absoluteCartesianEquivalences inr := by
-  obtain ⟨MM, hMC, hMW, _, _, _⟩ := MarkedSSet.exists_absoluteMarkedModelCategory.{u}
-  let : ModelCategory MarkedSSet.{u} := MM
-  have hf : trivialCofibrations MarkedSSet.{u} f := ⟨hMC.symm ▸ hc, hMW.symm ▸ hw⟩
-  have hinr : trivialCofibrations MarkedSSet.{u} inr := by
-    rw [← fibrations_llp] at hf ⊢
-    exact MorphismProperty.of_isPushout sq.flip hf
-  exact hMW ▸ hinr.2
+  have hf : (MarkedSSet.absoluteCartesianEquivalences.{u} ⊓ MarkedSSet.cofibrations) f := ⟨hw, hc⟩
+  have hinr : (MarkedSSet.absoluteCartesianEquivalences.{u} ⊓ MarkedSSet.cofibrations) inr :=
+    MorphismProperty.of_isPushout sq.flip hf
+  exact hinr.1
 
 end PointwiseProperties
 
@@ -428,6 +425,25 @@ def freeMarkedDiagramUnit {D : SmallSimplicialCategory.{u}} (d : D) (M : MarkedS
   lift ((isTerminalTensorUnit.isTerminalObj MarkedSSet.sharp).from M ≫
     MarkedSSet.sharp.map (eId SSet.{u} d)) (𝟙 M)
 
+private theorem freeMarkedDiagramUnit_hom {D : SmallSimplicialCategory.{u}}
+    (d : D) (M : MarkedSSet.{u}) :
+    (freeMarkedDiagramUnit d M).hom = (λ_ M.obj).inv ≫ eId SSet.{u} d ▷ M.obj := by
+  have hu : (freeMarkedDiagramUnit d M).hom =
+      lift (isTerminalTensorUnit.from M.obj ≫ eId SSet.{u} d) (𝟙 M.obj) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp only [freeMarkedDiagramUnit, lift_fst]
+      change ((isTerminalTensorUnit.isTerminalObj MarkedSSet.sharp).from M).hom ≫
+          eId SSet.{u} d = _
+      exact congrArg (· ≫ eId SSet.{u} d) (isTerminalTensorUnit.hom_ext _ _)
+    · simp [freeMarkedDiagramUnit]
+  rw [hu]
+  apply CartesianMonoidalCategory.hom_ext
+  · simpa only [lift_fst, Category.assoc, whiskerRight_fst] using
+      congrArg (· ≫ eId SSet.{u} d) (isTerminalTensorUnit.hom_ext
+        (isTerminalTensorUnit.from M.obj) ((λ_ M.obj).inv ≫ fst _ _))
+  · simpa only [lift_snd, Category.assoc, whiskerRight_snd] using
+      (Iso.inv_hom_id (λ_ M.obj)).symm
+
 private def freeMarkedDiagramDesc {D : SmallSimplicialCategory.{u}} (d : D)
     {M : MarkedSSet.{u}} {G : MarkedSimplicialPresheafDiagram D}
     (f : M ⟶ (MarkedSimplicialPresheafDiagram.evaluateAt d).obj G) :
@@ -486,27 +502,9 @@ def freeMarkedDiagramAdjunction {D : SmallSimplicialCategory.{u}} (d : D) :
             have hcomp : (x ⟶[SSet.{u}] d) ◁ (freeMarkedDiagramUnit d M).hom ≫
                 (α_ (x ⟶[SSet.{u}] d) (d ⟶[SSet.{u}] d) M.obj).inv =
                 ((ρ_ (x ⟶[SSet.{u}] d)).inv ≫ (x ⟶[SSet.{u}] d) ◁ eId SSet.{u} d) ▷ M.obj := by
-              have hu : (freeMarkedDiagramUnit d M).hom =
-                  lift (isTerminalTensorUnit.from M.obj ≫ eId SSet.{u} d) (𝟙 M.obj) := by
-                apply CartesianMonoidalCategory.hom_ext
-                · simp only [freeMarkedDiagramUnit, lift_fst]
-                  change ((isTerminalTensorUnit.isTerminalObj MarkedSSet.sharp).from M).hom ≫
-                      eId SSet.{u} d = _
-                  exact congrArg (· ≫ eId SSet.{u} d) (isTerminalTensorUnit.hom_ext _ _)
-                · simp [freeMarkedDiagramUnit]
-              rw [hu]
-              apply CartesianMonoidalCategory.hom_ext
-              · apply CartesianMonoidalCategory.hom_ext
-                · simp only [Category.assoc, associator_inv_fst_fst, whiskerRight_fst]
-                  exact whiskerLeft_fst _ _
-                · simp only [Category.assoc, associator_inv_fst_snd, whiskerLeft_snd,
-                    whiskerRight_fst]
-                  change snd _ _ ≫ (isTerminalTensorUnit.from M.obj ≫ eId SSet.{u} d) =
-                    fst _ _ ≫ ((ρ_ (x ⟶[SSet.{u}] d)).inv ≫ snd _ _) ≫ eId SSet.{u} d
-                  rw [← Category.assoc, ← Category.assoc]
-                  exact congrArg (· ≫ eId SSet.{u} d) (isTerminalTensorUnit.hom_ext _ _)
-              · simp only [Category.assoc, associator_inv_snd, whiskerRight_snd]
-                rw [← Category.assoc, whiskerLeft_snd, Category.assoc, lift_snd, Category.comp_id]
+              rw [freeMarkedDiagramUnit_hom, whiskerLeft_comp, Category.assoc,
+                associator_inv_naturality_middle, ← Category.assoc,
+                triangle_assoc_comp_left_inv, ← comp_whiskerRight]
             rw [← Category.assoc, hcomp, ← comp_whiskerRight, Category.assoc, e_comp_id,
               id_whiskerRight]
           right_inv := fun f ↦ by
@@ -514,29 +512,11 @@ def freeMarkedDiagramAdjunction {D : SmallSimplicialCategory.{u}} (d : D) :
             change (freeMarkedDiagramUnit d M).hom ≫
               SimplicialPresheafDiagram.component (freeMarkedDiagramDesc d f).hom d = f.hom
             rw [freeMarkedDiagramDesc_component, ← Category.assoc]
-            have hu : (freeMarkedDiagramUnit d M).hom =
-                lift (isTerminalTensorUnit.from M.obj ≫ eId SSet.{u} d) (𝟙 M.obj) := by
-              apply CartesianMonoidalCategory.hom_ext
-              · simp only [freeMarkedDiagramUnit, lift_fst]
-                exact congrArg (· ≫ eId SSet.{u} d) (isTerminalTensorUnit.hom_ext _ _)
-              · simp [freeMarkedDiagramUnit]
             have h1 : (freeMarkedDiagramUnit d M).hom ≫ ((d ⟶[SSet.{u}] d) ◁ f.hom) =
                 f.hom ≫ (λ_ (G.diagram.presheaf.value d)).inv ≫
                   eId SSet.{u} d ▷ G.diagram.presheaf.value d := by
-              rw [hu]
-              apply CartesianMonoidalCategory.hom_ext
-              · simp only [Category.assoc, whiskerLeft_fst, lift_fst]
-                change (isTerminalTensorUnit.from M.obj ≫ eId SSet.{u} d) =
-                  f.hom ≫ ((λ_ (G.diagram.presheaf.value d)).inv ≫ fst _ _) ≫ eId SSet.{u} d
-                rw [← Category.assoc, ← Category.assoc]
-                exact congrArg (· ≫ eId SSet.{u} d) (isTerminalTensorUnit.hom_ext _ _)
-              · change f.hom = f.hom ≫ (λ_ (G.diagram.presheaf.value d)).inv ≫
-                    eId SSet.{u} d ▷ G.diagram.presheaf.value d ≫
-                    snd (d ⟶[SSet.{u}] d) (G.diagram.presheaf.value d)
-                rw [whiskerRight_snd]
-                change f.hom = f.hom ≫ (λ_ (G.diagram.presheaf.value d)).inv ≫
-                    (λ_ (G.diagram.presheaf.value d)).hom
-                rw [Iso.inv_hom_id, Category.comp_id]
+              rw [freeMarkedDiagramUnit_hom, Category.assoc, ← whisker_exchange,
+                ← Category.assoc, ← leftUnitor_inv_naturality, Category.assoc]
             rw [h1, Category.assoc, Category.assoc, G.diagram.presheaf.action_id]
             exact Category.comp_id _ }
       homEquiv_naturality_left_symm := fun {M N G} g f ↦ by
