@@ -246,12 +246,14 @@ theorem preservesColimitsIndexedBy_colimitConeApex {𝒦 : ObjectProperty SSet.{
   exact isColimitDiagram_comp_of_pointwise r q (fun x ↦ hpoint (r.app (op ⦋0⦌) x))
     (fun k ↦ hbase k hL r hr)
 
-/-- If `D` admits `𝒦`-colimits, then `Fun^𝒦(C, D)` admits `𝒦`-colimits, computed in `Fun(C, D)`
-(and hence pointwise in `D`). -/
-theorem admitsColimitsIndexedBy_functorsPreservingColimits {𝒦 : ObjectProperty SSet.{v}}
-    {C D : SSet.{v}} [D.Quasicategory] (hD : AdmitsColimitsIndexedBy 𝒦 D) :
-    AdmitsColimitsIndexedBy 𝒦 (functorsPreservingColimits 𝒦 C D : SSet.{v}) := by
-  intro K hK p
+/-- A diagram in `Fun^𝒦(C, D)` admits a cone in that full subcategory whose
+composite with the inclusion is a colimit in `Fun(C, D)`. -/
+private theorem exists_colimitDiagram_functorsPreservingColimits_comp_ι {𝒦 : ObjectProperty SSet.{v}}
+    {C D : SSet.{v}} [D.Quasicategory] (hD : AdmitsColimitsIndexedBy 𝒦 D)
+    {K : SSet.{v}} (hK : 𝒦 K) (p : K ⟶ (functorsPreservingColimits 𝒦 C D : SSet.{v})) :
+    ∃ r₀ : simplicialRightCone K ⟶ (functorsPreservingColimits 𝒦 C D : SSet.{v}),
+      simplicialRightConeDiagram.app K ≫ r₀ = p ∧
+        IsColimitDiagram (r₀ ≫ (functorsPreservingColimits 𝒦 C D).ι) := by
   let F := functorsPreservingColimits 𝒦 C D
   obtain ⟨r, hrBase, hrCol⟩ :
       ∃ r : simplicialRightCone K ⟶ (ihom C).obj D,
@@ -289,7 +291,17 @@ theorem admitsColimitsIndexedBy_functorsPreservingColimits {𝒦 : ObjectPropert
   have hr₀_base : simplicialRightConeDiagram.app K ≫ r₀ = p := by
     apply (cancel_mono F.ι).1
     rw [Category.assoc, hr₀_ι, hrBase]
-  exact ⟨r₀, hr₀_base, isColimitDiagram_of_fullSubcategory _ r₀ (hr₀_ι.symm ▸ hrCol)⟩
+  exact ⟨r₀, hr₀_base, hr₀_ι.symm ▸ hrCol⟩
+
+/-- If `D` admits `𝒦`-colimits, then `Fun^𝒦(C, D)` admits `𝒦`-colimits, computed in `Fun(C, D)`
+(and hence pointwise in `D`). -/
+theorem admitsColimitsIndexedBy_functorsPreservingColimits {𝒦 : ObjectProperty SSet.{v}}
+    {C D : SSet.{v}} [D.Quasicategory] (hD : AdmitsColimitsIndexedBy 𝒦 D) :
+    AdmitsColimitsIndexedBy 𝒦 (functorsPreservingColimits 𝒦 C D : SSet.{v}) := by
+  intro K hK p
+  obtain ⟨r₀, hr₀_base, hr₀_col⟩ :=
+    exists_colimitDiagram_functorsPreservingColimits_comp_ι hD hK p
+  exact ⟨r₀, hr₀_base, isColimitDiagram_of_fullSubcategory _ r₀ hr₀_col⟩
 
 /-- If `D` admits `𝒦`-colimits, then the inclusion `Fun^𝒦(C, D) ↪ Fun(C, D)` both preserves and
 reflects `𝒦`-colimit diagrams. -/
@@ -303,46 +315,10 @@ theorem isColimitDiagram_functorsPreservingColimits_iff {𝒦 : ObjectProperty S
   let : (F : SSet.{v}).Quasicategory := fullSubcategory_quasicategory (C := (ihom C).obj D) _
   refine ⟨fun hq ↦ ?_, isColimitDiagram_of_fullSubcategory _ q⟩
   let p : K ⟶ (F : SSet.{v}) := simplicialRightConeDiagram.app K ≫ q
-  obtain ⟨r, hrBase, hrCol⟩ :
-      ∃ r : simplicialRightCone K ⟶ (ihom C).obj D,
-        simplicialRightConeDiagram.app K ≫ r = p ≫ F.ι ∧ IsColimitDiagram r :=
-    exists_colimitDiagram_functorSimplicialSet (p ≫ F.ι) (fun c ↦ hD hK _)
-  have hbase : ∀ k : K _⦋0⦌, PreservesColimitsIndexedBy 𝒦
-      ((functionSpaceVertexEquiv C D).symm
-        ((simplicialRightConeDiagram.app K ≫ r).app (op ⦋0⦌) k)) := by
-    intro k
-    rw [hrBase]
-    exact (mem_fullSubcategory_obj_zero _ _).1 (p.app (op ⦋0⦌) k).property
-  have hApex : PreservesColimitsIndexedBy 𝒦
-      ((functionSpaceVertexEquiv C D).symm (colimitConeApex r)) :=
-    preservesColimitsIndexedBy_colimitConeApex hD hK r hrCol hbase
-  have hRange : Subcomplex.range r ≤ F := by
-    refine simplicialJoin_range_le_fullSubcategory _ r ?_ ?_
-    · change Subcomplex.range (simplicialRightConeDiagram.app K ≫ r) ≤ F
-      rw [hrBase]
-      exact (Subfunctor.range_comp_le p F.ι).trans (by rw [Subfunctor.range_ι])
-    · refine range_le_fullSubcategory_of_vertices _ _ fun x ↦ ?_
-      have hx : x = stdSimplex.obj₀Equiv.symm 0 :=
-        stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
-      subst hx
-      change PreservesColimitsIndexedBy 𝒦
-        ((functionSpaceVertexEquiv C D).symm
-          ((simplicialJoinInr K (Δ[0] : SSet.{v}) ≫ r).app (op ⦋0⦌)
-            (stdSimplex.obj₀Equiv.symm 0)))
-      have hEq : (simplicialJoinInr K (Δ[0] : SSet.{v}) ≫ r).app (op ⦋0⦌)
-          (stdSimplex.obj₀Equiv.symm 0) = colimitConeApex r :=
-        (colimitConeApex_eq_app_coneApex r).symm
-      rw [hEq]
-      exact hApex
-  let r₀ : simplicialRightCone K ⟶ (F : SSet.{v}) := Subcomplex.lift r hRange
-  have hr₀_ι : r₀ ≫ F.ι = r := Subcomplex.lift_ι r hRange
-  have hr₀_base : simplicialRightConeDiagram.app K ≫ q = simplicialRightConeDiagram.app K ≫ r₀ := by
-    apply (cancel_mono F.ι).1
-    rw [Category.assoc, Category.assoc, hr₀_ι, hrBase]
-    rfl
-  have hr₀_col : IsColimitDiagram r₀ :=
-    isColimitDiagram_of_fullSubcategory _ r₀ (hr₀_ι.symm ▸ hrCol)
-  exact isColimitDiagram_comp_of_base_eq F.ι hr₀_base hq hr₀_col (hr₀_ι.symm ▸ hrCol)
+  obtain ⟨r₀, hr₀_base, hr₀_col⟩ :=
+    exists_colimitDiagram_functorsPreservingColimits_comp_ι hD hK p
+  exact isColimitDiagram_comp_of_base_eq F.ι hr₀_base.symm hq
+    (isColimitDiagram_of_fullSubcategory _ r₀ hr₀_col) hr₀_col
 
 /-- If `D` admits `𝒦`-colimits, then a `𝒦`-cone in `Fun^𝒦(C, D)` is a colimit diagram if and
 only if its pointwise evaluations in `D` are colimit diagrams. -/
