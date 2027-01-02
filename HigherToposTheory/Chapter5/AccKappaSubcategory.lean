@@ -383,39 +383,7 @@ private theorem isIso_homMk_funSpace_iff_areHomotopic {C D : SmallQuasicategory.
     exact congrArg HomotopyCategory.mk (simplicialULiftExpComparison_vertex k)
   exact eqToIso (hObj f).symm ≪≫ iso' ≪≫ eqToIso (hObj g)
 
-/-! Construct a 2-simplex boundary `∂Δ[2] ⟶ X` directly from three compatible edges. -/
-
-private def boundary2Lift {n : SimplexCategory} (α : n ⟶ ⦋2⦌) (i : Fin 3)
-    (hi : ∀ k : Fin (n.len + 1), α.toOrderHom k ≠ i) : n ⟶ ⦋1⦌ :=
-  SimplexCategory.Hom.mk
-    ⟨fun k ↦ match i with
-      | ⟨0, _⟩ => if α.toOrderHom k = 1 then 0 else 1
-      | ⟨1, _⟩ => if α.toOrderHom k = 0 then 0 else 1
-      | ⟨2, _⟩ => if α.toOrderHom k = 0 then 0 else 1,
-    fun a b hab ↦ by
-      have hle := α.toOrderHom.monotone hab
-      have ha := hi a; have hb := hi b
-      dsimp only
-      generalize hαa : α.toOrderHom a = va at hle ha ⊢
-      generalize hαb : α.toOrderHom b = vb at hle hb ⊢
-      fin_cases i <;> fin_cases va <;> fin_cases vb <;> simp_all⟩
-
-private theorem boundary2Lift_comp_δ {n : SimplexCategory} (α : n ⟶ ⦋2⦌) (i : Fin 3)
-    (hi : ∀ k : Fin (n.len + 1), α.toOrderHom k ≠ i) :
-    boundary2Lift α i hi ≫ SimplexCategory.δ i = α := by
-  apply SimplexCategory.Hom.ext
-  ext k
-  have hk := hi k
-  fin_cases i
-  · change (Fin.succAbove (0 : Fin 3) (if α.toOrderHom k = 1 then 0 else 1) : ℕ) = (α.toOrderHom k : ℕ)
-    generalize α.toOrderHom k = v at hk ⊢
-    fin_cases v <;> (try exact False.elim (hk rfl)) <;> decide
-  · change (Fin.succAbove (1 : Fin 3) (if α.toOrderHom k = 0 then 0 else 1) : ℕ) = (α.toOrderHom k : ℕ)
-    generalize α.toOrderHom k = v at hk ⊢
-    fin_cases v <;> (try exact False.elim (hk rfl)) <;> decide
-  · change (Fin.succAbove (2 : Fin 3) (if α.toOrderHom k = 0 then 0 else 1) : ℕ) = (α.toOrderHom k : ℕ)
-    generalize α.toOrderHom k = v at hk ⊢
-    fin_cases v <;> (try exact False.elim (hk rfl)) <;> decide
+/-! Construct a 2-simplex boundary `∂Δ[2] ⟶ X` from three compatible edges. -/
 
 private def triangleFace {X : SSet.{v}} {x y z : X _⦋0⦌}
     (e₁ : X.Edge x y) (e₂ : X.Edge y z) (e₃ : X.Edge x z) (i : Fin 3) : X _⦋1⦌ :=
@@ -424,134 +392,18 @@ private def triangleFace {X : SSet.{v}} {x y z : X _⦋0⦌}
 private def triangleVertex {X : SSet.{v}} (x y z : X _⦋0⦌) (i : Fin 3) : X _⦋0⦌ :=
   if i = 0 then x else if i = 1 then y else z
 
-private theorem boundary2_face_val {X : SSet.{v}} {x y z : X _⦋0⦌}
-    (e₁ : X.Edge x y) (e₂ : X.Edge y z) (e₃ : X.Edge x z)
-    {n : SimplexCategory} (α : n ⟶ ⦋2⦌)
-    (i j : Fin 3) (hi : ∀ k, α.toOrderHom k ≠ i) (hj : ∀ k, α.toOrderHom k ≠ j) :
-    X.map (boundary2Lift α i hi).op (triangleFace e₁ e₂ e₃ i) =
-      X.map (boundary2Lift α j hj).op (triangleFace e₁ e₂ e₃ j) := by
-  by_cases hij : i = j
-  · subst hij
-    have hLift : boundary2Lift α i hi = boundary2Lift α i hj := by ext k; rfl
-    rw [hLift]
-  · let c₀ : n ⟶ ⦋0⦌ := SimplexCategory.Hom.mk ⟨fun _ ↦ (0 : Fin 1), fun _ _ _ ↦ le_rfl⟩
-    have hConst (u : Fin 3) (hu : ∀ k, α.toOrderHom k = u) (l : Fin 3)
-        (hl : ∀ k, α.toOrderHom k ≠ l) :
-        X.map (boundary2Lift α l hl).op (triangleFace e₁ e₂ e₃ l) =
-          X.map c₀.op (triangleVertex x y z u) := by
-      have hFact (d : Fin 2) (hd : ∀ k, (boundary2Lift α l hl).toOrderHom k = d) :
-          boundary2Lift α l hl = c₀ ≫ SimplexCategory.δ d.rev := by
-        apply SimplexCategory.Hom.ext; ext k
-        rw [hd k]
-        fin_cases d <;> rfl
-      fin_cases l <;> fin_cases u
-      · exact False.elim (hl ⟨0, Nat.zero_lt_succ _⟩ (hu _))
-      · rw [hFact 0 (fun k ↦ by change (if α.toOrderHom k = 1 then 0 else 1) = 0; rw [hu k]; rfl),
-          op_comp, sset_map_comp_apply]
-        exact congrArg (X.map c₀.op) e₂.src_eq
-      · rw [hFact 1 (fun k ↦ by change (if α.toOrderHom k = 1 then 0 else 1) = 1; rw [hu k]; rfl),
-          op_comp, sset_map_comp_apply]
-        exact congrArg (X.map c₀.op) e₂.tgt_eq
-      · rw [hFact 0 (fun k ↦ by change (if α.toOrderHom k = 0 then 0 else 1) = 0; rw [hu k]; rfl),
-          op_comp, sset_map_comp_apply]
-        exact congrArg (X.map c₀.op) e₃.src_eq
-      · exact False.elim (hl ⟨0, Nat.zero_lt_succ _⟩ (hu _))
-      · rw [hFact 1 (fun k ↦ by change (if α.toOrderHom k = 0 then 0 else 1) = 1; rw [hu k]; rfl),
-          op_comp, sset_map_comp_apply]
-        exact congrArg (X.map c₀.op) e₃.tgt_eq
-      · rw [hFact 0 (fun k ↦ by change (if α.toOrderHom k = 0 then 0 else 1) = 0; rw [hu k]; rfl),
-          op_comp, sset_map_comp_apply]
-        exact congrArg (X.map c₀.op) e₁.src_eq
-      · rw [hFact 1 (fun k ↦ by change (if α.toOrderHom k = 0 then 0 else 1) = 1; rw [hu k]; rfl),
-          op_comp, sset_map_comp_apply]
-        exact congrArg (X.map c₀.op) e₁.tgt_eq
-      · exact False.elim (hl ⟨0, Nat.zero_lt_succ _⟩ (hu _))
-    have hExist : ∃ u : Fin 3, ∀ k, α.toOrderHom k = u := by
-      fin_cases i <;> fin_cases j
-      all_goals try exact False.elim (hij rfl)
-      · exact ⟨2, fun k ↦ by
-          have h1 := hi k; have h2 := hj k
-          generalize α.toOrderHom k = v at h1 h2; fin_cases v <;> simp_all⟩
-      · exact ⟨1, fun k ↦ by
-          have h1 := hi k; have h2 := hj k
-          generalize α.toOrderHom k = v at h1 h2; fin_cases v <;> simp_all⟩
-      · exact ⟨2, fun k ↦ by
-          have h1 := hi k; have h2 := hj k
-          generalize α.toOrderHom k = v at h1 h2; fin_cases v <;> simp_all⟩
-      · exact ⟨0, fun k ↦ by
-          have h1 := hi k; have h2 := hj k
-          generalize α.toOrderHom k = v at h1 h2; fin_cases v <;> simp_all⟩
-      · exact ⟨1, fun k ↦ by
-          have h1 := hi k; have h2 := hj k
-          generalize α.toOrderHom k = v at h1 h2; fin_cases v <;> simp_all⟩
-      · exact ⟨0, fun k ↦ by
-          have h1 := hi k; have h2 := hj k
-          generalize α.toOrderHom k = v at h1 h2; fin_cases v <;> simp_all⟩
-    obtain ⟨u, hu⟩ := hExist
-    exact (hConst u hu i hi).trans (hConst u hu j hj).symm
-
 private def boundaryOfEdges {X : SSet.{v}} {x y z : X _⦋0⦌}
     (e₁ : X.Edge x y) (e₂ : X.Edge y z) (e₃ : X.Edge x z) :
-    (∂Δ[2] : SSet.{v}) ⟶ X where
-  app n := ↾fun s ↦
-    let α : n.unop ⟶ ⦋2⦌ := stdSimplex.objEquiv s.1
-    have hEx : ∃ i : Fin 3, ∀ k : Fin (n.unop.len + 1), α.toOrderHom k ≠ i := by
-      have hs := s.2
-      rw [mem_boundary_iff_notMem_range] at hs
-      obtain ⟨i, hi⟩ := hs
-      exact ⟨i, fun k hk ↦ hi ⟨k, hk⟩⟩
-    let i := hEx.choose
-    X.map (boundary2Lift α i hEx.choose_spec).op (triangleFace e₁ e₂ e₃ i)
-  naturality {m n} f := by
-    ext s
-    let α : m.unop ⟶ ⦋2⦌ := stdSimplex.objEquiv s.1
-    let β : n.unop ⟶ ⦋2⦌ := stdSimplex.objEquiv ((∂Δ[2] : SSet.{v}).map f s).1
-    have hβ : β = f.unop ≫ α := by ext k; rfl
-    have hExM : ∃ i : Fin 3, ∀ k, α.toOrderHom k ≠ i := by
-      have hs := s.2; rw [mem_boundary_iff_notMem_range] at hs
-      obtain ⟨i, hi⟩ := hs; exact ⟨i, fun k hk ↦ hi ⟨k, hk⟩⟩
-    have hExN : ∃ j : Fin 3, ∀ k, β.toOrderHom k ≠ j := by
-      have hs := ((∂Δ[2] : SSet.{v}).map f s).2; rw [mem_boundary_iff_notMem_range] at hs
-      obtain ⟨j, hj⟩ := hs; exact ⟨j, fun k hk ↦ hj ⟨k, hk⟩⟩
-    let i := hExM.choose
-    let hi := hExM.choose_spec
-    let j := hExN.choose
-    let hj := hExN.choose_spec
-    have hiβ : ∀ k, β.toOrderHom k ≠ i := fun k ↦ by
-      rw [hβ]; exact hi (f.unop.toOrderHom k)
-    change X.map (boundary2Lift β j hj).op (triangleFace e₁ e₂ e₃ j) =
-      X.map f.unop.op (X.map (boundary2Lift α i hi).op (triangleFace e₁ e₂ e₃ i))
-    rw [← sset_map_comp_apply, ← op_comp]
-    have hLift : f.unop ≫ boundary2Lift α i hi = boundary2Lift β i hiβ := by
-      ext k
-      have := congrArg (fun g : n.unop ⟶ ⦋2⦌ ↦ g.toOrderHom k)
-        ((Category.assoc f.unop (boundary2Lift α i hi) (SimplexCategory.δ i)).trans
-          ((congrArg (f.unop ≫ ·) (boundary2Lift_comp_δ α i hi)).trans
-            (hβ.symm.trans (boundary2Lift_comp_δ β i hiβ).symm)))
-      exact congrArg Fin.val (Fin.succAbove_right_injective this)
-    rw [hLift]
-    exact boundary2_face_val e₁ e₂ e₃ β j i hj hiβ
+    (∂Δ[2] : SSet.{v}) ⟶ X :=
+  HigherToposTheory.compatibleTriangleBoundary e₁ e₂ e₃
 
 private theorem boundaryOfEdges_face {X : SSet.{v}} {x y z : X _⦋0⦌}
     (e₁ : X.Edge x y) (e₂ : X.Edge y z) (e₃ : X.Edge x z) (i : Fin 3) :
     boundary.ι i ≫ boundaryOfEdges e₁ e₂ e₃ =
       SSet.yonedaEquiv.symm (triangleFace e₁ e₂ e₃ i) := by
-  apply SSet.yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply]
-  let s : (∂Δ[2] : SSet.{v}) _⦋1⦌ := (boundary.ι i).app (op ⦋1⦌) (stdSimplex.objEquiv.symm (𝟙 ⦋1⦌))
-  have hα : stdSimplex.objEquiv s.1 = SimplexCategory.δ i := by ext k; rfl
-  have hi : ∀ k : Fin 2, (stdSimplex.objEquiv s.1).toOrderHom k ≠ i := by
-    rw [hα]; exact fun k ↦ Fin.succAbove_ne i k
-  have hEx : ∃ j : Fin 3, ∀ k, (stdSimplex.objEquiv s.1).toOrderHom k ≠ j := ⟨i, hi⟩
-  change X.map (boundary2Lift (stdSimplex.objEquiv s.1) hEx.choose hEx.choose_spec).op
-      (triangleFace e₁ e₂ e₃ hEx.choose) = triangleFace e₁ e₂ e₃ i
-  rw [boundary2_face_val e₁ e₂ e₃ (stdSimplex.objEquiv s.1) hEx.choose i hEx.choose_spec hi]
-  have hId : boundary2Lift (stdSimplex.objEquiv s.1) i hi = 𝟙 ⦋1⦌ := by
-    ext k
-    have := congrArg (fun g : ⦋1⦌ ⟶ ⦋2⦌ ↦ g.toOrderHom k)
-      ((boundary2Lift_comp_δ (stdSimplex.objEquiv s.1) i hi).trans hα)
-    exact congrArg Fin.val (Fin.succAbove_right_injective this)
-  rw [hId, op_id, sset_map_id_apply]
+  change boundary.ι i ≫ HigherToposTheory.compatibleTriangleBoundary e₁ e₂ e₃ =
+    SSet.yonedaEquiv.symm (if i = 0 then e₂.edge else if i = 1 then e₃.edge else e₁.edge)
+  exact HigherToposTheory.compatibleTriangleBoundary_face e₁ e₂ e₃ i
 
 private theorem exists_compStruct_iff_areHomotopic {x y z : catInfinity.{u} _⦋0⦌}
     (e₁ : catInfinity.{u}.Edge x y) (e₂ : catInfinity.{u}.Edge y z)

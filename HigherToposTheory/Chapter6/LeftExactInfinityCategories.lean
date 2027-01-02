@@ -499,275 +499,30 @@ private theorem exists_homEdge_of_areHomotopic {C D : SmallQuasicategory.{u}} {f
 private def toZero (k : SimplexCategory) : k ⟶ ⦋0⦌ :=
   SimplexCategory.Hom.mk ⟨fun _ ↦ 0, fun _ _ _ ↦ le_rfl⟩
 
-/-- Map a simplex of `∂Δ[2]` into `X` along three compatible edges `e₁`, `e₂`, `e₃`. -/
-private def boundaryTwoMapSimplex {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
-    (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z)
-    {k : SimplexCategory} (s : (∂Δ[2] : SSet.{u + 1}).obj (op k)) : X.obj (op k) := by
-  classical
-  let φ : Fin (k.len + 1) →o Fin 3 := SSet.stdSimplex.asOrderHom s.1
-  exact if h2 : ∀ i, φ i ≠ 2 then
-    let α : k ⟶ ⦋1⦌ := SimplexCategory.Hom.mk ⟨fun i ↦ if φ i = 0 then (0 : Fin 2) else 1, by
-      intro a b hab
-      have hfa := h2 a
-      have hfb := h2 b
-      have hm := φ.monotone hab
-      rcases fin3_cases (φ a) with ha | ha | ha <;>
-        rcases fin3_cases (φ b) with hb | hb | hb <;> simp_all⟩
-    X.map α.op e₁.edge
-  else if h0 : ∀ i, φ i ≠ 0 then
-    let α : k ⟶ ⦋1⦌ := SimplexCategory.Hom.mk ⟨fun i ↦ if φ i = 1 then (0 : Fin 2) else 1, by
-      intro a b hab
-      have hfa := h0 a
-      have hfb := h0 b
-      have hm := φ.monotone hab
-      rcases fin3_cases (φ a) with ha | ha | ha <;>
-        rcases fin3_cases (φ b) with hb | hb | hb <;> simp_all⟩
-    X.map α.op e₂.edge
-  else
-    let α : k ⟶ ⦋1⦌ := SimplexCategory.Hom.mk ⟨fun i ↦ if φ i = 0 then (0 : Fin 2) else 1, by
-      intro a b hab
-      have hm := φ.monotone hab
-      have h1 : ∀ i, φ i ≠ 1 := by
-        obtain ⟨m, hm'⟩ := (SSet.mem_boundary_iff_notMem_range s.1).1 s.2
-        rcases fin3_cases m with rfl | rfl | rfl
-        · exact absurd (fun i hi ↦ hm' ⟨i, hi⟩) h0
-        · exact fun i hi ↦ hm' ⟨i, hi⟩
-        · exact absurd (fun i hi ↦ hm' ⟨i, hi⟩) h2
-      have hfa := h1 a
-      have hfb := h1 b
-      rcases fin3_cases (φ a) with ha | ha | ha <;>
-        rcases fin3_cases (φ b) with hb | hb | hb <;> simp_all⟩
-    X.map α.op e₃.edge
-
-private theorem boundaryTwoMapSimplex_of_ne2 {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
-    (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z)
-    {k : SimplexCategory} (s : (∂Δ[2] : SSet.{u + 1}).obj (op k))
-    (h2 : ∀ i, SSet.stdSimplex.asOrderHom s.1 i ≠ 2) (α : k ⟶ ⦋1⦌)
-    (hα : ∀ i, α.toOrderHom i = if SSet.stdSimplex.asOrderHom s.1 i = 0 then 0 else 1) :
-    boundaryTwoMapSimplex e₁ e₂ e₃ s = X.map α.op e₁.edge := by
-  unfold boundaryTwoMapSimplex
-  rw [dite_eq_left_of_eq_true (eq_true h2)]
-  refine congrArg (fun m : k ⟶ ⦋1⦌ ↦ X.map m.op e₁.edge) ?_
-  apply SimplexCategory.Hom.ext
-  apply OrderHom.ext
-  funext i
-  exact (hα i).symm
-
-private theorem boundaryTwoMapSimplex_of_ne0 {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
-    (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z)
-    {k : SimplexCategory} (s : (∂Δ[2] : SSet.{u + 1}).obj (op k))
-    (h2 : ¬ ∀ i, SSet.stdSimplex.asOrderHom s.1 i ≠ 2)
-    (h0 : ∀ i, SSet.stdSimplex.asOrderHom s.1 i ≠ 0) (α : k ⟶ ⦋1⦌)
-    (hα : ∀ i, α.toOrderHom i = if SSet.stdSimplex.asOrderHom s.1 i = 1 then 0 else 1) :
-    boundaryTwoMapSimplex e₁ e₂ e₃ s = X.map α.op e₂.edge := by
-  unfold boundaryTwoMapSimplex
-  rw [dite_eq_right_of_eq_false (eq_false h2), dite_eq_left_of_eq_true (eq_true h0)]
-  refine congrArg (fun m : k ⟶ ⦋1⦌ ↦ X.map m.op e₂.edge) ?_
-  apply SimplexCategory.Hom.ext
-  apply OrderHom.ext
-  funext i
-  exact (hα i).symm
-
-private theorem boundaryTwoMapSimplex_of_ne1 {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
-    (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z)
-    {k : SimplexCategory} (s : (∂Δ[2] : SSet.{u + 1}).obj (op k))
-    (h2 : ¬ ∀ i, SSet.stdSimplex.asOrderHom s.1 i ≠ 2)
-    (h0 : ¬ ∀ i, SSet.stdSimplex.asOrderHom s.1 i ≠ 0) (α : k ⟶ ⦋1⦌)
-    (hα : ∀ i, α.toOrderHom i = if SSet.stdSimplex.asOrderHom s.1 i = 0 then 0 else 1) :
-    boundaryTwoMapSimplex e₁ e₂ e₃ s = X.map α.op e₃.edge := by
-  unfold boundaryTwoMapSimplex
-  rw [dite_eq_right_of_eq_false (eq_false h2), dite_eq_right_of_eq_false (eq_false h0)]
-  refine congrArg (fun m : k ⟶ ⦋1⦌ ↦ X.map m.op e₃.edge) ?_
-  apply SimplexCategory.Hom.ext
-  apply OrderHom.ext
-  funext i
-  exact (hα i).symm
-
-private theorem boundaryTwoMapSimplex_const0 {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
-    (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z)
-    {k : SimplexCategory} (t : (∂Δ[2] : SSet.{u + 1}).obj (op k))
-    (ht : ∀ i, SSet.stdSimplex.asOrderHom t.1 i = 0) :
-    boundaryTwoMapSimplex e₁ e₂ e₃ t = X.map (toZero k).op x := by
-  rw [boundaryTwoMapSimplex_of_ne2 e₁ e₂ e₃ t (fun i ↦ by rw [ht i]; decide)
-    (toZero k ≫ SimplexCategory.δ (1 : Fin 2)) (fun i ↦ by simp [ht i]; rfl)]
-  rw [op_comp, Functor.map_comp_apply]
-  change X.map _ (X.δ 1 e₁.edge) = _
-  rw [e₁.src_eq]
-
-private theorem boundaryTwoMapSimplex_const1 {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
-    (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z)
-    {k : SimplexCategory} (t : (∂Δ[2] : SSet.{u + 1}).obj (op k))
-    (ht : ∀ i, SSet.stdSimplex.asOrderHom t.1 i = 1) :
-    boundaryTwoMapSimplex e₁ e₂ e₃ t = X.map (toZero k).op y := by
-  rw [boundaryTwoMapSimplex_of_ne2 e₁ e₂ e₃ t (fun i ↦ by rw [ht i]; decide)
-    (toZero k ≫ SimplexCategory.δ (0 : Fin 2)) (fun i ↦ by simp [ht i]; rfl)]
-  rw [op_comp, Functor.map_comp_apply]
-  change X.map _ (X.δ 0 e₁.edge) = _
-  rw [e₁.tgt_eq]
-
-private theorem boundaryTwoMapSimplex_const2 {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
-    (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z)
-    {k : SimplexCategory} (t : (∂Δ[2] : SSet.{u + 1}).obj (op k))
-    (ht : ∀ i, SSet.stdSimplex.asOrderHom t.1 i = 2) :
-    boundaryTwoMapSimplex e₁ e₂ e₃ t = X.map (toZero k).op z := by
-  rw [boundaryTwoMapSimplex_of_ne0 e₁ e₂ e₃ t (fun h ↦ h 0 (ht 0))
-    (fun i ↦ by rw [ht i]; decide)
-    (toZero k ≫ SimplexCategory.δ (0 : Fin 2)) (fun i ↦ by simp [ht i]; rfl)]
-  rw [op_comp, Functor.map_comp_apply]
-  change X.map _ (X.δ 0 e₂.edge) = _
-  rw [e₂.tgt_eq]
-
-private theorem fin3_mono_ne2 {a b : Fin 3} (hab : a ≤ b) (ha : a ≠ 2) (hb : b ≠ 2) :
-    (if a = 0 then (0 : Fin 2) else 1) ≤ (if b = 0 then (0 : Fin 2) else 1) := by
-  fin_cases a <;> fin_cases b <;> simp_all
-
-private theorem fin3_mono_ne0 {a b : Fin 3} (hab : a ≤ b) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (if a = 1 then (0 : Fin 2) else 1) ≤ (if b = 1 then (0 : Fin 2) else 1) := by
-  fin_cases a <;> fin_cases b <;> simp_all
-
-private theorem fin3_mono_ne1 {a b : Fin 3} (hab : a ≤ b) (ha : a ≠ 1) (hb : b ≠ 1) :
-    (if a = 0 then (0 : Fin 2) else 1) ≤ (if b = 0 then (0 : Fin 2) else 1) := by
-  fin_cases a <;> fin_cases b <;> simp_all
-
-private theorem fin3_eq1_of_ne0_ne2 {a : Fin 3} (h0 : a ≠ 0) (h2 : a ≠ 2) : a = 1 := by
-  fin_cases a <;> simp_all
-
-private theorem fin3_eq0_of_ne1_ne2 {a : Fin 3} (h1 : a ≠ 1) (h2 : a ≠ 2) : a = 0 := by
-  fin_cases a <;> simp_all
-
-private theorem fin3_eq2_of_ne0_ne1 {a : Fin 3} (h0 : a ≠ 0) (h1 : a ≠ 1) : a = 2 := by
-  fin_cases a <;> simp_all
-
-private theorem boundaryTwoMapSimplex_naturality {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
-    (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z)
-    {d d' : SimplexCategoryᵒᵖ} (f : d ⟶ d') (s : (∂Δ[2] : SSet.{u + 1}).obj d) :
-    boundaryTwoMapSimplex e₁ e₂ e₃ ((∂Δ[2] : SSet.{u + 1}).map f s) =
-      X.map f (boundaryTwoMapSimplex e₁ e₂ e₃ s) := by
-  let φ := SSet.stdSimplex.asOrderHom s.1
-  let ψ := SSet.stdSimplex.asOrderHom ((∂Δ[2] : SSet.{u + 1}).map f s).1
-  have hf : f = f.unop.op := (Quiver.Hom.op_unop f).symm
-  by_cases h2 : ∀ i, φ i ≠ 2
-  · let α : d.unop ⟶ ⦋1⦌ := SimplexCategory.Hom.mk ⟨fun i ↦ if φ i = 0 then (0 : Fin 2) else 1,
-      fun a b hab ↦ fin3_mono_ne2 (φ.monotone hab) (h2 a) (h2 b)⟩
-    rw [boundaryTwoMapSimplex_of_ne2 e₁ e₂ e₃ s h2 α (fun _ ↦ rfl)]
-    rw [boundaryTwoMapSimplex_of_ne2 e₁ e₂ e₃ ((∂Δ[2] : SSet.{u + 1}).map f s)
-      (fun i ↦ h2 (f.unop.toOrderHom i)) (f.unop ≫ α) (fun _ ↦ rfl)]
-    rw [op_comp, Functor.map_comp_apply, Quiver.Hom.op_unop]
-  · by_cases h0 : ∀ i, φ i ≠ 0
-    · let α : d.unop ⟶ ⦋1⦌ := SimplexCategory.Hom.mk ⟨fun i ↦ if φ i = 1 then (0 : Fin 2) else 1,
-        fun a b hab ↦ fin3_mono_ne0 (φ.monotone hab) (h0 a) (h0 b)⟩
-      rw [boundaryTwoMapSimplex_of_ne0 e₁ e₂ e₃ s h2 h0 α (fun _ ↦ rfl)]
-      by_cases h2' : ∀ i, ψ i ≠ 2
-      · have hψ1 : ∀ i, ψ i = 1 := fun i ↦
-          fin3_eq1_of_ne0_ne2 (h0 (f.unop.toOrderHom i)) (h2' i)
-        rw [boundaryTwoMapSimplex_const1 e₁ e₂ e₃ _ hψ1, hf, ← Functor.map_comp_apply, ← op_comp]
-        have hα : f.unop ≫ α = toZero d'.unop ≫ SimplexCategory.δ (1 : Fin 2) := by
-          apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext i
-          change (if ψ i = 1 then (0 : Fin 2) else 1) = 0; simp [hψ1 i]
-        rw [hα, op_comp, Functor.map_comp_apply]
-        change _ = X.map _ (X.δ 1 e₂.edge)
-        rw [e₂.src_eq]
-      · rw [boundaryTwoMapSimplex_of_ne0 e₁ e₂ e₃ ((∂Δ[2] : SSet.{u + 1}).map f s)
-          h2' (fun i ↦ h0 (f.unop.toOrderHom i)) (f.unop ≫ α) (fun _ ↦ rfl)]
-        rw [op_comp, Functor.map_comp_apply, Quiver.Hom.op_unop]
-    · have h1 : ∀ i, φ i ≠ 1 := by
-        obtain ⟨m, hm'⟩ := (SSet.mem_boundary_iff_notMem_range s.1).1 s.2
-        rcases fin3_cases m with rfl | rfl | rfl
-        · exact absurd (fun i hi ↦ hm' ⟨i, hi⟩) h0
-        · exact fun i hi ↦ hm' ⟨i, hi⟩
-        · exact absurd (fun i hi ↦ hm' ⟨i, hi⟩) h2
-      let α : d.unop ⟶ ⦋1⦌ := SimplexCategory.Hom.mk ⟨fun i ↦ if φ i = 0 then (0 : Fin 2) else 1,
-        fun a b hab ↦ fin3_mono_ne1 (φ.monotone hab) (h1 a) (h1 b)⟩
-      rw [boundaryTwoMapSimplex_of_ne1 e₁ e₂ e₃ s h2 h0 α (fun _ ↦ rfl)]
-      by_cases h2' : ∀ i, ψ i ≠ 2
-      · have hψ0 : ∀ i, ψ i = 0 := fun i ↦
-          fin3_eq0_of_ne1_ne2 (h1 (f.unop.toOrderHom i)) (h2' i)
-        rw [boundaryTwoMapSimplex_const0 e₁ e₂ e₃ _ hψ0, hf, ← Functor.map_comp_apply, ← op_comp]
-        have hα : f.unop ≫ α = toZero d'.unop ≫ SimplexCategory.δ (1 : Fin 2) := by
-          apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext i
-          change (if ψ i = 0 then (0 : Fin 2) else 1) = 0; simp [hψ0 i]
-        rw [hα, op_comp, Functor.map_comp_apply]
-        change _ = X.map _ (X.δ 1 e₃.edge)
-        rw [e₃.src_eq]
-      · by_cases h0' : ∀ i, ψ i ≠ 0
-        · have hψ2 : ∀ i, ψ i = 2 := fun i ↦
-            fin3_eq2_of_ne0_ne1 (h0' i) (h1 (f.unop.toOrderHom i))
-          rw [boundaryTwoMapSimplex_const2 e₁ e₂ e₃ _ hψ2, hf, ← Functor.map_comp_apply, ← op_comp]
-          have hα : f.unop ≫ α = toZero d'.unop ≫ SimplexCategory.δ (0 : Fin 2) := by
-            apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext i
-            change (if ψ i = 0 then (0 : Fin 2) else 1) = 1; simp [hψ2 i]
-          rw [hα, op_comp, Functor.map_comp_apply]
-          change _ = X.map _ (X.δ 0 e₃.edge)
-          rw [e₃.tgt_eq]
-        · rw [boundaryTwoMapSimplex_of_ne1 e₁ e₂ e₃ ((∂Δ[2] : SSet.{u + 1}).map f s)
-            h2' h0' (f.unop ≫ α) (fun _ ↦ rfl)]
-          rw [op_comp, Functor.map_comp_apply, Quiver.Hom.op_unop]
-
 /-- Build a triangle boundary `∂Δ[2] ⟶ X` from three compatible edges `e₁ : x → y`, `e₂ : y → z`,
 and `e₃ : x → z`. -/
 private def boundaryTwoOfEdges {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
     (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z) :
-    (∂Δ[2] : SSet.{u + 1}) ⟶ X where
-  app _ := TypeCat.ofHom (fun s ↦ boundaryTwoMapSimplex e₁ e₂ e₃ s)
-  naturality {_ _} f := by
-    apply ConcreteCategory.hom_ext
-    intro s
-    exact boundaryTwoMapSimplex_naturality e₁ e₂ e₃ f s
-
-private theorem boundary_ι_asOrderHom (i : Fin 3) :
-    SSet.stdSimplex.asOrderHom
-      (((boundary.ι i : (Δ[1] : SSet.{u + 1}) ⟶ ∂Δ[2]).app (op ⦋1⦌)
-        (SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u + 1})))).1) =
-    (SimplexCategory.δ i).toOrderHom := by
-  have h : (boundary.ι i : (Δ[1] : SSet.{u + 1}) ⟶ ∂Δ[2]) ≫ (boundary 2).ι =
-      SSet.stdSimplex.map (SimplexCategory.δ i) := boundary.ι_ι i
-  have h1 := congrArg (fun m ↦ m.app (op ⦋1⦌) (SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u + 1})))) h
-  change (((boundary.ι i : (Δ[1] : SSet.{u + 1}) ⟶ ∂Δ[2]).app (op ⦋1⦌)
-      (SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u + 1})))).1) =
-    (SSet.stdSimplex.map (SimplexCategory.δ i)).app (op ⦋1⦌)
-      (SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u + 1}))) at h1
-  rw [h1]
-  rfl
+    (∂Δ[2] : SSet.{u + 1}) ⟶ X :=
+  HigherToposTheory.compatibleTriangleBoundary e₁ e₂ e₃
 
 private theorem boundaryTwoOfEdges_face2 {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
     (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z) :
     boundary.ι 2 ≫ boundaryTwoOfEdges e₁ e₂ e₃ = SSet.yonedaEquiv.symm e₁.edge := by
-  apply SSet.yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply]
-  change boundaryTwoMapSimplex e₁ e₂ e₃
-    ((boundary.ι (2 : Fin 3)).app (op ⦋1⦌) (SSet.yonedaEquiv (𝟙 _))) = e₁.edge
-  have hord := boundary_ι_asOrderHom.{u} 2
-  rw [boundaryTwoMapSimplex_of_ne2 e₁ e₂ e₃ _ (fun i ↦ by rw [hord]; fin_cases i <;> decide)
-    (𝟙 ⦋1⦌) (fun i ↦ by rw [hord]; fin_cases i <;> decide)]
-  rw [op_id, CategoryTheory.Functor.map_id]; rfl
+  change boundary.ι 2 ≫ HigherToposTheory.compatibleTriangleBoundary e₁ e₂ e₃ = _
+  exact HigherToposTheory.compatibleTriangleBoundary_face e₁ e₂ e₃ (2 : Fin 3)
 
 private theorem boundaryTwoOfEdges_face0 {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
     (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z) :
     boundary.ι 0 ≫ boundaryTwoOfEdges e₁ e₂ e₃ = SSet.yonedaEquiv.symm e₂.edge := by
-  apply SSet.yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply]
-  change boundaryTwoMapSimplex e₁ e₂ e₃
-    ((boundary.ι (0 : Fin 3)).app (op ⦋1⦌) (SSet.yonedaEquiv (𝟙 _))) = e₂.edge
-  have hord := boundary_ι_asOrderHom.{u} 0
-  rw [boundaryTwoMapSimplex_of_ne0 e₁ e₂ e₃ _
-    (fun h ↦ by have h1 := h 1; rw [hord] at h1; exact h1 (by decide))
-    (fun i ↦ by rw [hord]; fin_cases i <;> decide)
-    (𝟙 ⦋1⦌) (fun i ↦ by rw [hord]; fin_cases i <;> decide)]
-  rw [op_id, CategoryTheory.Functor.map_id]; rfl
+  change boundary.ι 0 ≫ HigherToposTheory.compatibleTriangleBoundary e₁ e₂ e₃ = _
+  exact HigherToposTheory.compatibleTriangleBoundary_face e₁ e₂ e₃ (0 : Fin 3)
 
 private theorem boundaryTwoOfEdges_face1 {X : SSet.{u + 1}} {x y z : X _⦋0⦌}
     (e₁ : Edge x y) (e₂ : Edge y z) (e₃ : Edge x z) :
     boundary.ι 1 ≫ boundaryTwoOfEdges e₁ e₂ e₃ = SSet.yonedaEquiv.symm e₃.edge := by
-  apply SSet.yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply]
-  change boundaryTwoMapSimplex e₁ e₂ e₃
-    ((boundary.ι (1 : Fin 3)).app (op ⦋1⦌) (SSet.yonedaEquiv (𝟙 _))) = e₃.edge
-  have hord := boundary_ι_asOrderHom.{u} 1
-  rw [boundaryTwoMapSimplex_of_ne1 e₁ e₂ e₃ _
-    (fun h ↦ by have h1 := h 1; rw [hord] at h1; exact h1 (by decide))
-    (fun h ↦ by have h1 := h 0; rw [hord] at h1; exact h1 (by decide))
-    (𝟙 ⦋1⦌) (fun i ↦ by rw [hord]; fin_cases i <;> decide)]
-  rw [op_id, CategoryTheory.Functor.map_id]; rfl
+  change boundary.ι 1 ≫ HigherToposTheory.compatibleTriangleBoundary e₁ e₂ e₃ = _
+  exact HigherToposTheory.compatibleTriangleBoundary_face e₁ e₂ e₃ (1 : Fin 3)
 
 /-- In any 2-simplex (composition triangle) of `catInfinity` with faces `e₁`, `e₂`, `e₃`,
 the functor of the long edge `e₃` is homotopic to the composite `edgeFunctor e₁ ≫ edgeFunctor e₂`. -/

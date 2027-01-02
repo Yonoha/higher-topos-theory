@@ -170,6 +170,33 @@ example : ∃ (C₀ C₁ C₂ : SmallQuasicategory.{u}) (f : C₀.1 ⟶ C₁.1) 
   exact ⟨C₀, C₁, C₂, f, g, h, hh,
     (catInfinity.exists_twoSimplex_iff _ hf hg hh).1 ⟨degenerateTriangle, rfl⟩⟩
 
+/-- The glued boundary of the nonidentity point-to-interval edge and the target identity
+is the actual boundary of its composition-with-identity simplex. -/
+example :
+    let e := Edge.mk' (SSet.yonedaEquiv vertexOneEdge.{u}.val)
+    (boundary 2).ι ≫ SSet.yonedaEquiv.symm (Edge.CompStruct.compId e).simplex =
+      compatibleTriangleBoundary e (Edge.id _) e := by
+  let e := Edge.mk' (SSet.yonedaEquiv vertexOneEdge.{u}.val)
+  let t := Edge.CompStruct.compId e
+  change (boundary 2).ι ≫ SSet.yonedaEquiv.symm t.simplex =
+    compatibleTriangleBoundary e (Edge.id _) e
+  apply boundary.hom_ext
+  intro i
+  rw [← Category.assoc, boundary.ι_ι, compatibleTriangleBoundary_face]
+  fin_cases i
+  · apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply]
+    exact (SSet.yonedaEquiv_naturality _ _).symm.trans ((congrArg (catInfinity.{u}.δ 0)
+      (Equiv.apply_symm_apply _ _)).trans t.d₀)
+  · apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply]
+    exact (SSet.yonedaEquiv_naturality _ _).symm.trans ((congrArg (catInfinity.{u}.δ 1)
+      (Equiv.apply_symm_apply _ _)).trans t.d₁)
+  · apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply]
+    exact (SSet.yonedaEquiv_naturality _ _).symm.trans ((congrArg (catInfinity.{u}.δ 2)
+      (Equiv.apply_symm_apply _ _)).trans t.d₂)
+
 end
 
 end CatInfinityExamples
