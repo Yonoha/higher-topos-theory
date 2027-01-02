@@ -940,67 +940,10 @@ private abbrev IioPos (γ : Ordinal.{u}) : Set (Set.Iio γ) := Set.ofPred (fun x
 theorem isWeaklyContractible_nerve_Iio {γ : Ordinal.{u}} (hγ : 0 < γ) :
     IsWeaklyContractible (nerve (Set.Iio γ)) := by
   let bot : Set.Iio γ := ⟨0, hγ⟩
-  let R := IioPos γ
-  let : ∀ a b : Join (ULift.{u + 1} (Fin 1)) R, Subsingleton (a ⟶ b) :=
-    join_hom_subsingleton_of_preorder
-  let toJoinObj (x : Set.Iio γ) : Join (ULift.{u + 1} (Fin 1)) R :=
-    if h : 0 < x.1 then Join.right ⟨x, h⟩ else Join.left ⟨0⟩
-  let toJoin : Set.Iio γ ⥤ Join (ULift.{u + 1} (Fin 1)) R :=
-    { obj := toJoinObj
-      map := fun {x y} f ↦ by
-        have hxy : x.1 ≤ y.1 := leOfHom f
-        dsimp only [toJoinObj]
-        by_cases hx : 0 < x.1
-        · rw [dite_eq_left hx]
-          have hy : 0 < y.1 := lt_of_lt_of_le hx hxy
-          rw [dite_eq_left hy]
-          exact (Join.inclRight _ _).map (homOfLE (x := (⟨x, hx⟩ : R)) (y := ⟨y, hy⟩) hxy)
-        · rw [dite_eq_right hx]
-          by_cases hy : 0 < y.1
-          · rw [dite_eq_left hy]; exact Join.edge _ _
-          · rw [dite_eq_right hy]; exact 𝟙 _
-      map_id := fun _ ↦ Subsingleton.elim _ _
-      map_comp := fun _ _ ↦ Subsingleton.elim _ _ }
-  let fromJoin : Join (ULift.{u + 1} (Fin 1)) R ⥤ Set.Iio γ :=
-    Join.mkFunctor
-      ((Functor.const _).obj bot)
-      (Monotone.functor (f := fun y : R ↦ y.1) (fun _ _ h ↦ h))
-      { app := fun ⟨_, y⟩ ↦ homOfLE (zero_le : (0 : Ordinal.{u}) ≤ y.1.1)
-        naturality := fun _ _ _ ↦ Subsingleton.elim _ _ }
-  let e : nerve (Set.Iio γ) ≅ simplicialJoin (Δ[0] : SSet.{u + 1}) (nerve R) :=
-    { hom := nerveMap toJoin
-      inv := nerveMap fromJoin
-      hom_inv_id := by
-        apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro s
-        refine ComposableArrows.ext (fun i ↦ ?_) (fun _ _ ↦ Subsingleton.elim _ _)
-        show fromJoin.obj (toJoinObj (s.obj i)) = s.obj i
-        dsimp only [toJoinObj]
-        split_ifs with h
-        · rfl
-        · have h0 : fromJoin.obj (Join.left ⟨0⟩) = bot := rfl
-          rw [h0]
-          exact Subtype.ext (le_antisymm zero_le (not_lt.1 h))
-      inv_hom_id := by
-        apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro s
-        refine ComposableArrows.ext (fun i ↦ ?_) (fun _ _ ↦ Subsingleton.elim _ _)
-        show toJoinObj (fromJoin.obj (s.obj i)) = s.obj i
-        cases h : s.obj i with
-        | left u =>
-          rcases u with ⟨u⟩
-          fin_cases u
-          have h0 : fromJoin.obj (Join.left ⟨(0 : Fin 1)⟩) = bot := rfl
-          change toJoinObj (fromJoin.obj (Join.left ⟨(0 : Fin 1)⟩)) = Join.left ⟨(0 : Fin 1)⟩
-          rw [h0]; simp [toJoinObj, bot]
-        | right y =>
-          have h0 : fromJoin.obj (Join.right y) = y.1 := rfl
-          have hy : 0 < y.1.1 := y.2
-          rw [h0]; simp [toJoinObj, hy] } ≪≫
-    nerveJoinIso (ULift.{u + 1} (Fin 1)) R ≪≫
-    simplicialJoinBifunctor.mapIso ((stdSimplex.isoNerve 0).symm.prod (Iso.refl (nerve R)))
-  exact (isWeaklyContractible_iff_of_iso e).2
-    (isWeaklyContractible_of_anodyne_vertex (simplicialJoinInl (Δ[0] : SSet.{u + 1}) (nerve R))
-      (leftAnodyneExtensions_le_anodyneExtensions _
-        (leftAnodyneExtensions_simplicialJoinInl_point (nerve R))))
+  exact isWeaklyContractible_nerve_of_isInitial (c := bot)
+    (CategoryTheory.Limits.IsInitial.ofUniqueHom
+      (fun x ↦ homOfLE (show bot ≤ x from (zero_le : (0 : Ordinal.{u}) ≤ x.1)))
+      (fun _ _ ↦ Subsingleton.elim _ _))
 
 /-- The canonical cone `simplicialJoin Δ[0] (nerve (Set.Iic γ)) ⟶ nerve (Set.Iic γ)` whose left
 factor sends `0` to `0 : Set.Iic γ` and whose right factor is the identity. -/
@@ -1121,13 +1064,9 @@ theorem transfiniteDiagram_edge_mem_of_isStronglySaturated
       (Edge.mk' (SSet.yonedaEquiv (stdSimplex.σ (0 : Fin 1) ≫ SSet.const x₀))))
     have hσ : SSet.yonedaEquiv (stdSimplex.σ (0 : Fin 1) ≫ SSet.const x₀) = X.σ 0 x₀ := by
       rw [stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]
-    have hEq : ∀ {a b : X _⦋0⦌} (ha : a = x₀) (hb : b = x₀) (e : X.Edge a b),
-        e.edge = (Edge.id x₀).edge → IsIso (SSet.HomotopyCategory.homMk e) := by
-      rintro _ _ rfl rfl e he
-      rw [Edge.ext he, SSet.HomotopyCategory.homMk_id]; infer_instance
-    refine hEq ?_ ?_ _ hσ
-    · rw [hσ]; exact ConcreteCategory.congr_hom (X.δ_comp_σ_succ (i := 0)) x₀
-    · rw [hσ]; exact ConcreteCategory.congr_hom (X.δ_comp_σ_self (i := 0)) x₀
+    exact isIso_homMk_of_edge_eq (Edge.id x₀)
+      (Edge.mk' (SSet.yonedaEquiv (stdSimplex.σ (0 : Fin 1) ≫ SSet.const x₀)))
+      hσ.symm (by rw [SSet.HomotopyCategory.homMk_id]; infer_instance)
   | add_one δ ih =>
     intro hδs
     have hδs' : Order.succ δ ≤ α := by simpa only [Order.succ_eq_add_one] using hδs
